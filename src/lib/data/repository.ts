@@ -37,7 +37,7 @@ const SCOPUS_ACCESS_FILE = path.join(
 );
 
 export function getConfiguredDataSource(): "scopus" | "openalex" {
-  const configured = (process.env.RESEARCH_DATA_SOURCE || "openalex")
+  const configured = (process.env.RESEARCH_DATA_SOURCE || "scopus")
     .trim()
     .toLowerCase();
   return configured === "scopus" ? "scopus" : "openalex";

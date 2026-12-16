@@ -140,16 +140,16 @@ export function LandscapeIndiaMap({
     timersRef.current.push(raf1 as unknown as number);
   }, [clearScheduledTimers]);
 
-  // Trigger Step A -> B -> C once when >= 30% of the card is visible AND data is ready
+  // Trigger Step A -> B -> C once when the card enters the viewport AND data is ready
   useEffect(() => {
     const el = cardRef.current;
-    if (!el || records.length === 0 || hasAutoPlayedRef.current) return;
+    if (!el || hasAutoPlayedRef.current) return;
 
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (prefersReduced) {
+    if (prefersReduced || records.length === 0) {
       const raf = requestAnimationFrame(() => {
         hasAutoPlayedRef.current = true;
         setAnimPhase("settled");
@@ -158,22 +158,48 @@ export function LandscapeIndiaMap({
       return () => cancelAnimationFrame(raf);
     }
 
+    const triggerOnce = () => {
+      if (hasAutoPlayedRef.current) return;
+      hasAutoPlayedRef.current = true;
+      obs.disconnect();
+      window.removeEventListener("scroll", checkViewport);
+      window.removeEventListener("resize", checkViewport);
+      playSequence();
+    };
+
+    const checkViewport = () => {
+      if (hasAutoPlayedRef.current) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const visiblePx = Math.min(rect.bottom, vh) - Math.max(rect.top, 0);
+      if (visiblePx >= 48) {
+        triggerOnce();
+      }
+    };
+
     const obs = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.3)) {
-          if (!hasAutoPlayedRef.current) {
-            hasAutoPlayedRef.current = true;
-            obs.disconnect();
-            playSequence();
-          }
+        if (
+          entries.some(
+            (e) => e.isIntersecting && (e.intersectionRatio >= 0.05 || e.boundingClientRect.top < window.innerHeight - 40)
+          )
+        ) {
+          triggerOnce();
         }
       },
-      { threshold: [0.3] }
+      { threshold: [0.05, 0.15, 0.3] }
     );
     obs.observe(el);
+    window.addEventListener("scroll", checkViewport, { passive: true });
+    window.addEventListener("resize", checkViewport, { passive: true });
+
+    const initialRaf = requestAnimationFrame(checkViewport);
 
     return () => {
+      cancelAnimationFrame(initialRaf);
       obs.disconnect();
+      window.removeEventListener("scroll", checkViewport);
+      window.removeEventListener("resize", checkViewport);
     };
   }, [records.length, playSequence]);
 
