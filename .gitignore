@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Large checkpoints and backups
+data/*checkpoint*.json
+data/backups/

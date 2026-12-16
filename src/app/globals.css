@@ -1,26 +1,930 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --blue: #0067c0;
+  --blue-d: #004c8c;
+  --blue-darker: #003a6e;
+  --blue-l: #dcebfa;
+  --blue-xl: #f1f7fd;
+  --red: #b8332a;
+  --red-l: #fbeeec;
+  --orange: #c25410;
+  --orange-l: #fdf4ec;
+  --amber: #8f6906;
+  --amber-l: #fcf6e7;
+  --green: #137333;
+  --green-l: #e2f1e4;
+  --text: #1b1d1f;
+  --text2: #555a60;
+  --text3: #8b9099;
+  --border: #e7e9ec;
+  --border-strong: #d8dbe0;
+  --bg: #f6f7f9;
+  --bg-2: #fafbfc;
+  --white: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.10);
+  /* Mapped aliases */
+  --background: var(--bg);
+  --foreground: var(--text);
+  --tx: var(--text);
+  --mu: var(--text2);
+  --di: var(--text2);
+  --ac: var(--blue);
+  --ac2: var(--blue-d);
+  --vi: var(--orange);
+  --gr: var(--green);
+  --go: var(--amber);
+  --card: var(--white);
+  --card-hover: var(--bg-2);
+  --bd: var(--border);
+  --surface: var(--white);
+  --mx: 0;
+  --my: 0;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--tx);
+  --color-accent: var(--ac);
+  --color-accent-2: var(--ac2);
+  --color-gold: var(--go);
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  background-image:
+    radial-gradient(ellipse 60% 280px at 50% 0, rgba(0, 103, 192, 0.07), transparent),
+    radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+  background-size: auto, 22px 22px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mu);
+}
+
+/* Cards & Surface Primitives */
+.irei-card {
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--border), var(--shadow-sm);
+  border-radius: 18px;
+  transition: background 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+
+.irei-card:hover {
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--blue), var(--shadow-md);
+}
+
+.irei-card-interactive {
+  cursor: pointer;
+  transition: background 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+
+.irei-card-interactive:hover {
+  transform: translateY(-3px);
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--blue), var(--shadow-md);
+}
+
+.irei-btn {
+  border: 0;
+  border-radius: 99px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--blue), var(--blue-d));
+  color: var(--white);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.irei-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.irei-btn:active {
+  transform: scale(0.97);
+}
+
+.irei-btn-ghost {
+  background: var(--white);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 99px;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.irei-btn-ghost:hover {
+  border-color: var(--blue);
+  color: var(--blue-d);
+  background: var(--blue-xl);
+}
+
+.irei-input,
+.irei-select {
+  background: var(--white);
+  border: 1px solid var(--border-strong);
+  border-radius: 99px;
+  color: var(--text);
+  font-family: var(--font-sans);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.irei-input:focus,
+.irei-select:focus {
+  border-color: var(--blue);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--blue-l);
+}
+
+.irei-select option {
+  background: var(--white);
+  color: var(--text);
+}
+
+/* Sliding Pill Tab Bar */
+.irei-nav-shell {
+  position: relative;
+  display: flex;
+  background: var(--white);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  border-radius: 99px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.irei-nav-shell::-webkit-scrollbar {
+  display: none;
+}
+
+.irei-nav-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  background: var(--blue);
+  box-shadow: var(--shadow-sm);
+  border-radius: 99px;
+  transition: transform 0.45s ease-in-out, width 0.45s ease-in-out;
+  z-index: 0;
+}
+
+.irei-nav-tab {
+  position: relative;
+  z-index: 1;
+  flex: 1 0 auto;
+  white-space: nowrap;
+  padding: 9px 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text2);
+  border-radius: 99px;
+  transition: color 0.45s;
+}
+
+.irei-nav-tab:hover:not(.on) {
+  color: var(--text);
+}
+
+.irei-nav-tab.on {
+  color: var(--white);
+  font-weight: 600;
+}
+
+/* Page Transition & Staggered Rise */
+.irei-main {
+  transition: opacity 0.2s ease-out;
+}
+
+.irei-main.out {
+  opacity: 0;
+}
+
+.rise .rise-item {
+  opacity: 0;
+  transform: translateY(34px);
+  animation: irei-rise 0.6s ease-out forwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes irei-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Animated Charts & Bars */
+.irei-bar {
+  height: 8px;
+  border-radius: 9px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.irei-bar > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--blue), var(--blue-d));
+  transition: width 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.go .irei-bar > i {
+  width: var(--w, 0%);
+}
+
+.irei-bar:hover > i {
+  filter: brightness(1.1);
+}
+
+.irei-draw {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.4s ease-in-out;
+}
+
+.go .irei-draw {
+  stroke-dashoffset: 0;
+}
+
+.irei-area {
+  fill: rgba(0, 103, 192, 0.12);
+  opacity: 0;
+  transition: opacity 1s 0.6s;
+}
+
+.go .irei-area {
+  opacity: 1;
+}
+
+.irei-seg {
+  fill: none;
+  stroke-width: 5;
+  stroke-dasharray: 0 100;
+  transition: stroke-dasharray 1.2s ease-out;
+}
+
+.go .irei-seg {
+  stroke-dasharray: var(--p, 0) 100;
+}
+
+.irei-cols {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 165px;
+}
+
+.irei-cols > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  min-width: 0;
+}
+
+.irei-cols > div > i {
+  display: block;
+  width: 100%;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(var(--blue), var(--blue-d));
+  height: 0;
+  transition: height 1.1s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.2s;
+}
+
+.go .irei-cols > div > i {
+  height: var(--h, 0%);
+}
+
+.irei-cols > div:hover > i {
+  filter: brightness(1.1);
+}
+
+.irei-cols > div:hover > span {
+  color: var(--text);
+}
+
+.irei-svg-dot {
+  transition: r 0.2s;
+}
+
+.irei-svg-dot:hover {
+  r: 6;
+}
+
+/* Interactive Rows & Tables */
+.irei-row {
+  border-radius: 10px;
+  transition: background 0.2s, padding 0.2s;
+}
+
+.irei-row:hover {
+  background: var(--blue-xl);
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.irei-row:hover .irei-row-name {
+  color: var(--blue);
+}
+
+.irei-table tbody tr {
+  transition: background 0.2s;
+}
+
+.irei-table tbody tr:hover td {
+  background: var(--blue-xl);
+}
+
+/* Slide-In Side Panel (#sheet) */
+.irei-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.irei-sheet-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.irei-sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 100%);
+  background: var(--white);
+  box-shadow: -1px 0 0 var(--border), var(--shadow-lg);
+  padding: 26px;
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform 0.45s ease-in-out;
+  z-index: 51;
+}
+
+.irei-sheet.open {
+  transform: none;
+}
+
+/* 3D CSS Book Hero */
+.irei-hero {
+  position: relative;
+  background:
+    radial-gradient(ellipse 60% 70% at 70% 50%, rgba(0, 103, 192, 0.08), transparent 70%),
+    var(--white);
+  box-shadow: inset 0 0 0 1px var(--border), var(--shadow-sm);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.irei-ln {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.irei-ln > span {
+  display: block;
+  transform: translateY(110%);
+  animation: irei-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(0.15s + var(--l, 0) * 0.18s);
+}
+
+@keyframes irei-up {
+  to {
+    transform: none;
+  }
+}
+
+.irei-stage {
+  position: relative;
+  height: 480px;
+  display: grid;
+  place-items: center;
+}
+
+.irei-book-layer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  perspective: 1600px;
+  isolation: isolate;
+}
+
+.irei-tilt {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translateY(14px) rotateX(calc(14deg + var(--my, 0) * -6deg))
+    rotateY(calc(-14deg + var(--mx, 0) * 10deg));
+  transition: transform 0.3s ease-out;
+}
+
+.irei-bk {
+  --w: 196px;
+  --h: 266px;
+  position: absolute;
+  left: 0;
+  top: calc(var(--h) / -2);
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  transform: translateX(calc(var(--w) / -2));
+  animation: irei-shift 1.4s 0.5s ease-in-out forwards;
+}
+
+@keyframes irei-shift {
+  to {
+    transform: translateX(0);
+  }
+}
+
+.irei-rp,
+.irei-lf {
+  position: absolute;
+  inset: 0;
+}
+
+.irei-rp {
+  box-shadow: 0 30px 60px rgba(15, 23, 42, 0.22);
+}
+
+.irei-lf {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--z0));
+  animation: irei-flip 1.2s ease-in-out forwards;
+  animation-delay: var(--d);
+}
+
+@keyframes irei-flip {
+  from {
+    transform: translateZ(var(--z0)) rotateY(0);
+  }
+  to {
+    transform: translateZ(var(--z1)) rotateY(-178deg);
+  }
+}
+
+.irei-lf > div {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.irei-lf > .irei-b {
+  transform: rotateY(180deg);
+}
+
+.irei-pg {
+  background: linear-gradient(90deg, #d9d3c1, #f6f2e8 10%, #f6f2e8);
+  color: var(--text);
+  padding: 20px 18px;
+  border-radius: 2px 6px 6px 2px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.irei-pg.l {
+  background: linear-gradient(270deg, #d9d3c1, #f6f2e8 10%, #f6f2e8);
+  border-radius: 6px 2px 2px 6px;
+}
+
+.irei-pg h4 {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text2);
+}
+
+.irei-pg .irei-bar {
+  background: rgba(0, 58, 110, 0.14);
+}
+
+.irei-pg .irei-bar > i {
+  background: var(--blue);
+}
+
+.irei-pg .irei-draw {
+  stroke: var(--blue);
+}
+
+.irei-pg .irei-area {
+  fill: rgba(0, 103, 192, 0.12);
+}
+
+.irei-cv {
+  background: linear-gradient(135deg, var(--blue-d), var(--blue-darker));
+  box-shadow:
+    inset 0 0 0 2px var(--amber-l),
+    inset 0 0 0 8px var(--blue-darker),
+    inset 0 0 0 9px rgba(252, 246, 231, 0.5);
+  border-radius: 3px 8px 8px 3px;
+  color: var(--amber-l);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 26px;
+  gap: 12px;
+}
+
+.irei-cv b {
+  font-weight: 500;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.irei-cv i {
+  width: 50px;
+  height: 1px;
+  background: var(--amber-l);
+  display: block;
+}
+
+.irei-cv small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--amber-l);
+}
+
+.irei-cvb {
+  background: #f0ebdd;
+  border-radius: 6px 3px 3px 6px;
+}
+
+.irei-sh {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  height: 40px;
+  margin: 165px 0 0 -35%;
+  background: radial-gradient(ellipse, rgba(15, 23, 42, 0.22), transparent 70%);
+  filter: blur(8px);
+}
+
+.irei-gl {
+  position: absolute;
+  z-index: 20;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  animation: irei-fade 0.8s 2.8s ease-out forwards;
+  transform: translate(calc(var(--mx, 0) * var(--k, 16) * 1px), calc(var(--my, 0) * var(--k, 16) * 1px));
+  transition: transform 0.3s ease-out;
+}
+
+@keyframes irei-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .irei-stage {
+    height: 360px;
+  }
+  .irei-bk {
+    --w: 150px;
+    --h: 210px;
+  }
+  .irei-cv {
+    padding: 14px;
+    gap: 8px;
+  }
+  .irei-cv b {
+    font-size: 12px;
+  }
+  .irei-pg {
+    padding: 12px 10px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .irei-stage {
+    height: 320px;
+  }
+  .irei-gl {
+    transform: none !important;
+  }
+}
+
+@media (hover: none) {
+  .irei-card-interactive:hover {
+    transform: none;
+  }
+  .irei-row:hover {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .rise .rise-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .irei-ln > span {
+    transform: none !important;
+  }
+  .irei-gl {
+    opacity: 1 !important;
+  }
+  .irei-bar > i {
+    width: var(--w, 0%) !important;
+  }
+  .irei-draw {
+    stroke-dashoffset: 0 !important;
+  }
+  .irei-area {
+    opacity: 1 !important;
+  }
+  .irei-seg {
+    stroke-dasharray: var(--p, 0) 100 !important;
+  }
+  .irei-cols > div > i {
+    height: var(--h, 0%) !important;
+  }
+  .irei-map-path {
+    stroke-dashoffset: 0 !important;
+    fill-opacity: 1 !important;
+  }
+  .irei-map-hatch,
+  .irei-map-marker,
+  .irei-map-legend,
+  .irei-map-top5-row,
+  .irei-map-value-label {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .irei-map-panel {
+    animation: none !important;
+  }
+}
+
+/* Interactive India Research Map (/landscape) */
+.irei-map-reset .irei-map-path,
+.irei-map-reset .irei-map-hatch,
+.irei-map-reset .irei-map-marker,
+.irei-map-reset .irei-map-legend,
+.irei-map-reset .irei-map-value-label,
+.irei-map-reset .irei-map-top5-row {
+  transition: none !important;
+  animation: none !important;
+}
+
+.irei-map-path {
+  pointer-events: none;
+  fill-opacity: 0;
+  stroke: var(--blue-d);
+  stroke-width: 1.15;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition:
+    fill 0.5s ease,
+    fill-opacity 0.38s ease-out var(--fill-delay, 0.5s),
+    stroke 0.4s ease-out var(--fill-delay, 0.5s),
+    stroke-width 0.3s ease,
+    stroke-dashoffset 0.5s ease-out var(--draw-delay, 0s),
+    transform 0.25s ease-out;
+}
+
+.irei-map-hatch {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.38s ease-out var(--fill-delay, 0.5s);
+}
+
+.irei-map-marker {
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    fill 0.5s ease,
+    opacity 0.38s ease-out var(--fill-delay, 0.55s),
+    stroke 0.25s ease,
+    transform 0.25s ease-out;
+}
+
+.irei-map-value-label {
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    fill 0.35s ease,
+    opacity 0.45s ease-out 1.45s;
+}
+
+.irei-map-legend {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.45s ease-out 1.4s, transform 0.45s ease-out 1.4s;
+}
+
+.irei-map-top5-row {
+  opacity: 0;
+  transform: translateX(12px);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.map-go .irei-map-path {
+  stroke-dashoffset: 0;
+  stroke: var(--white);
+  stroke-width: 1;
+  fill-opacity: 1;
+}
+
+.map-go .irei-map-hatch,
+.map-go .irei-map-marker,
+.map-go .irei-map-value-label {
+  opacity: 1;
+}
+
+.map-go .irei-map-legend {
+  opacity: 1;
+  transform: none;
+}
+
+.map-go .irei-map-top5-row {
+  animation: irei-top5-slide 0.36s ease-out both;
+  animation-delay: var(--row-delay, 1.4s);
+}
+
+/* After initial 2s entrance finishes, metric/field toggles animate fill in 0.5s with zero delay */
+.irei-map-settled .irei-map-path {
+  transition:
+    fill 0.5s ease,
+    stroke 0.25s ease,
+    stroke-width 0.25s ease,
+    transform 0.25s ease-out;
+}
+
+.irei-map-settled .irei-map-hatch,
+.irei-map-settled .irei-map-marker,
+.irei-map-settled .irei-map-value-label,
+.irei-map-settled .irei-map-legend {
+  transition-delay: 0s;
+}
+
+@keyframes irei-top5-slide {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.irei-map-region {
+  cursor: pointer;
+  outline: none;
+}
+
+.irei-map-region:focus-visible .irei-map-path,
+.irei-map-region:focus-visible .irei-map-marker {
+  stroke: var(--blue-darker);
+  stroke-width: 2;
+}
+
+.irei-map-region.is-hovered .irei-map-path,
+.irei-map-region:hover .irei-map-path,
+.irei-map-region.is-hovered .irei-map-marker,
+.irei-map-region:hover .irei-map-marker {
+  transform: translateY(-2px);
+}
+
+.irei-map-overlay-hover {
+  pointer-events: none;
+  fill: none;
+  stroke: var(--blue-darker);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  transform: translateY(-2px);
+}
+
+.irei-map-overlay-selected {
+  pointer-events: none;
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 4px 10px rgba(194, 84, 16, 0.32));
+  transform: translateY(-2.5px);
+  animation: irei-selected-in 0.28s ease-out;
+}
+
+@keyframes irei-selected-in {
+  from {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-2.5px);
+  }
+}
+
+.irei-map-panel {
+  animation: irei-panel-slide 0.35s ease-out;
+}
+
+@keyframes irei-panel-slide {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (hover: none) {
+  .irei-map-region.is-hovered .irei-map-path,
+  .irei-map-region:hover .irei-map-path,
+  .irei-map-region.is-hovered .irei-map-marker,
+  .irei-map-region:hover .irei-map-marker,
+  .irei-map-overlay-hover {
+    transform: none;
+  }
 }

@@ -1,0 +1,260 @@
+{
+  "before": {
+    "total_researchers": 1488,
+    "unique_scopus_author_ids": 1488,
+    "total_institutions": 685
+  },
+  "after": {
+    "total_researchers": 1488,
+    "unique_scopus_author_ids": 1488,
+    "total_institutions": 1073,
+    "original_institutions_preserved": 685,
+    "new_institutions_added": 388,
+    "verified_current_affiliations": 1484,
+    "unverified_affiliations": 4,
+    "affiliations_name_corrected": 591,
+    "affiliations_id_corrected": 652
+  },
+  "sample_corrections": [
+    {
+      "scopus_author_id": "57263801000",
+      "full_name": "Om Raj Katoch",
+      "previous_snapshot_institution": "University of Jammu",
+      "corrected_current_institution": "Cluster University of Jammu",
+      "city": "Jammu",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "57216792187",
+      "full_name": "Malayaranjan Sahoo",
+      "previous_snapshot_institution": "National Institute of Technology Rourkela",
+      "corrected_current_institution": "King Fahd University of Petroleum and Minerals",
+      "city": "Dhahran",
+      "country": "Saudi Arabia"
+    },
+    {
+      "scopus_author_id": "43361407000",
+      "full_name": "Sunil Luthra",
+      "previous_snapshot_institution": "National Institute of Technology Kurukshetra",
+      "corrected_current_institution": "All India Council for Technical Education",
+      "city": "New Delhi",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "56641777600",
+      "full_name": "Sunita Varjani",
+      "previous_snapshot_institution": "Gujarat Pollution Control Board",
+      "corrected_current_institution": "University of Petroleum and Energy Studies",
+      "city": "Dehradun",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "36864045000",
+      "full_name": "Sachin S. Kamble",
+      "previous_snapshot_institution": "Indian Institute of Management Mumbai",
+      "corrected_current_institution": "EDHEC Business School",
+      "city": "Roubaix",
+      "country": "France"
+    },
+    {
+      "scopus_author_id": "58972217400",
+      "full_name": "Sengeni Anantharaj",
+      "previous_snapshot_institution": "Central Electrochemical Research Institute India",
+      "corrected_current_institution": "Indian Institute of Technology Kanpur",
+      "city": "Kanpur",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "36054993300",
+      "full_name": "Prashant Kesharwani",
+      "previous_snapshot_institution": "Jamia Hamdard",
+      "corrected_current_institution": "Dr. H. S. Gour Vishwavidyalaya Sagar",
+      "city": "Sagar",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "53864209700",
+      "full_name": "Sangeeta Pant",
+      "previous_snapshot_institution": "University of Petroleum and Energy Studies",
+      "corrected_current_institution": "Symbiosis Institute of Technology",
+      "city": "Pune",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "7201845777",
+      "full_name": "Prashant Mathur",
+      "previous_snapshot_institution": "ICMR–National Institute of NCD Epidemiology",
+      "corrected_current_institution": "Indian Council of Medical Research",
+      "city": "New Delhi",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "57199858789",
+      "full_name": "Saxena",
+      "previous_snapshot_institution": "ICAR - Indian Agricultural Research Institute, New Delhi",
+      "corrected_current_institution": "ICAR - National Bureau of Agriculturally Important Microorganisms, Maunath Bhanjan",
+      "city": "Mau",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "57057224800",
+      "full_name": "Asif Afzal",
+      "previous_snapshot_institution": "P. A. College of Engineering, Mangalore",
+      "corrected_current_institution": "University of Luxembourg",
+      "city": "Esch-sur-Alzette",
+      "country": "Luxembourg"
+    },
+    {
+      "scopus_author_id": "34770593700",
+      "full_name": "Gupta",
+      "previous_snapshot_institution": "National Institute of Technology Kurukshetra",
+      "corrected_current_institution": "Asia University",
+      "city": "Taichung",
+      "country": "Taiwan"
+    },
+    {
+      "scopus_author_id": "57193545782",
+      "full_name": "Shalini Talwar",
+      "previous_snapshot_institution": "K.J. Somaiya Institute of Management",
+      "corrected_current_institution": "S.P. Jain Institute of Management & Research",
+      "city": "Mumbai",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "23049229800",
+      "full_name": "Gaurav Dhiman",
+      "previous_snapshot_institution": "Lovely Professional University",
+      "corrected_current_institution": "Jagat Guru Nanak Dev Punjab State Open University",
+      "city": "Patiala",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "7007168363",
+      "full_name": "Tapas Kumar Goswami",
+      "previous_snapshot_institution": "Indian Veterinary Research Institute",
+      "corrected_current_institution": "Siksha O Anusandhan (Deemed to be University)",
+      "city": "Bhubaneswar",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "56576145100",
+      "full_name": "Sudeep Tanwar",
+      "previous_snapshot_institution": "Nirma University, Institute of Technology",
+      "corrected_current_institution": "Marwadi University",
+      "city": "Rajkot",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "55510359000",
+      "full_name": "Theerthagiri",
+      "previous_snapshot_institution": "Thiruvalluvar University",
+      "corrected_current_institution": "Karpagam Academy of Higher Education",
+      "city": "Coimbatore",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "56210746700",
+      "full_name": "Nikhilesh R. Vaid",
+      "previous_snapshot_institution": "Dr. G.D. Pol Foundation Y.M.T. Dental College and Hospital",
+      "corrected_current_institution": "Saveetha Institute of Medical and Technical Sciences",
+      "city": "Chennai",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "57190392206",
+      "full_name": "Pooja Shandilya",
+      "previous_snapshot_institution": "Shoolini University",
+      "corrected_current_institution": "Maharaja Agrasen University",
+      "city": "Baddi",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "35551753500",
+      "full_name": "Murty",
+      "previous_snapshot_institution": "Indian Institute of Technology Madras",
+      "corrected_current_institution": "Indian Institute of Technology Hyderabad",
+      "city": "Sangareddy",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "57221973593",
+      "full_name": "Ajay Kumar",
+      "previous_snapshot_institution": "Bhabha Atomic Research Centre",
+      "corrected_current_institution": "National Institute of Technology Patna",
+      "city": "Patna",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "57209808751",
+      "full_name": "Vikas Hassija",
+      "previous_snapshot_institution": "Jaypee Institute of Information Technology",
+      "corrected_current_institution": "Kalinga Institute of Industrial Technology, Bhubaneswar",
+      "city": "Bhubaneswar",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "23470671600",
+      "full_name": "Ramadhar Singh",
+      "previous_snapshot_institution": "Indian Institute of Technology Kanpur",
+      "corrected_current_institution": "Ahmedabad University",
+      "city": "Ahmedabad",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "56943018400",
+      "full_name": "Syed Anees Ahmad",
+      "previous_snapshot_institution": "Central Drug Research Institute India",
+      "corrected_current_institution": "East Carolina University",
+      "city": "Greenville",
+      "country": "United States"
+    },
+    {
+      "scopus_author_id": "58961316700",
+      "full_name": "Prabhakar Sharma",
+      "previous_snapshot_institution": "Rajiv Gandhi Institute of Petroleum Technology",
+      "corrected_current_institution": "Guru Nanak Dev Institute of Technology",
+      "city": "New Delhi",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "56755324000",
+      "full_name": "Vinayakumar",
+      "previous_snapshot_institution": "Amrita School of Engineering, Coimbatore",
+      "corrected_current_institution": "Prince Mohammad Bin Fahd University",
+      "city": "Al-Khobar",
+      "country": "Saudi Arabia"
+    },
+    {
+      "scopus_author_id": "57211875318",
+      "full_name": "Pandiselvam",
+      "previous_snapshot_institution": "ICAR - Central Plantation Crops Research Institute, Kasargod",
+      "corrected_current_institution": "ICAR - Indian Agricultural Research Institute, New Delhi",
+      "city": "New Delhi",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "57189502249",
+      "full_name": "Md. Shamshuddin",
+      "previous_snapshot_institution": "Vaagdevi College of Engineering",
+      "corrected_current_institution": "SR University",
+      "city": "Warangal",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "57210688875",
+      "full_name": "Digvijay Pandey",
+      "previous_snapshot_institution": "College of Technology",
+      "corrected_current_institution": "Government of U.P",
+      "city": "Unspecified",
+      "country": "India"
+    },
+    {
+      "scopus_author_id": "56962770600",
+      "full_name": "Misra",
+      "previous_snapshot_institution": "General Mills India Private Limited",
+      "corrected_current_institution": "Taif University",
+      "city": "Taif",
+      "country": "Saudi Arabia"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "mapping_version": "scopus-asjc-to-irei-v1",
+  "source_classification": "Scopus All Science Journal Classification (ASJC)",
+  "target_taxonomy": "India Research Excellence Index 25 Research Fields",
+  "asjc_abbreviations": {
+    "AGRI": {
+      "scopus_name": "Agricultural and Biological Sciences",
+      "target_field": "Agricultural and Biological Sciences",
+      "target_domain": "Life Sciences",
+      "confidence": "Exact"
+    },
+    "ARTS": {
+      "scopus_name": "Arts and Humanities",
+      "target_field": "Arts and Humanities",
+      "target_domain": "Social Sciences",
+      "confidence": "Exact"
+    },
+    "BIOC": {
+      "scopus_name": "Biochemistry, Genetics and Molecular Biology",
+      "target_field": "Biochemistry, Genetics and Molecular Biology",
+      "target_domain": "Life Sciences",
+      "confidence": "Exact"
+    },
+    "BUSI": {
+      "scopus_name": "Business, Management and Accounting",
+      "target_field": "Business, Management and Accounting",
+      "target_domain": "Social Sciences",
+      "confidence": "Exact"
+    },
+    "CENG": {
+      "scopus_name": "Chemical Engineering",
+      "target_field": "Chemical Engineering",
+      "target_domain": "Physical Sciences",
+      "confidence": "Exact"
+    },
+    "CHEM": {
+      "scopus_name": "Chemistry",
+      "target_field": "Chemistry",
+      "target_domain": "Physical Sciences",
+      "confidence": "Exact"
+    },
+    "COMP": {
+      "scopus_name": "Computer Science",
+      "target_field": "Computer Science",
+      "target_domain": "Physical Sciences",
+      "confidence": "Exact"
+    },
+    "DECI": {
+      "scopus_name": "Decision Sciences",
+      "target_field": "Decision Sciences",
+      "target_domain": "Social Sciences",
+      "confidence": "Exact"
+    },
+    "DENT": {
+      "scopus_name": "Dentistry",
+      "target_field": "Dentistry",
+      "target_domain": "Health Sciences",
+      "confidence": "Exact"
+    },
+    "EART": {
+      "scopus_name": "Earth and Planetary Sciences",
+      "target_field": "Earth and Planetary Sciences",
+      "target_domain": "Physical Sciences",
+      "confidence": "Exact"
+    },
+    "ECON": {
+      "scopus_name": "Economics, Econometrics and Finance",
+      "target_field": "Economics, Econometrics and Finance",
+      "target_domain": "Social Sciences",
+      "confidence": "Exact"
+    },
+    "ENER": {
+      "scopus_name": "Energy",
+      "target_field": "Energy",
+      "target_domain": "Physical Sciences",
+      "confidence": "Exact"
+    },
+    "ENGI": {
+      "scopus_name": "Engineering",
+      "target_field": "Engineering",
+      "target_domain": "Physical Sciences",
+      "confidence": "Exact"
+    },
+    "ENVI": {
+      "scopus_name": "Environmental Science",
+      "target_field": "Environmental Science",
+      "target_domain": "Physical Sciences",
+      "confidence": "Exact"
+    },
+    "HEAL": {
+      "scopus_name": "Health Professions",
+      "target_field": "Health Professions",
+      "target_domain": "Health Sciences",
+      "confidence": "Exact"
+    },
+    "IMMU": {
+      "scopus_name": "Immunology and Microbiology",
+      "target_field": "Immunology and Microbiology",
+      "target_domain": "Life Sciences",
+      "confidence": "Exact"
+    },
+    "MATE": {
+      "scopus_name": "Materials Science",
+      "target_field": "Materials Science",
+      "target_domain": "Physical Sciences",
+      "confidence": "Exact"
+    },
+    "MATH": {
+      "scopus_name": "Mathematics",
+      "target_field": "Mathematics",
+      "target_domain": "Physical Sciences",
+      "confidence": "Exact"
+    },
+    "MEDI": {
+      "scopus_name": "Medicine",
+      "target_field": "Medicine",
+      "target_domain": "Health Sciences",
+      "confidence": "Exact"
+    },
+    "NEUR": {
+      "scopus_name": "Neuroscience",
+      "target_field": "Neuroscience",
+      "target_domain": "Life Sciences",
+      "confidence": "Exact"
+    },
+    "NURS": {
+      "scopus_name": "Nursing",
+      "target_field": "Nursing",
+      "target_domain": "Health Sciences",
+      "confidence": "Exact"
+    },
+    "PHAR": {
+      "scopus_name": "Pharmacology, Toxicology and Pharmaceutics",
+      "target_field": "Pharmacology, Toxicology and Pharmaceutics",
+      "target_domain": "Life Sciences",
+      "confidence": "Exact"
+    },
+    "PHYS": {
+      "scopus_name": "Physics and Astronomy",
+      "target_field": "Physics and Astronomy",
+      "target_domain": "Physical Sciences",
+      "confidence": "Exact"
+    },
+    "PSYC": {
+      "scopus_name": "Psychology",
+      "target_field": "Psychology",
+      "target_domain": "Social Sciences",
+      "confidence": "Exact"
+    },
+    "SOCI": {
+      "scopus_name": "Social Sciences",
+      "target_field": "Social Sciences",
+      "target_domain": "Social Sciences",
+      "confidence": "Exact"
+    }
+  },
+  "unmapped_or_flagged_asjc": {
+    "MULT": {
+      "scopus_name": "Multidisciplinary",
+      "handling": "Exclude from primary field vote when narrower ASJC subjects exist on a researcher's corpus; preserve as Multidisciplinary only if all journals are MULT.",
+      "confidence": "Flagged (Non-specific)"
+    },
+    "VETE": {
+      "scopus_name": "Veterinary",
+      "handling": "Preserve original Scopus classification 'Veterinary'; do not force-merge into Agricultural and Biological Sciences unless explicitly approved.",
+      "confidence": "Unmapped in 25-field baseline"
+    }
+  }
+}

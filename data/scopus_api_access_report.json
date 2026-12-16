@@ -1,0 +1,1814 @@
+{
+  "tested_at": "2026-12-12T06:11:48.593111+00:00",
+  "auth_mode": "X-ELS-APIKey header only (no SCOPUS_INSTTOKEN)",
+  "discovered_sample_ids": {
+    "author_id": "7004212771",
+    "scopus_id": "105055250142",
+    "eid": "2-s2.0-105055250142",
+    "affiliation_id": "60015004"
+  },
+  "endpoint_tests": [
+    {
+      "api": "Author Search",
+      "endpoint": "https://api.elsevier.com/content/search/author",
+      "view": "STANDARD",
+      "status_code": 401,
+      "interpretation": "Authentication problem (401 Unauthorized)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "5000",
+        "X-RateLimit-Remaining": "5000",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "AUTHORIZATION_ERROR - The requestor is not authorized to access the requested view or fields of the resource",
+        "X-ELS-ReqId": "c08df839fe33d99c"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHORIZATION_ERROR",
+          "statusText": "The requestor is not authorized to access the requested view or fields of the resource"
+        }
+      }
+    },
+    {
+      "api": "Author Search",
+      "endpoint": "https://api.elsevier.com/content/search/author",
+      "view": "COMPLETE",
+      "status_code": 400,
+      "interpretation": "Invalid request or query (400 Bad Request)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "5000",
+        "X-RateLimit-Remaining": "5000",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "INVALID_INPUT - View parameter entered is not valid for this service",
+        "X-ELS-ReqId": "342c414f4c3a1fd7"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "INVALID_INPUT",
+          "statusText": "View parameter entered is not valid for this service"
+        }
+      }
+    },
+    {
+      "api": "Author Retrieval",
+      "endpoint": "https://api.elsevier.com/content/author/author_id/7004212771",
+      "view": "LIGHT",
+      "status_code": 401,
+      "interpretation": "Authentication problem (401 Unauthorized)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "5000",
+        "X-RateLimit-Remaining": "5000",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "AUTHORIZATION_ERROR - The requestor is not authorized to access the requested view or fields of the resource",
+        "X-ELS-ReqId": "7aebe04dfa850db3"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHORIZATION_ERROR",
+          "statusText": "The requestor is not authorized to access the requested view or fields of the resource"
+        }
+      }
+    },
+    {
+      "api": "Author Retrieval",
+      "endpoint": "https://api.elsevier.com/content/author/author_id/7004212771",
+      "view": "STANDARD",
+      "status_code": 401,
+      "interpretation": "Authentication problem (401 Unauthorized)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "5000",
+        "X-RateLimit-Remaining": "5000",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "AUTHORIZATION_ERROR - The requestor is not authorized to access the requested view or fields of the resource",
+        "X-ELS-ReqId": "c24079584d5d577d"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHORIZATION_ERROR",
+          "statusText": "The requestor is not authorized to access the requested view or fields of the resource"
+        }
+      }
+    },
+    {
+      "api": "Author Retrieval",
+      "endpoint": "https://api.elsevier.com/content/author/author_id/7004212771",
+      "view": "ENHANCED",
+      "status_code": 401,
+      "interpretation": "Authentication problem (401 Unauthorized)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "5000",
+        "X-RateLimit-Remaining": "5000",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "AUTHORIZATION_ERROR - The requestor is not authorized to access the requested view or fields of the resource",
+        "X-ELS-ReqId": "499c6c489023d4b2"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHORIZATION_ERROR",
+          "statusText": "The requestor is not authorized to access the requested view or fields of the resource"
+        }
+      }
+    },
+    {
+      "api": "Author Retrieval",
+      "endpoint": "https://api.elsevier.com/content/author/author_id/7004212771",
+      "view": "METRICS",
+      "status_code": 401,
+      "interpretation": "Authentication problem (401 Unauthorized)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "5000",
+        "X-RateLimit-Remaining": "5000",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "AUTHORIZATION_ERROR - The requestor is not authorized to access the requested view or fields of the resource",
+        "X-ELS-ReqId": "060847be154f70fe"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHORIZATION_ERROR",
+          "statusText": "The requestor is not authorized to access the requested view or fields of the resource"
+        }
+      }
+    },
+    {
+      "api": "Scopus Search",
+      "endpoint": "https://api.elsevier.com/content/search/scopus",
+      "view": "STANDARD",
+      "status_code": 200,
+      "interpretation": "Request successful (200 OK)",
+      "accessible": true,
+      "headers": {
+        "X-RateLimit-Limit": "20000",
+        "X-RateLimit-Remaining": "19995",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "OK",
+        "X-ELS-ReqId": "f4e109586ef63871"
+      },
+      "available_fields": [
+        "search-results",
+        "search-results.entry",
+        "search-results.entry[].@_fa",
+        "search-results.entry[].affiliation",
+        "search-results.entry[].article-number",
+        "search-results.entry[].citedby-count",
+        "search-results.entry[].dc:creator",
+        "search-results.entry[].dc:identifier",
+        "search-results.entry[].dc:title",
+        "search-results.entry[].eid",
+        "search-results.entry[].freetoread",
+        "search-results.entry[].freetoreadLabel",
+        "search-results.entry[].link",
+        "search-results.entry[].openaccess",
+        "search-results.entry[].openaccessFlag",
+        "search-results.entry[].prism:aggregationType",
+        "search-results.entry[].prism:coverDate",
+        "search-results.entry[].prism:coverDisplayDate",
+        "search-results.entry[].prism:doi",
+        "search-results.entry[].prism:eIssn",
+        "search-results.entry[].prism:issueIdentifier",
+        "search-results.entry[].prism:pageRange",
+        "search-results.entry[].prism:publicationName",
+        "search-results.entry[].prism:url",
+        "search-results.entry[].prism:volume",
+        "search-results.entry[].source-id",
+        "search-results.entry[].subtype",
+        "search-results.entry[].subtypeDescription",
+        "search-results.link",
+        "search-results.link[].@_fa",
+        "search-results.link[].@href",
+        "search-results.link[].@ref",
+        "search-results.link[].@type",
+        "search-results.opensearch:Query",
+        "search-results.opensearch:Query.@role",
+        "search-results.opensearch:Query.@searchTerms",
+        "search-results.opensearch:Query.@startPage",
+        "search-results.opensearch:itemsPerPage",
+        "search-results.opensearch:startIndex",
+        "search-results.opensearch:totalResults"
+      ],
+      "error_detail": null
+    },
+    {
+      "api": "Scopus Search",
+      "endpoint": "https://api.elsevier.com/content/search/scopus",
+      "view": "COMPLETE",
+      "status_code": 401,
+      "interpretation": "Authentication problem (401 Unauthorized)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "20000",
+        "X-RateLimit-Remaining": "19994",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "AUTHORIZATION_ERROR - The requestor is not authorized to access the requested view or fields of the resource",
+        "X-ELS-ReqId": "7b5bf1b0487cd3fd"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHORIZATION_ERROR",
+          "statusText": "The requestor is not authorized to access the requested view or fields of the resource"
+        }
+      }
+    },
+    {
+      "api": "Affiliation Search",
+      "endpoint": "https://api.elsevier.com/content/search/affiliation",
+      "view": "STANDARD",
+      "status_code": 401,
+      "interpretation": "Authentication problem (401 Unauthorized)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "5000",
+        "X-RateLimit-Remaining": "5000",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "AUTHORIZATION_ERROR - The requestor is not authorized to access the requested view or fields of the resource",
+        "X-ELS-ReqId": "7a7a27305414600f"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHORIZATION_ERROR",
+          "statusText": "The requestor is not authorized to access the requested view or fields of the resource"
+        }
+      }
+    },
+    {
+      "api": "Affiliation Retrieval",
+      "endpoint": "https://api.elsevier.com/content/affiliation/affiliation_id/60015004",
+      "view": "LIGHT",
+      "status_code": 401,
+      "interpretation": "Authentication problem (401 Unauthorized)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "5000",
+        "X-RateLimit-Remaining": "5000",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "AUTHORIZATION_ERROR - The requestor is not authorized to access the requested view or fields of the resource",
+        "X-ELS-ReqId": "92e9570e1b6d399e"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHORIZATION_ERROR",
+          "statusText": "The requestor is not authorized to access the requested view or fields of the resource"
+        }
+      }
+    },
+    {
+      "api": "Affiliation Retrieval",
+      "endpoint": "https://api.elsevier.com/content/affiliation/affiliation_id/60015004",
+      "view": "STANDARD",
+      "status_code": 401,
+      "interpretation": "Authentication problem (401 Unauthorized)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "5000",
+        "X-RateLimit-Remaining": "5000",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "AUTHORIZATION_ERROR - The requestor is not authorized to access the requested view or fields of the resource",
+        "X-ELS-ReqId": "19cff1f458e4629b"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHORIZATION_ERROR",
+          "statusText": "The requestor is not authorized to access the requested view or fields of the resource"
+        }
+      }
+    },
+    {
+      "api": "Affiliation Retrieval",
+      "endpoint": "https://api.elsevier.com/content/affiliation/affiliation_id/60015004",
+      "view": "ENHANCED",
+      "status_code": 400,
+      "interpretation": "Invalid request or query (400 Bad Request)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "5000",
+        "X-RateLimit-Remaining": "5000",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "INVALID_INPUT - View parameter entered is not valid for this service",
+        "X-ELS-ReqId": "1e0007b40bb44537"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "INVALID_INPUT",
+          "statusText": "View parameter entered is not valid for this service"
+        }
+      }
+    },
+    {
+      "api": "Abstract Retrieval",
+      "endpoint": "https://api.elsevier.com/content/abstract/eid/2-s2.0-105055250142",
+      "view": "META",
+      "status_code": 200,
+      "interpretation": "Request successful (200 OK)",
+      "accessible": true,
+      "headers": {
+        "X-RateLimit-Limit": "10000",
+        "X-RateLimit-Remaining": "9998",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "OK",
+        "X-ELS-ReqId": "daaca28b0eb4afeb"
+      },
+      "available_fields": [
+        "abstracts-retrieval-response",
+        "abstracts-retrieval-response.affiliation",
+        "abstracts-retrieval-response.affiliation[].affiliation-city",
+        "abstracts-retrieval-response.affiliation[].affiliation-country",
+        "abstracts-retrieval-response.affiliation[].affilname",
+        "abstracts-retrieval-response.coredata",
+        "abstracts-retrieval-response.coredata.article-number",
+        "abstracts-retrieval-response.coredata.citedby-count",
+        "abstracts-retrieval-response.coredata.dc:creator",
+        "abstracts-retrieval-response.coredata.dc:creator.author",
+        "abstracts-retrieval-response.coredata.dc:identifier",
+        "abstracts-retrieval-response.coredata.dc:publisher",
+        "abstracts-retrieval-response.coredata.dc:title",
+        "abstracts-retrieval-response.coredata.eid",
+        "abstracts-retrieval-response.coredata.link",
+        "abstracts-retrieval-response.coredata.openaccess",
+        "abstracts-retrieval-response.coredata.openaccessFlag",
+        "abstracts-retrieval-response.coredata.prism:aggregationType",
+        "abstracts-retrieval-response.coredata.prism:coverDate",
+        "abstracts-retrieval-response.coredata.prism:doi",
+        "abstracts-retrieval-response.coredata.prism:issn",
+        "abstracts-retrieval-response.coredata.prism:issueIdentifier",
+        "abstracts-retrieval-response.coredata.prism:publicationName",
+        "abstracts-retrieval-response.coredata.prism:url",
+        "abstracts-retrieval-response.coredata.prism:volume",
+        "abstracts-retrieval-response.coredata.source-id",
+        "abstracts-retrieval-response.coredata.srctype",
+        "abstracts-retrieval-response.coredata.subtype",
+        "abstracts-retrieval-response.coredata.subtypeDescription"
+      ],
+      "error_detail": null
+    },
+    {
+      "api": "Abstract Retrieval",
+      "endpoint": "https://api.elsevier.com/content/abstract/eid/2-s2.0-105055250142",
+      "view": "META_ABS",
+      "status_code": 401,
+      "interpretation": "Authentication problem (401 Unauthorized)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "10000",
+        "X-RateLimit-Remaining": "9997",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "AUTHORIZATION_ERROR - The requestor is not authorized to access the requested view or fields of the resource",
+        "X-ELS-ReqId": "b8f50aaa52ef2573"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHORIZATION_ERROR",
+          "statusText": "The requestor is not authorized to access the requested view or fields of the resource"
+        }
+      }
+    },
+    {
+      "api": "Abstract Retrieval",
+      "endpoint": "https://api.elsevier.com/content/abstract/eid/2-s2.0-105055250142",
+      "view": "FULL",
+      "status_code": 401,
+      "interpretation": "Authentication problem (401 Unauthorized)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": "10000",
+        "X-RateLimit-Remaining": "9997",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "AUTHORIZATION_ERROR - The requestor is not authorized to access the requested view or fields of the resource",
+        "X-ELS-ReqId": "68c76752c4c69be7"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHORIZATION_ERROR",
+          "statusText": "The requestor is not authorized to access the requested view or fields of the resource"
+        }
+      }
+    },
+    {
+      "api": "Citation Overview",
+      "endpoint": "https://api.elsevier.com/content/abstract/citations",
+      "view": "STANDARD",
+      "status_code": 403,
+      "interpretation": "Access or entitlement restriction (403 Forbidden)",
+      "accessible": false,
+      "headers": {
+        "X-RateLimit-Limit": null,
+        "X-RateLimit-Remaining": null,
+        "X-RateLimit-Reset": null,
+        "X-ELS-Status": "AUTHENTICATION_ERROR - Requestor configuration settings insufficient for access to this resource.",
+        "X-ELS-ReqId": "5af68d2b083f3d0d"
+      },
+      "available_fields": [],
+      "error_detail": {
+        "status": {
+          "statusCode": "AUTHENTICATION_ERROR",
+          "statusText": "Requestor configuration settings insufficient for access to this resource."
+        }
+      }
+    },
+    {
+      "api": "Scopus Search (ORCID Query)",
+      "endpoint": "https://api.elsevier.com/content/search/scopus",
+      "view": "STANDARD",
+      "status_code": 200,
+      "interpretation": "Request successful (200 OK)",
+      "accessible": true,
+      "headers": {
+        "X-RateLimit-Limit": "20000",
+        "X-RateLimit-Remaining": "19994",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "OK",
+        "X-ELS-ReqId": "0f70edf1b85a35cb"
+      },
+      "available_fields": [
+        "search-results",
+        "search-results.entry",
+        "search-results.entry[].@_fa",
+        "search-results.entry[].affiliation",
+        "search-results.entry[].citedby-count",
+        "search-results.entry[].dc:creator",
+        "search-results.entry[].dc:identifier",
+        "search-results.entry[].dc:title",
+        "search-results.entry[].eid",
+        "search-results.entry[].link",
+        "search-results.entry[].openaccess",
+        "search-results.entry[].openaccessFlag",
+        "search-results.entry[].pii",
+        "search-results.entry[].prism:aggregationType",
+        "search-results.entry[].prism:coverDate",
+        "search-results.entry[].prism:coverDisplayDate",
+        "search-results.entry[].prism:doi",
+        "search-results.entry[].prism:issn",
+        "search-results.entry[].prism:issueIdentifier",
+        "search-results.entry[].prism:pageRange",
+        "search-results.entry[].prism:publicationName",
+        "search-results.entry[].prism:url",
+        "search-results.entry[].prism:volume",
+        "search-results.entry[].source-id",
+        "search-results.entry[].subtype",
+        "search-results.entry[].subtypeDescription",
+        "search-results.link",
+        "search-results.link[].@_fa",
+        "search-results.link[].@href",
+        "search-results.link[].@ref",
+        "search-results.link[].@type",
+        "search-results.opensearch:Query",
+        "search-results.opensearch:Query.@role",
+        "search-results.opensearch:Query.@searchTerms",
+        "search-results.opensearch:Query.@startPage",
+        "search-results.opensearch:itemsPerPage",
+        "search-results.opensearch:startIndex",
+        "search-results.opensearch:totalResults"
+      ],
+      "error_detail": null
+    },
+    {
+      "api": "Scopus Search (FIRSTAUTH+AFFIL)",
+      "endpoint": "https://api.elsevier.com/content/search/scopus",
+      "view": "STANDARD",
+      "status_code": 200,
+      "interpretation": "Request successful (200 OK)",
+      "accessible": true,
+      "headers": {
+        "X-RateLimit-Limit": "20000",
+        "X-RateLimit-Remaining": "19993",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "OK",
+        "X-ELS-ReqId": "3186d49335ea25ae"
+      },
+      "available_fields": [
+        "search-results",
+        "search-results.entry",
+        "search-results.entry[].@_fa",
+        "search-results.entry[].affiliation",
+        "search-results.entry[].citedby-count",
+        "search-results.entry[].dc:creator",
+        "search-results.entry[].dc:identifier",
+        "search-results.entry[].dc:title",
+        "search-results.entry[].eid",
+        "search-results.entry[].freetoread",
+        "search-results.entry[].freetoreadLabel",
+        "search-results.entry[].link",
+        "search-results.entry[].openaccess",
+        "search-results.entry[].openaccessFlag",
+        "search-results.entry[].prism:aggregationType",
+        "search-results.entry[].prism:coverDate",
+        "search-results.entry[].prism:coverDisplayDate",
+        "search-results.entry[].prism:doi",
+        "search-results.entry[].prism:eIssn",
+        "search-results.entry[].prism:issn",
+        "search-results.entry[].prism:issueIdentifier",
+        "search-results.entry[].prism:pageRange",
+        "search-results.entry[].prism:publicationName",
+        "search-results.entry[].prism:url",
+        "search-results.entry[].prism:volume",
+        "search-results.entry[].source-id",
+        "search-results.entry[].subtype",
+        "search-results.entry[].subtypeDescription",
+        "search-results.link",
+        "search-results.link[].@_fa",
+        "search-results.link[].@href",
+        "search-results.link[].@ref",
+        "search-results.link[].@type",
+        "search-results.opensearch:Query",
+        "search-results.opensearch:Query.@role",
+        "search-results.opensearch:Query.@searchTerms",
+        "search-results.opensearch:Query.@startPage",
+        "search-results.opensearch:itemsPerPage",
+        "search-results.opensearch:startIndex",
+        "search-results.opensearch:totalResults"
+      ],
+      "error_detail": null
+    },
+    {
+      "api": "Scopus Search (SUBJAREA Filter)",
+      "endpoint": "https://api.elsevier.com/content/search/scopus",
+      "view": "STANDARD",
+      "status_code": 200,
+      "interpretation": "Request successful (200 OK)",
+      "accessible": true,
+      "headers": {
+        "X-RateLimit-Limit": "20000",
+        "X-RateLimit-Remaining": "19992",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "OK",
+        "X-ELS-ReqId": "0a4724f26777821a"
+      },
+      "available_fields": [
+        "search-results",
+        "search-results.entry",
+        "search-results.entry[].@_fa",
+        "search-results.entry[].affiliation",
+        "search-results.entry[].citedby-count",
+        "search-results.entry[].dc:creator",
+        "search-results.entry[].dc:identifier",
+        "search-results.entry[].dc:title",
+        "search-results.entry[].eid",
+        "search-results.entry[].freetoread",
+        "search-results.entry[].freetoreadLabel",
+        "search-results.entry[].link",
+        "search-results.entry[].openaccess",
+        "search-results.entry[].openaccessFlag",
+        "search-results.entry[].prism:aggregationType",
+        "search-results.entry[].prism:coverDate",
+        "search-results.entry[].prism:coverDisplayDate",
+        "search-results.entry[].prism:doi",
+        "search-results.entry[].prism:eIssn",
+        "search-results.entry[].prism:issn",
+        "search-results.entry[].prism:issueIdentifier",
+        "search-results.entry[].prism:pageRange",
+        "search-results.entry[].prism:publicationName",
+        "search-results.entry[].prism:url",
+        "search-results.entry[].prism:volume",
+        "search-results.entry[].pubmed-id",
+        "search-results.entry[].source-id",
+        "search-results.entry[].subtype",
+        "search-results.entry[].subtypeDescription",
+        "search-results.link",
+        "search-results.link[].@_fa",
+        "search-results.link[].@href",
+        "search-results.link[].@ref",
+        "search-results.link[].@type",
+        "search-results.opensearch:Query",
+        "search-results.opensearch:Query.@role",
+        "search-results.opensearch:Query.@searchTerms",
+        "search-results.opensearch:Query.@startPage",
+        "search-results.opensearch:itemsPerPage",
+        "search-results.opensearch:startIndex",
+        "search-results.opensearch:totalResults"
+      ],
+      "error_detail": null
+    },
+    {
+      "api": "Serial Title (ISSN Subject Areas)",
+      "endpoint": "https://api.elsevier.com/content/serial/title/issn/20573960",
+      "view": "default",
+      "status_code": 200,
+      "interpretation": "Request successful (200 OK)",
+      "accessible": true,
+      "headers": {
+        "X-RateLimit-Limit": "20000",
+        "X-RateLimit-Remaining": "19998",
+        "X-RateLimit-Reset": "1797657974",
+        "X-ELS-Status": "OK",
+        "X-ELS-ReqId": "3e67af474f569958"
+      },
+      "available_fields": [
+        "serial-metadata-response",
+        "serial-metadata-response.entry",
+        "serial-metadata-response.entry[].@_fa",
+        "serial-metadata-response.entry[].SJRList",
+        "serial-metadata-response.entry[].SNIPList",
+        "serial-metadata-response.entry[].citeScoreYearInfoList",
+        "serial-metadata-response.entry[].coverageEndYear",
+        "serial-metadata-response.entry[].coverageStartYear",
+        "serial-metadata-response.entry[].dc:publisher",
+        "serial-metadata-response.entry[].dc:title",
+        "serial-metadata-response.entry[].link",
+        "serial-metadata-response.entry[].oaAllowsAuthorPaid",
+        "serial-metadata-response.entry[].openArchiveArticle",
+        "serial-metadata-response.entry[].openaccess",
+        "serial-metadata-response.entry[].openaccessArticle",
+        "serial-metadata-response.entry[].openaccessStartDate",
+        "serial-metadata-response.entry[].openaccessType",
+        "serial-metadata-response.entry[].prism:aggregationType",
+        "serial-metadata-response.entry[].prism:eIssn",
+        "serial-metadata-response.entry[].source-id",
+        "serial-metadata-response.entry[].subject-area",
+        "serial-metadata-response.link",
+        "serial-metadata-response.link[].@_fa",
+        "serial-metadata-response.link[].@href",
+        "serial-metadata-response.link[].@ref",
+        "serial-metadata-response.link[].@type"
+      ],
+      "error_detail": null
+    }
+  ],
+  "sample_accessible_payloads": {
+    "Scopus Search (STANDARD)": {
+      "search-results": {
+        "opensearch:totalResults": "168",
+        "opensearch:startIndex": "0",
+        "opensearch:itemsPerPage": "2",
+        "opensearch:Query": {
+          "@role": "request",
+          "@searchTerms": "AU-ID(7004212771)",
+          "@startPage": "0"
+        },
+        "link": [
+          {
+            "@_fa": "true",
+            "@ref": "self",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=0&count=2&query=AU-ID%287004212771%29&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "first",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=0&count=2&query=AU-ID%287004212771%29&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "next",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=2&count=2&query=AU-ID%287004212771%29&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "last",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=166&count=2&query=AU-ID%287004212771%29&view=STANDARD",
+            "@type": "application/json"
+          }
+        ],
+        "entry": [
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/105055250142"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/105055250142?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=105055250142&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=105055250142&origin=inward"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/105055250142",
+            "dc:identifier": "SCOPUS_ID:105055250142",
+            "eid": "2-s2.0-105055250142",
+            "dc:title": "Fine-tuning universal machine learning potentials for transition state search in surface catalysis",
+            "dc:creator": "Cheula R.",
+            "prism:publicationName": "Npj Computational Materials",
+            "prism:eIssn": "20573960",
+            "prism:volume": "12",
+            "prism:issueIdentifier": "1",
+            "prism:pageRange": null,
+            "prism:coverDate": "2026-12-01",
+            "prism:coverDisplayDate": "December 2026",
+            "prism:doi": "10.1038/s41524-026-02228-1",
+            "citedby-count": "2",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "Aarhus Universitet",
+                "affiliation-city": "Aarhus",
+                "affiliation-country": "Denmark"
+              },
+              {
+                "@_fa": "true",
+                "affilname": "College of Engineering",
+                "affiliation-city": "Pittsburgh",
+                "affiliation-country": "United States"
+              }
+            ],
+            "prism:aggregationType": "Journal",
+            "subtype": "ar",
+            "subtypeDescription": "Article",
+            "article-number": "360",
+            "source-id": "21100850798",
+            "openaccess": "1",
+            "openaccessFlag": true,
+            "freetoread": {
+              "value": [
+                {
+                  "$": "all"
+                },
+                {
+                  "$": "publisherfullgold"
+                },
+                {
+                  "$": "repository"
+                },
+                {
+                  "$": "repositoryvor"
+                },
+                {
+                  "$": "repositoryam"
+                }
+              ]
+            },
+            "freetoreadLabel": {
+              "value": [
+                {
+                  "$": "All Open Access"
+                },
+                {
+                  "$": "Gold"
+                },
+                {
+                  "$": "Green"
+                }
+              ]
+            }
+          },
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/105056741194"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/105056741194?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=105056741194&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=105056741194&origin=inward"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/105056741194",
+            "dc:identifier": "SCOPUS_ID:105056741194",
+            "eid": "2-s2.0-105056741194",
+            "dc:title": "An open dataset of gas adsorption in deformable metal–organic frameworks for direct air capture",
+            "dc:creator": "Sriram A.",
+            "prism:publicationName": "Nature Chemical Engineering",
+            "prism:eIssn": "29481198",
+            "prism:volume": "3",
+            "prism:issueIdentifier": "11",
+            "prism:pageRange": "656-667",
+            "prism:coverDate": "2026-11-01",
+            "prism:coverDisplayDate": "November 2026",
+            "prism:doi": "10.1038/s44286-026-00445-5",
+            "citedby-count": "1",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "Meta",
+                "affiliation-city": "Menlo Park",
+                "affiliation-country": "United States"
+              }
+            ],
+            "prism:aggregationType": "Journal",
+            "subtype": "ar",
+            "subtypeDescription": "Article",
+            "source-id": "21101377406",
+            "openaccess": "2",
+            "openaccessFlag": false,
+            "freetoread": {
+              "value": [
+                {
+                  "$": "all"
+                },
+                {
+                  "$": "repository"
+                },
+                {
+                  "$": "repositoryam"
+                }
+              ]
+            },
+            "freetoreadLabel": {
+              "value": [
+                {
+                  "$": "All Open Access"
+                },
+                {
+                  "$": "Green"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Abstract Retrieval (META)": {
+      "abstracts-retrieval-response": {
+        "affiliation": [
+          {
+            "affiliation-city": "Aarhus",
+            "affilname": "Aarhus Universitet",
+            "affiliation-country": "Denmark"
+          },
+          {
+            "affiliation-city": "Pittsburgh",
+            "affilname": "College of Engineering",
+            "affiliation-country": "United States"
+          }
+        ],
+        "coredata": {
+          "srctype": "j",
+          "prism:issueIdentifier": "1",
+          "eid": "2-s2.0-105055250142",
+          "prism:coverDate": "2026-12-01",
+          "prism:aggregationType": "Journal",
+          "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/105055250142",
+          "subtypeDescription": "Article",
+          "dc:creator": {
+            "author": [
+              {
+                "ce:given-name": "Raffaele",
+                "preferred-name": {
+                  "ce:given-name": "Raffaele",
+                  "ce:initials": "R.",
+                  "ce:surname": "Cheula",
+                  "ce:indexed-name": "Cheula R."
+                },
+                "@seq": "1",
+                "ce:initials": "R.",
+                "@_fa": "true",
+                "affiliation": [
+                  {
+                    "@id": "60104842",
+                    "@href": "https://api.elsevier.com/content/affiliation/affiliation_id/60104842"
+                  },
+                  {
+                    "@id": "60029616",
+                    "@href": "https://api.elsevier.com/content/affiliation/affiliation_id/60029616"
+                  }
+                ],
+                "ce:surname": "Cheula",
+                "@auid": "57203010636",
+                "author-url": "https://api.elsevier.com/content/author/author_id/57203010636",
+                "ce:indexed-name": "Cheula R."
+              }
+            ]
+          },
+          "link": [
+            {
+              "@_fa": "true",
+              "@rel": "self",
+              "@href": "https://api.elsevier.com/content/abstract/scopus_id/105055250142"
+            },
+            {
+              "@_fa": "true",
+              "@rel": "scopus",
+              "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=105055250142&origin=inward"
+            },
+            {
+              "@_fa": "true",
+              "@rel": "scopus-citedby",
+              "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=105055250142&origin=inward"
+            }
+          ],
+          "prism:publicationName": "npj Computational Materials",
+          "source-id": "21100850798",
+          "citedby-count": "2",
+          "prism:volume": "12",
+          "subtype": "ar",
+          "dc:title": "Fine-tuning universal machine learning potentials for transition state search in surface catalysis",
+          "openaccess": "1",
+          "openaccessFlag": "true",
+          "prism:doi": "10.1038/s41524-026-02228-1",
+          "prism:issn": "20573960",
+          "article-number": "360",
+          "dc:identifier": "SCOPUS_ID:105055250142",
+          "dc:publisher": "Nature Research"
+        }
+      }
+    },
+    "Scopus Search (ORCID Query) (STANDARD)": {
+      "search-results": {
+        "opensearch:totalResults": "1203",
+        "opensearch:startIndex": "0",
+        "opensearch:itemsPerPage": "5",
+        "opensearch:Query": {
+          "@role": "request",
+          "@searchTerms": "ORCID(0000-0003-1626-3529)",
+          "@startPage": "0"
+        },
+        "link": [
+          {
+            "@_fa": "true",
+            "@ref": "self",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=0&count=5&query=ORCID%280000-0003-1626-3529%29&sort=-citedby-count&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "first",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=0&count=5&query=ORCID%280000-0003-1626-3529%29&sort=-citedby-count&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "next",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=5&count=5&query=ORCID%280000-0003-1626-3529%29&sort=-citedby-count&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "last",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=1198&count=5&query=ORCID%280000-0003-1626-3529%29&sort=-citedby-count&view=STANDARD",
+            "@type": "application/json"
+          }
+        ],
+        "entry": [
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/0037367678"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/0037367678?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=0037367678&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=0037367678&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "full-text",
+                "@href": "https://api.elsevier.com/content/article/eid/1-s2.0-S1369703X02001213"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/0037367678",
+            "dc:identifier": "SCOPUS_ID:0037367678",
+            "eid": "2-s2.0-0037367678",
+            "dc:title": "Solid-state fermentation",
+            "dc:creator": "Pandey A.",
+            "prism:publicationName": "Biochemical Engineering Journal",
+            "prism:issn": "1369703X",
+            "prism:volume": "13",
+            "prism:issueIdentifier": "2-3",
+            "prism:pageRange": "81-84",
+            "prism:coverDate": "2003-03-01",
+            "prism:coverDisplayDate": "March 2003",
+            "prism:doi": "10.1016/S1369-703X(02)00121-3",
+            "pii": "S1369703X02001213",
+            "citedby-count": "1120",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "National Institute for Interdisciplinary Science and Technology",
+                "affiliation-city": "Thiruvananthapuram",
+                "affiliation-country": "India"
+              }
+            ],
+            "prism:aggregationType": "Journal",
+            "subtype": "ar",
+            "subtypeDescription": "Article",
+            "source-id": "16849",
+            "openaccess": "0",
+            "openaccessFlag": false
+          },
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/0034110702"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/0034110702?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=0034110702&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=0034110702&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "full-text",
+                "@href": "https://api.elsevier.com/content/article/eid/1-s2.0-S096085249900142X"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/0034110702",
+            "dc:identifier": "SCOPUS_ID:0034110702",
+            "eid": "2-s2.0-0034110702",
+            "dc:title": "Biotechnological potential of agro-industrial residues. I: Sugarcane bagasse",
+            "dc:creator": "Pandey A.",
+            "prism:publicationName": "Bioresource Technology",
+            "prism:issn": "09608524",
+            "prism:volume": "74",
+            "prism:issueIdentifier": "1",
+            "prism:pageRange": "69-80",
+            "prism:coverDate": "2000-01-01",
+            "prism:coverDisplayDate": "August 2000",
+            "prism:doi": "10.1016/S0960-8524(99)00142-X",
+            "pii": "S096085249900142X",
+            "citedby-count": "1101",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "Universidade Federal do Parana",
+                "affiliation-city": "Curitiba",
+                "affiliation-country": "Brazil"
+              },
+              {
+                "@_fa": "true",
+                "affilname": "National Institute for Interdisciplinary Science and Technology",
+                "affiliation-city": "Thiruvananthapuram",
+                "affiliation-country": "India"
+              }
+            ],
+            "prism:aggregationType": "Journal",
+            "subtype": "ar",
+            "subtypeDescription": "Article",
+            "source-id": "15423",
+            "openaccess": "0",
+            "openaccessFlag": false
+          },
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/84948840981"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/84948840981?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=84948840981&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=84948840981&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "full-text",
+                "@href": "https://api.elsevier.com/content/article/eid/1-s2.0-S0960852415011347"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/84948840981",
+            "dc:identifier": "SCOPUS_ID:84948840981",
+            "eid": "2-s2.0-84948840981",
+            "dc:title": "Biological pretreatment of lignocellulosic biomass - An overview",
+            "dc:creator": "Sindhu R.",
+            "prism:publicationName": "Bioresource Technology",
+            "prism:issn": "09608524",
+            "prism:eIssn": "18732976",
+            "prism:volume": "199",
+            "prism:pageRange": "76-82",
+            "prism:coverDate": "2016-01-01",
+            "prism:coverDisplayDate": "January 01, 2016",
+            "prism:doi": "10.1016/j.biortech.2015.08.030",
+            "pii": "S0960852415011347",
+            "citedby-count": "1040",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "National Institute for Interdisciplinary Science and Technology",
+                "affiliation-city": "Thiruvananthapuram",
+                "affiliation-country": "India"
+              }
+            ],
+            "pubmed-id": "26320388",
+            "prism:aggregationType": "Journal",
+            "subtype": "tb",
+            "subtypeDescription": "Retracted",
+            "source-id": "15423",
+            "openaccess": "0",
+            "openaccessFlag": false
+          },
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/77957329631"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/77957329631?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=77957329631&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=77957329631&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "full-text",
+                "@href": "https://api.elsevier.com/content/article/eid/1-s2.0-S0960852410011429"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/77957329631",
+            "dc:identifier": "SCOPUS_ID:77957329631",
+            "eid": "2-s2.0-77957329631",
+            "dc:title": "Micro and macroalgal biomass: A renewable source for bioethanol",
+            "dc:creator": "John R.P.",
+            "prism:publicationName": "Bioresource Technology",
+            "prism:issn": "09608524",
+            "prism:volume": "102",
+            "prism:issueIdentifier": "1",
+            "prism:pageRange": "186-193",
+            "prism:coverDate": "2011-01-01",
+            "prism:coverDisplayDate": "January 2011",
+            "prism:doi": "10.1016/j.biortech.2010.06.139",
+            "pii": "S0960852410011429",
+            "citedby-count": "1012",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "Centre Eau Terre Environnement",
+                "affiliation-city": "Quebec",
+                "affiliation-country": "Canada"
+              }
+            ],
+            "pubmed-id": "20663661",
+            "prism:aggregationType": "Journal",
+            "subtype": "ar",
+            "subtypeDescription": "Article",
+            "source-id": "15423",
+            "openaccess": "0",
+            "openaccessFlag": false
+          },
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/0033911387"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/0033911387?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=0033911387&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=0033911387&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "full-text",
+                "@href": "https://api.elsevier.com/content/article/eid/1-s2.0-S0032959200001527"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/0033911387",
+            "dc:identifier": "SCOPUS_ID:0033911387",
+            "eid": "2-s2.0-0033911387",
+            "dc:title": "New developments in solid state fermentation: I-bioprocesses and products",
+            "dc:creator": "Pandey A.",
+            "prism:publicationName": "Process Biochemistry",
+            "prism:issn": "13595113",
+            "prism:volume": "35",
+            "prism:issueIdentifier": "10",
+            "prism:pageRange": "1153-1169",
+            "prism:coverDate": "2000-07-01",
+            "prism:coverDisplayDate": "July 2000",
+            "prism:doi": "10.1016/S0032-9592(00)00152-7",
+            "pii": "S0032959200001527",
+            "citedby-count": "1008",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "Universidade Federale",
+                "affiliation-city": "Curitiba",
+                "affiliation-country": "Brazil"
+              }
+            ],
+            "prism:aggregationType": "Journal",
+            "subtype": "ar",
+            "subtypeDescription": "Article",
+            "source-id": "16134",
+            "openaccess": "0",
+            "openaccessFlag": false
+          }
+        ]
+      }
+    },
+    "Scopus Search (FIRSTAUTH+AFFIL) (STANDARD)": {
+      "search-results": {
+        "opensearch:totalResults": "34",
+        "opensearch:startIndex": "0",
+        "opensearch:itemsPerPage": "5",
+        "opensearch:Query": {
+          "@role": "request",
+          "@searchTerms": "FIRSTAUTH(Desiraju) AND AFFIL(Indian Institute of Science)",
+          "@startPage": "0"
+        },
+        "link": [
+          {
+            "@_fa": "true",
+            "@ref": "self",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=0&count=5&query=FIRSTAUTH%28Desiraju%29+AND+AFFIL%28Indian+Institute+of+Science%29&sort=-citedby-count&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "first",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=0&count=5&query=FIRSTAUTH%28Desiraju%29+AND+AFFIL%28Indian+Institute+of+Science%29&sort=-citedby-count&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "next",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=5&count=5&query=FIRSTAUTH%28Desiraju%29+AND+AFFIL%28Indian+Institute+of+Science%29&sort=-citedby-count&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "last",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=29&count=5&query=FIRSTAUTH%28Desiraju%29+AND+AFFIL%28Indian+Institute+of+Science%29&sort=-citedby-count&view=STANDARD",
+            "@type": "application/json"
+          }
+        ],
+        "entry": [
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/84881059458"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/84881059458?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=84881059458&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=84881059458&origin=inward"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/84881059458",
+            "dc:identifier": "SCOPUS_ID:84881059458",
+            "eid": "2-s2.0-84881059458",
+            "dc:title": "Definition of the halogen bond (IUPAC recommendations 2013)",
+            "dc:creator": "Desiraju G.R.",
+            "prism:publicationName": "Pure and Applied Chemistry",
+            "prism:issn": "00334545",
+            "prism:eIssn": "13653075",
+            "prism:volume": "85",
+            "prism:issueIdentifier": "8",
+            "prism:pageRange": "1711-1713",
+            "prism:coverDate": "2013-08-08",
+            "prism:coverDisplayDate": "2013",
+            "prism:doi": "10.1351/PAC-REC-12-05-10",
+            "citedby-count": "1915",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "Indian Institute of Science",
+                "affiliation-city": "Bengaluru",
+                "affiliation-country": "India"
+              }
+            ],
+            "prism:aggregationType": "Journal",
+            "subtype": "ar",
+            "subtypeDescription": "Article",
+            "source-id": "21458",
+            "openaccess": "1",
+            "openaccessFlag": true,
+            "freetoread": {
+              "value": [
+                {
+                  "$": "all"
+                },
+                {
+                  "$": "publisherfree2read"
+                }
+              ]
+            },
+            "freetoreadLabel": {
+              "value": [
+                {
+                  "$": "All Open Access"
+                },
+                {
+                  "$": "Bronze"
+                }
+              ]
+            }
+          },
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/84880030648"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/84880030648?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=84880030648&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=84880030648&origin=inward"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/84880030648",
+            "dc:identifier": "SCOPUS_ID:84880030648",
+            "eid": "2-s2.0-84880030648",
+            "dc:title": "Crystal engineering: From molecule to crystal",
+            "dc:creator": "Desiraju G.R.",
+            "prism:publicationName": "Journal of the American Chemical Society",
+            "prism:issn": "00027863",
+            "prism:eIssn": "15205126",
+            "prism:volume": "135",
+            "prism:issueIdentifier": "27",
+            "prism:pageRange": "9952-9967",
+            "prism:coverDate": "2013-07-10",
+            "prism:coverDisplayDate": "10 July 2013",
+            "prism:doi": "10.1021/ja403264c",
+            "citedby-count": "1459",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "Indian Institute of Science",
+                "affiliation-city": "Bengaluru",
+                "affiliation-country": "India"
+              }
+            ],
+            "pubmed-id": "23750552",
+            "prism:aggregationType": "Journal",
+            "subtype": "re",
+            "subtypeDescription": "Review",
+            "source-id": "22680",
+            "openaccess": "0",
+            "openaccessFlag": false
+          },
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/78650684898"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/78650684898?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=78650684898&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=78650684898&origin=inward"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/78650684898",
+            "dc:identifier": "SCOPUS_ID:78650684898",
+            "eid": "2-s2.0-78650684898",
+            "dc:title": "A bond by any other name",
+            "dc:creator": "Desiraju G.",
+            "prism:publicationName": "Angewandte Chemie International Edition",
+            "prism:issn": "14337851",
+            "prism:eIssn": "15213773",
+            "prism:volume": "50",
+            "prism:issueIdentifier": "1",
+            "prism:pageRange": "52-59",
+            "prism:coverDate": "2011-01-03",
+            "prism:coverDisplayDate": "3 January 2011",
+            "prism:doi": "10.1002/anie.201002960",
+            "citedby-count": "531",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "Indian Institute of Science",
+                "affiliation-city": "Bengaluru",
+                "affiliation-country": "India"
+              }
+            ],
+            "pubmed-id": "21031379",
+            "prism:aggregationType": "Journal",
+            "subtype": "ar",
+            "subtypeDescription": "Article",
+            "source-id": "22687",
+            "openaccess": "0",
+            "openaccessFlag": false
+          },
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/78650144198"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/78650144198?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=78650144198&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=78650144198&origin=inward"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/78650144198",
+            "dc:identifier": "SCOPUS_ID:78650144198",
+            "eid": "2-s2.0-78650144198",
+            "dc:title": "Crystal engineering: A brief overview",
+            "dc:creator": "Desiraju G.R.",
+            "prism:publicationName": "Journal of Chemical Sciences",
+            "prism:issn": "09743626",
+            "prism:eIssn": "09737103",
+            "prism:volume": "122",
+            "prism:issueIdentifier": "5",
+            "prism:pageRange": "667-675",
+            "prism:coverDate": "2010-01-01",
+            "prism:coverDisplayDate": "September 2010",
+            "prism:doi": "10.1007/s12039-010-0055-2",
+            "citedby-count": "222",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "Indian Institute of Science",
+                "affiliation-city": "Bengaluru",
+                "affiliation-country": "India"
+              }
+            ],
+            "prism:aggregationType": "Journal",
+            "subtype": "cp",
+            "subtypeDescription": "Conference Paper",
+            "source-id": "19600164700",
+            "openaccess": "0",
+            "openaccessFlag": false
+          },
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/79953895976"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/79953895976?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=79953895976&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=79953895976&origin=inward"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/79953895976",
+            "dc:identifier": "SCOPUS_ID:79953895976",
+            "eid": "2-s2.0-79953895976",
+            "dc:title": "Reflections on the hydrogen bond in crystal engineering",
+            "dc:creator": "Desiraju G.R.",
+            "prism:publicationName": "Crystal Growth and Design",
+            "prism:issn": "15287483",
+            "prism:eIssn": "15287505",
+            "prism:volume": "11",
+            "prism:issueIdentifier": "4",
+            "prism:pageRange": "896-898",
+            "prism:coverDate": "2011-04-06",
+            "prism:coverDisplayDate": "6 April 2011",
+            "prism:doi": "10.1021/cg200100m",
+            "citedby-count": "170",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "Indian Institute of Science",
+                "affiliation-city": "Bengaluru",
+                "affiliation-country": "India"
+              }
+            ],
+            "prism:aggregationType": "Journal",
+            "subtype": "ar",
+            "subtypeDescription": "Article",
+            "source-id": "24672",
+            "openaccess": "0",
+            "openaccessFlag": false
+          }
+        ]
+      }
+    },
+    "Scopus Search (SUBJAREA Filter) (STANDARD)": {
+      "search-results": {
+        "opensearch:totalResults": "101",
+        "opensearch:startIndex": "0",
+        "opensearch:itemsPerPage": "1",
+        "opensearch:Query": {
+          "@role": "request",
+          "@searchTerms": "AU-ID(7004212771) AND SUBJAREA(CHEM)",
+          "@startPage": "0"
+        },
+        "link": [
+          {
+            "@_fa": "true",
+            "@ref": "self",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=0&count=1&query=AU-ID%287004212771%29+AND+SUBJAREA%28CHEM%29&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "first",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=0&count=1&query=AU-ID%287004212771%29+AND+SUBJAREA%28CHEM%29&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "next",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=1&count=1&query=AU-ID%287004212771%29+AND+SUBJAREA%28CHEM%29&view=STANDARD",
+            "@type": "application/json"
+          },
+          {
+            "@_fa": "true",
+            "@ref": "last",
+            "@href": "https://api.elsevier.com/content/search/scopus?start=100&count=1&query=AU-ID%287004212771%29+AND+SUBJAREA%28CHEM%29&view=STANDARD",
+            "@type": "application/json"
+          }
+        ],
+        "entry": [
+          {
+            "@_fa": "true",
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "self",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/105050381454"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "author-affiliation",
+                "@href": "https://api.elsevier.com/content/abstract/scopus_id/105050381454?field=author,affiliation"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus",
+                "@href": "https://www.scopus.com/inward/record.uri?partnerID=HzOxMe3b&scp=105050381454&origin=inward"
+              },
+              {
+                "@_fa": "true",
+                "@ref": "scopus-citedby",
+                "@href": "https://www.scopus.com/inward/citedby.uri?partnerID=HzOxMe3b&scp=105050381454&origin=inward"
+              }
+            ],
+            "prism:url": "https://api.elsevier.com/content/abstract/scopus_id/105050381454",
+            "dc:identifier": "SCOPUS_ID:105050381454",
+            "eid": "2-s2.0-105050381454",
+            "dc:title": "Application Notes in JCIM: A Home for Data, Software, and Web-Based Services in Cheminformatics and Molecular Modeling",
+            "dc:creator": "Nunes Alves A.",
+            "prism:publicationName": "Journal of Chemical Information and Modeling",
+            "prism:issn": "15499596",
+            "prism:eIssn": "1549960X",
+            "prism:volume": "66",
+            "prism:issueIdentifier": "17",
+            "prism:pageRange": "10447-10449",
+            "prism:coverDate": "2026-09-14",
+            "prism:coverDisplayDate": "14 September 2026",
+            "prism:doi": "10.1021/acs.jcim.6c02729",
+            "citedby-count": "0",
+            "affiliation": [
+              {
+                "@_fa": "true",
+                "affilname": "Laboratório Nacional de Biociências",
+                "affiliation-city": "Campinas",
+                "affiliation-country": "Brazil"
+              }
+            ],
+            "pubmed-id": "42734565",
+            "prism:aggregationType": "Journal",
+            "subtype": "ed",
+            "subtypeDescription": "Editorial",
+            "source-id": "130080",
+            "openaccess": "1",
+            "openaccessFlag": true,
+            "freetoread": {
+              "value": [
+                {
+                  "$": "all"
+                },
+                {
+                  "$": "publisherhybridgold"
+                }
+              ]
+            },
+            "freetoreadLabel": {
+              "value": [
+                {
+                  "$": "All Open Access"
+                },
+                {
+                  "$": "Hybrid Gold"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Serial Title (ISSN Subject Areas) (default)": {
+      "serial-metadata-response": {
+        "link": [
+          {
+            "@_fa": "true",
+            "@ref": "self",
+            "@href": "https://api.elsevier.com/content/serial/title/issn/20573960",
+            "@type": "application/json"
+          }
+        ],
+        "entry": [
+          {
+            "@_fa": "true",
+            "dc:title": "npj Computational Materials",
+            "dc:publisher": "Nature Publishing Group",
+            "coverageStartYear": "2015",
+            "coverageEndYear": "2026",
+            "prism:aggregationType": "journal",
+            "source-id": "21100850798",
+            "prism:eIssn": "2057-3960",
+            "openaccess": "1",
+            "openaccessArticle": true,
+            "openArchiveArticle": null,
+            "openaccessType": null,
+            "openaccessStartDate": null,
+            "oaAllowsAuthorPaid": null,
+            "subject-area": [
+              {
+                "@_fa": "true",
+                "@code": "2611",
+                "@abbrev": "MATH",
+                "$": "Modeling and Simulation"
+              },
+              {
+                "@_fa": "true",
+                "@code": "2500",
+                "@abbrev": "MATE",
+                "$": "Materials Science (all)"
+              },
+              {
+                "@_fa": "true",
+                "@code": "2211",
+                "@abbrev": "ENGI",
+                "$": "Mechanics of Materials"
+              },
+              {
+                "@_fa": "true",
+                "@code": "1706",
+                "@abbrev": "COMP",
+                "$": "Computer Science Applications"
+              }
+            ],
+            "SNIPList": {
+              "SNIP": [
+                {
+                  "@_fa": "true",
+                  "@year": "2025",
+                  "$": "2.591"
+                }
+              ]
+            },
+            "SJRList": {
+              "SJR": [
+                {
+                  "@_fa": "true",
+                  "@year": "2025",
+                  "$": "2.943"
+                }
+              ]
+            },
+            "citeScoreYearInfoList": {
+              "citeScoreCurrentMetric": "17.4",
+              "citeScoreCurrentMetricYear": "2025",
+              "citeScoreTracker": "18.9",
+              "citeScoreTrackerYear": "2026"
+            },
+            "link": [
+              {
+                "@_fa": "true",
+                "@ref": "scopus-source",
+                "@href": "https://www.scopus.com/source/sourceInfo.url?sourceId=21100850798"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

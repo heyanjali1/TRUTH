@@ -1,0 +1,175 @@
+{
+  "generated_at": "2026-12-02T09:32:08.613719+00:00",
+  "methodology_version": "v0.1-prototype-openalex",
+  "providers": {
+    "scopus": {
+      "provider": "scopus",
+      "available": false,
+      "authorized_for_commercial": false,
+      "reason": "SCOPUS_API_KEY is not configured."
+    },
+    "openalex": {
+      "provider": "openalex",
+      "available": true,
+      "authorized_for_commercial": true,
+      "indian_institutions_indexed": 4610,
+      "reason": "OpenAlex API reachable (CC0 open metadata)."
+    }
+  },
+  "summary": {
+    "raw_author_fetches": 1575,
+    "skipped_non_india_primary": 0,
+    "unique_researchers_stored": 1442,
+    "active_institutions_stored": 45,
+    "research_fields_count": 25,
+    "orcid_coverage_count": 1313,
+    "orcid_coverage_pct": 91.1,
+    "state_coverage_pct": 100.0,
+    "preloaded_works_profiles": 60
+  },
+  "quality_flags": {
+    "potential_same_name_institution_collisions": [
+      {
+        "name": "Jyothsna Rani Komaragiri",
+        "institution": "Indian Institute of Technology Madras",
+        "openalex_id_1": "A5151813818",
+        "openalex_id_2": "A5120542957"
+      },
+      {
+        "name": "S. Kumar",
+        "institution": "University of Delhi",
+        "openalex_id_1": "A5107863003",
+        "openalex_id_2": "A5100417091"
+      },
+      {
+        "name": "A. Sharma",
+        "institution": "Indian Institute of Technology Madras",
+        "openalex_id_1": "A5007946243",
+        "openalex_id_2": "A5107885555"
+      },
+      {
+        "name": "S. Bhattacharya",
+        "institution": "Indian Institute of Technology Madras",
+        "openalex_id_1": "A5054948876",
+        "openalex_id_2": "A5104014326"
+      },
+      {
+        "name": "A. Sharma",
+        "institution": "Indian Institute of Technology Madras",
+        "openalex_id_1": "A5007946243",
+        "openalex_id_2": "A5107852832"
+      },
+      {
+        "name": "A. Sharma",
+        "institution": "Indian Institute of Technology Madras",
+        "openalex_id_1": "A5007946243",
+        "openalex_id_2": "A5107851230"
+      },
+      {
+        "name": "S. Bhattacharya",
+        "institution": "Indian Institute of Technology Madras",
+        "openalex_id_1": "A5054948876",
+        "openalex_id_2": "A5103786984"
+      },
+      {
+        "name": "S. Banerjee",
+        "institution": "Tata Institute of Fundamental Research",
+        "openalex_id_1": "A5116279895",
+        "openalex_id_2": "A5108107649"
+      },
+      {
+        "name": "Sabu Thomas",
+        "institution": "Indian Institute of Technology Roorkee",
+        "openalex_id_1": "A5107944136",
+        "openalex_id_2": "A5053079398"
+      },
+      {
+        "name": "R. Gupta",
+        "institution": "Panjab University",
+        "openalex_id_1": "A5107839885",
+        "openalex_id_2": "A5107843254"
+      },
+      {
+        "name": "Jarnail Singh Thakur",
+        "institution": "Post Graduate Institute of Medical Education and Research",
+        "openalex_id_1": "A5101855409",
+        "openalex_id_2": "A5110237434"
+      },
+      {
+        "name": "Debasis Das",
+        "institution": "University of Calcutta",
+        "openalex_id_1": "A5013075862",
+        "openalex_id_2": "A5100781203"
+      },
+      {
+        "name": "Kavumpurathu Raman Thankappan",
+        "institution": "Amrita Vishwa Vidyapeetham",
+        "openalex_id_1": "A5101253193",
+        "openalex_id_2": "A5090932299"
+      },
+      {
+        "name": "K. Kathiresan",
+        "institution": "Annamalai University",
+        "openalex_id_1": "A5108011886",
+        "openalex_id_2": "A5055392776"
+      },
+      {
+        "name": "Sanghamitra Bandyopadhyay",
+        "institution": "Indian Statistical Institute",
+        "openalex_id_1": "A5036061149",
+        "openalex_id_2": "A5007160886"
+      }
+    ],
+    "orcid_multi_id_collisions": {
+      "0000-0002-9344-6655": [
+        "A5151813818",
+        "A5120542957"
+      ],
+      "0000-0002-3667-3843": [
+        "A5107909041",
+        "A5106228213"
+      ],
+      "0000-0002-7544-3258": [
+        "A5107862310",
+        "A5068700693"
+      ],
+      "0000-0002-2405-915X": [
+        "A5107863003",
+        "A5109527035"
+      ],
+      "0009-0007-3988-5095": [
+        "A5107826456",
+        "A5050922598"
+      ],
+      "0000-0002-0688-923X": [
+        "A5007946243",
+        "A5107885555"
+      ],
+      "0009-0004-0928-7922": [
+        "A5107858875",
+        "A5013666928"
+      ],
+      "0000-0002-4446-0258": [
+        "A5026915637",
+        "A5102071093"
+      ],
+      "0000-0001-6341-9982": [
+        "A5107844593",
+        "A5107334812"
+      ],
+      "0000-0003-1992-0336": [
+        "A5107931539",
+        "A5000721235"
+      ],
+      "0000-0002-8270-4268": [
+        "A5101855409",
+        "A5110237434"
+      ],
+      "0000-0001-7009-7360": [
+        "A5105840935",
+        "A5063942147"
+      ]
+    },
+    "note": "Uncertain researcher identities are flagged for admin review rather than auto-merged."
+  }
+}
