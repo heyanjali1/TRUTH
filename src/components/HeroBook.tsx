@@ -1,11 +1,143 @@
 "use client";
 
-import React, { useRef } from "react";
-import { AnimatedBar, AnimatedLineChart, CountUp, type LinePoint } from "@/components/MotionPrimitives";
+import React, { Component, useEffect, useRef, useState } from "react";
+import {
+  AnimatedBar,
+  AnimatedLineChart,
+  CountUp,
+  type LinePoint,
+} from "@/components/MotionPrimitives";
+import { GlassBookStage, type BookFieldItem } from "@/components/GlassBook";
 
-interface BookFieldItem {
-  name: string;
-  citations: number;
+class BookErrorBoundary extends Component<
+  { fallback: React.ReactNode; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { fallback: React.ReactNode; children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
+
+function LegacyBookStage({
+  yearlyWorks,
+  topFields,
+}: {
+  yearlyWorks: LinePoint[];
+  topFields: BookFieldItem[];
+}) {
+  const maxFieldCitations = topFields[0]?.citations || 1;
+  const firstYear = yearlyWorks[0]?.label ?? 2016;
+  const lastYear = yearlyWorks[yearlyWorks.length - 1]?.label ?? 2025;
+
+  return (
+    <div className="irei-book-layer">
+      <div className="irei-sh" />
+      <div className="irei-tilt">
+        <div className="irei-bk">
+          <div className="irei-rp irei-pg flex flex-col justify-between">
+            <div>
+              <h4>Publications per year</h4>
+              <AnimatedLineChart
+                points={yearlyWorks}
+                width={200}
+                height={120}
+                variant="paper"
+                valueUnit="works"
+                ariaLabel="Publications per year"
+              />
+            </div>
+            <p className="text-[11px] text-[var(--text2)] m-0">
+              {firstYear} to {lastYear}
+            </p>
+          </div>
+
+          <div
+            className="irei-lf"
+            style={
+              {
+                "--z0": "6px",
+                "--z1": "1px",
+                "--d": "0.5s",
+              } as React.CSSProperties
+            }
+          >
+            <div className="irei-cv">
+              <small>Annual index</small>
+              <i />
+              <b>India Research Excellence Index</b>
+              <i />
+              <small>Scholars · Institutions · Fields</small>
+            </div>
+            <div className="irei-b irei-cvb" />
+          </div>
+
+          <div
+            className="irei-lf"
+            style={
+              {
+                "--z0": "4px",
+                "--z1": "3px",
+                "--d": "1.5s",
+              } as React.CSSProperties
+            }
+          >
+            <div className="irei-pg" />
+            <div className="irei-b irei-pg l" />
+          </div>
+
+          <div
+            className="irei-lf"
+            style={
+              {
+                "--z0": "2px",
+                "--z1": "5px",
+                "--d": "2.3s",
+              } as React.CSSProperties
+            }
+          >
+            <div className="irei-pg">
+              <h4>Contents</h4>
+              {[
+                "Scientists",
+                "Rankings",
+                "Research Fields",
+                "Institutions",
+                "India Landscape",
+                "Methodology",
+              ].map((item) => (
+                <div key={item} className="mb-2 font-medium text-[var(--text)]">
+                  {item}
+                </div>
+              ))}
+            </div>
+            <div className="irei-b irei-pg l">
+              <h4>Leading fields</h4>
+              {topFields.slice(0, 4).map((f) => (
+                <div key={f.name} className="mb-2">
+                  <span className="block mb-1 font-medium text-[var(--text)] truncate">
+                    {f.name}
+                  </span>
+                  <AnimatedBar value={f.citations} max={maxFieldCitations} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function HeroBook({
@@ -24,11 +156,65 @@ export function HeroBook({
   topFields: BookFieldItem[];
 }) {
   const heroRef = useRef<HTMLElement | null>(null);
+  const [isOffscreen, setIsOffscreen] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(false);
+  const [isStaticFallback, setIsStaticFallback] = useState(false);
+  const [canRenderGlass3D, setCanRenderGlass3D] = useState(true);
+
+  useEffect(() => {
+    const mobileMq = window.matchMedia("(max-width: 767px)");
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const syncFallback = () => {
+      const staticMode = mobileMq.matches || reducedMq.matches;
+      setIsStaticFallback(staticMode);
+      if (staticMode && heroRef.current) {
+        heroRef.current.style.setProperty("--mx", "0");
+        heroRef.current.style.setProperty("--my", "0");
+      }
+    };
+
+    const raf = requestAnimationFrame(() => {
+      syncFallback();
+      const supports3D =
+        typeof CSS !== "undefined" &&
+        CSS.supports("transform-style", "preserve-3d");
+      setCanRenderGlass3D(supports3D);
+    });
+
+    mobileMq.addEventListener("change", syncFallback);
+    reducedMq.addEventListener("change", syncFallback);
+
+    const onVisibility = () => {
+      setIsTabHidden(document.visibilityState === "hidden");
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    let obs: IntersectionObserver | null = null;
+    if (heroRef.current && typeof IntersectionObserver !== "undefined") {
+      obs = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (entry) {
+            setIsOffscreen(!entry.isIntersecting);
+          }
+        },
+        { threshold: 0.02 }
+      );
+      obs.observe(heroRef.current);
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      mobileMq.removeEventListener("change", syncFallback);
+      reducedMq.removeEventListener("change", syncFallback);
+      document.removeEventListener("visibilitychange", onVisibility);
+      obs?.disconnect();
+    };
+  }, []);
 
   function handlePointerMove(e: React.PointerEvent<HTMLElement>) {
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
+    if (isStaticFallback) return;
     const el = heroRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -45,9 +231,11 @@ export function HeroBook({
     el.style.setProperty("--my", "0");
   }
 
-  const maxFieldCitations = topFields[0]?.citations || 1;
   const firstYear = yearlyWorks[0]?.label ?? 2016;
   const lastYear = yearlyWorks[yearlyWorks.length - 1]?.label ?? 2025;
+  const legacyFallback = (
+    <LegacyBookStage yearlyWorks={yearlyWorks} topFields={topFields} />
+  );
 
   return (
     <section
@@ -60,107 +248,20 @@ export function HeroBook({
       {/* Left: Animated Headline + Search */}
       <div className="lg:col-span-5 space-y-5 relative z-10">{children}</div>
 
-      {/* Right: 3D CSS Book + Floating Frosted-Glass Data Cards */}
-      <div className="lg:col-span-7 irei-stage" aria-hidden="true">
-        <div className="irei-book-layer">
-          <div className="irei-sh" />
-          <div className="irei-tilt">
-            <div className="irei-bk">
-              {/* Base Right Cream Page: Real Yearly Publications */}
-              <div className="irei-rp irei-pg flex flex-col justify-between">
-                <div>
-                  <h4>Publications per year</h4>
-                  <AnimatedLineChart
-                    points={yearlyWorks}
-                    width={200}
-                    height={120}
-                    variant="paper"
-                    valueUnit="works"
-                    ariaLabel="Publications per year"
-                  />
-                </div>
-                <p className="text-[11px] text-[var(--text2)] m-0">
-                  {firstYear} to {lastYear}
-                </p>
-              </div>
-
-              {/* Front Cover (Navy & Gold) */}
-              <div
-                className="irei-lf"
-                style={
-                  {
-                    "--z0": "6px",
-                    "--z1": "1px",
-                    "--d": "0.5s",
-                  } as React.CSSProperties
-                }
-              >
-                <div className="irei-cv">
-                  <small>Annual index</small>
-                  <i />
-                  <b>India Research Excellence Index</b>
-                  <i />
-                  <small>Scholars · Institutions · Fields</small>
-                </div>
-                <div className="irei-b irei-cvb" />
-              </div>
-
-              {/* First Turning Cream Leaf */}
-              <div
-                className="irei-lf"
-                style={
-                  {
-                    "--z0": "4px",
-                    "--z1": "3px",
-                    "--d": "1.5s",
-                  } as React.CSSProperties
-                }
-              >
-                <div className="irei-pg" />
-                <div className="irei-b irei-pg l" />
-              </div>
-
-              {/* Second Turning Leaf: Contents -> Real Leading Fields */}
-              <div
-                className="irei-lf"
-                style={
-                  {
-                    "--z0": "2px",
-                    "--z1": "5px",
-                    "--d": "2.3s",
-                  } as React.CSSProperties
-                }
-              >
-                <div className="irei-pg">
-                  <h4>Contents</h4>
-                  {[
-                    "Scientists",
-                    "Rankings",
-                    "Research Fields",
-                    "Institutions",
-                    "India Landscape",
-                    "Methodology",
-                  ].map((item) => (
-                    <div key={item} className="mb-2 font-medium text-[var(--text)]">
-                      {item}
-                    </div>
-                  ))}
-                </div>
-                <div className="irei-b irei-pg l">
-                  <h4>Leading fields</h4>
-                  {topFields.slice(0, 4).map((f) => (
-                    <div key={f.name} className="mb-2">
-                      <span className="block mb-1 font-medium text-[var(--text)] truncate">
-                        {f.name}
-                      </span>
-                      <AnimatedBar value={f.citations} max={maxFieldCitations} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* Right: 3D CSS Glass Book + Floating Frosted-Glass Data Cards */}
+      <div className="lg:col-span-7 irei-stage">
+        {canRenderGlass3D ? (
+          <BookErrorBoundary fallback={legacyFallback}>
+            <GlassBookStage
+              yearlyWorks={yearlyWorks}
+              topFields={topFields}
+              isPaused={isOffscreen || isTabHidden}
+              isStaticFallback={isStaticFallback}
+            />
+          </BookErrorBoundary>
+        ) : (
+          legacyFallback
+        )}
 
         {/* Floating Glass Card 1: Total Scientists */}
         <div
