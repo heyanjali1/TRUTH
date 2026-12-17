@@ -931,7 +931,7 @@ body {
 
 /* ─── INTERACTIVE RESEARCH MAP OF INDIA (.lmap-*) ─── */
 .lmap-perspective {
-  perspective: 1150px;
+  perspective: 1200px;
 }
 
 .lmap-tilt-layer {
@@ -939,8 +939,27 @@ body {
   transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.lmap-tilt-layer.lmap-night-tilted {
-  transform: rotateX(12deg);
+.lmap-tilt-layer.lmap-tilted {
+  transform: rotateX(11deg);
+}
+
+.lmap-ground-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 58, 110, 0.16) 0%,
+    rgba(0, 58, 110, 0.05) 55%,
+    transparent 76%
+  );
+  transition: opacity 0.5s ease, transform 0.7s ease;
+}
+
+.lmap-night .lmap-ground-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 8, 20, 0.65) 0%,
+    rgba(4, 24, 52, 0.25) 55%,
+    transparent 76%
+  );
 }
 
 .lmap-viewport {
@@ -955,7 +974,8 @@ body {
 .lmap-state-group {
   cursor: pointer;
   outline: none;
-  transition: opacity 0.42s ease, transform 0.26s ease-out;
+  transform: translateY(var(--state-elev, 0px));
+  transition: opacity 0.42s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .lmap-state-group:focus-visible .lmap-state-fill {
@@ -973,7 +993,7 @@ body {
 }
 
 .lmap-state-group.is-hovered {
-  transform: translateY(-2px);
+  transform: translateY(calc(var(--state-elev, 0px) - 4px));
 }
 
 .lmap-state-group.is-hovered .lmap-state-fill {
@@ -981,7 +1001,7 @@ body {
 }
 
 .lmap-state-group.is-selected {
-  transform: translateY(-2.5px);
+  transform: translateY(calc(var(--state-elev, 0px) - 8px));
 }
 
 .lmap-state-group.is-selected .lmap-state-fill {
@@ -994,6 +1014,21 @@ body {
 
 .lmap-night .lmap-state-group.is-selected .lmap-state-fill {
   filter: drop-shadow(0 0 11px rgba(245, 158, 66, 0.75));
+}
+
+.lmap-cluster-group {
+  cursor: pointer;
+  outline: none;
+  pointer-events: all;
+  transition: opacity 0.3s ease, transform 0.22s ease;
+}
+
+.lmap-cluster-group:hover circle {
+  transform: scale(1.12);
+}
+
+.lmap-cluster-group circle {
+  transition: transform 0.22s ease, fill 0.22s ease;
 }
 
 .lmap-state-label {
@@ -1080,11 +1115,13 @@ body {
   .lmap-state-group,
   .lmap-state-fill,
   .lmap-city-group,
-  .lmap-city-dot {
+  .lmap-city-dot,
+  .lmap-cluster-group,
+  .lmap-ground-shadow {
     transition: none !important;
     animation: none !important;
   }
-  .lmap-tilt-layer.lmap-night-tilted {
+  .lmap-tilt-layer.lmap-tilted {
     transform: none !important;
   }
   .lmap-city-pulse,

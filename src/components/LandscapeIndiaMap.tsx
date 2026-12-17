@@ -12,8 +12,10 @@ import React, {
 import {
   ArrowLeft,
   ArrowRight,
+  Box,
   Building2,
   MapPin,
+  Maximize2,
   Minus,
   Moon,
   Plus,
@@ -74,6 +76,25 @@ interface CityNodeAggregate {
   records: LandscapeMapResearcherRecord[];
 }
 
+interface CityCluster {
+  id: string;
+  x: number;
+  y: number;
+  radius: number;
+  count: number;
+  totalResearchers: number;
+  totalCitations: number;
+  stateName: string | null;
+  cities: CityNodeAggregate[];
+}
+
+interface PlacedLabel {
+  city: string;
+  x: number;
+  y: number;
+  anchor: "start" | "end" | "middle";
+}
+
 interface UnmappedRegionSummary {
   dataState: string;
   researchers: number;
@@ -125,13 +146,13 @@ const METRIC_LABELS: Record<MapMetric, string> = {
 
 // Light mode 5 distinct blue steps (no white/near-white step)
 const LIGHT_STEPS = ["#cde3f8", "#8ec1ee", "#3d8fd6", "#0067c0", "#003a6e"] as const;
-// Night mode 5 distinct translucent blue-to-cyan steps (never white)
+// Night mode 5 distinct blue-to-cyan steps (higher = brighter, never white)
 const NIGHT_STEPS = [
-  "rgba(14, 54, 98, 0.86)",
-  "rgba(20, 82, 146, 0.88)",
-  "rgba(0, 103, 192, 0.90)",
-  "rgba(38, 148, 224, 0.92)",
-  "rgba(88, 194, 248, 0.95)",
+  "#0e3662",
+  "#165699",
+  "#0072d6",
+  "#2fa6ef",
+  "#7fd6ff",
 ] as const;
 
 const TOP_AREA_STATE_NAMES = new Set([
@@ -178,6 +199,53 @@ function clampPan(pan: { x: number; y: number }, zoom: number) {
   };
 }
 
+function isPointInsideRegion(
+  px: number,
+  py: number,
+  poly: RegionPolygonEntry
+): boolean {
+  if (px < poly.minX || px > poly.maxX || py < poly.minY || py > poly.maxY) {
+    return false;
+  }
+  let inside = false;
+  for (const ring of poly.rings) {
+    if (px < ring.minX || px > ring.maxX || py < ring.minY || py > ring.maxY) {
+      continue;
+    }
+    const pts = ring.points;
+    const n = pts.length;
+    for (let i = 0, j = n - 2; i < n; j = i, i += 2) {
+      const xi = pts[i];
+      const yi = pts[i + 1];
+      const xj = pts[j];
+      const yj = pts[j + 1];
+      const intersects =
+        yi > py !== yj > py &&
+        px < ((xj - xi) * (py - yi)) / (yj - yi || 1e-9) + xi;
+      if (intersects) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function isBoxInsideRegion(
+  cx: number,
+  cy: number,
+  w: number,
+  h: number,
+  poly: RegionPolygonEntry
+): boolean {
+  const hw = w * 0.42;
+  const hh = h * 0.42;
+  return (
+    isPointInsideRegion(cx, cy, poly) &&
+    isPointInsideRegion(cx - hw, cy, poly) &&
+    isPointInsideRegion(cx + hw, cy, poly) &&
+    isPointInsideRegion(cx, cy - hh, poly) &&
+    isPointInsideRegion(cx, cy + hh, poly)
+  );
+}
+
 function InteractiveResearchMap({
   records,
   fields,
@@ -207,6 +275,10 @@ function InteractiveResearchMap({
 
   // Night view toggle (default OFF, persisted per browser session)
   const [nightMode, setNightMode] = useState(false);
+  // Subtle 3D value-extrusion toggle (default OFF) & Presentation mode (default OFF)
+  const [is3dView, setIs3dView] = useState(false);
+  const [presentationMode, setPresentationMode] = useState(false);
+  const [hoveredCluster, setHoveredCluster] = useState<CityCluster | null>(null);
 
   // Camera Zoom & Pan (applied via GPU CSS transform on SVG viewport)
   const [zoom, setZoom] = useState(1);
@@ -227,6 +299,7 @@ function InteractiveResearchMap({
 
   const cardRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
   const hasPlayedOnceRef = useRef(false);
   const loadTimersRef = useRef<number[]>([]);
@@ -246,7 +319,11 @@ function InteractiveResearchMap({
     startPanY: 0,
     moved: false,
   });
-  const pinchDistRef = useRef<number | null>(null);
+  const pinchStateRef = useRef<{
+    dist: number;
+    midX: number;
+    midY: number;
+  } | null>(null);
 
   // Restore Night View session preference + detect mobile / reduced motion
   useEffect(() => {
@@ -646,6 +723,7 @@ function InteractiveResearchMap({
     setSelectedCityName(null);
     setHighlightedInstitutionId(null);
     setHoveredCityName(null);
+    setHoveredCluster(null);
     setHoveredMapRegion(null);
     setTooltipPos(null);
     fitCameraToStates([]);
@@ -655,6 +733,7 @@ function InteractiveResearchMap({
     setSelectedCityName(null);
     setHighlightedInstitutionId(null);
     setCompareStates([]);
+    setHoveredCluster(null);
     if (effectiveSelectedStates.length === 1 && effectiveSelectedStates[0] === regionName) {
       resetToIndia();
       return;
@@ -700,6 +779,7 @@ function InteractiveResearchMap({
       return;
     }
     setHighlightedInstitutionId(null);
+    setHoveredCluster(null);
     // Keep current open state zoomed if clicking a city inside an open state!
     if (
       effectiveSelectedStates.length > 0 &&
@@ -729,17 +809,23 @@ function InteractiveResearchMap({
     return () => document.removeEventListener("mousedown", onDown);
   }, [searchOpen]);
 
-  // Escape zooms out & closes panel
+  // Escape exits Presentation mode or closes open state/city panel
   useEffect(() => {
-    if (effectiveSelectedStates.length === 0 && !selectedCityName) return;
+    if (!presentationMode && effectiveSelectedStates.length === 0 && !selectedCityName) {
+      return;
+    }
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        resetToIndia();
+        if (presentationMode) {
+          setPresentationMode(false);
+        } else {
+          resetToIndia();
+        }
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [effectiveSelectedStates.length, selectedCityName, resetToIndia]);
+  }, [presentationMode, effectiveSelectedStates.length, selectedCityName, resetToIndia]);
 
   // Search index of states + institutions
   const searchHits = useMemo<SearchHit[]>(() => {
@@ -809,7 +895,7 @@ function InteractiveResearchMap({
     }
   }
 
-  // Manual zoom controls + wheel + touch pinch
+  // Manual zoom controls, Ctrl+wheel zoom (never hijacks normal page scroll), 2-finger touch zoom+pan
   const zoomAtPoint = useCallback(
     (nextZoom: number, focalX = LOGICAL_W / 2, focalY = LOGICAL_H / 2, smooth = false) => {
       const clampedZ = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM);
@@ -831,14 +917,24 @@ function InteractiveResearchMap({
     [prefersReduced]
   );
 
+  function handleClusterClick(e: React.MouseEvent<SVGGElement>, cluster: CityCluster) {
+    e.stopPropagation();
+    setHoveredCluster(null);
+    setTooltipPos(null);
+    const nextZ = clamp(Math.max(zoom * 1.9, 2.1), MIN_ZOOM, MAX_ZOOM);
+    zoomAtPoint(nextZ, cluster.x, cluster.y, true);
+  }
+
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
+    // Only zoom when Ctrl or Meta key is held; ordinary wheel ALWAYS scrolls the page normally.
     const onWheel = (e: WheelEvent) => {
-      if (e.deltaY > 0 && zoom <= 1.01) return;
+      if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       const lx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
       const ly = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
       const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
@@ -849,30 +945,56 @@ function InteractiveResearchMap({
       if (e.touches.length === 2) {
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
-        pinchDistRef.current = Math.hypot(dx, dy);
-      }
-    };
-
-    const onTouchMove = (e: TouchEvent) => {
-      if (e.touches.length === 2 && pinchDistRef.current !== null) {
-        e.preventDefault();
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        const dist = Math.hypot(dx, dy);
-        const ratio = dist / Math.max(pinchDistRef.current, 1);
-        pinchDistRef.current = dist;
-
-        const rect = stage.getBoundingClientRect();
         const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
         const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-        const lx = ((midX - rect.left) / rect.width) * LOGICAL_W;
-        const ly = ((midY - rect.top) / rect.height) * LOGICAL_H;
-        zoomAtPoint(zoom * ratio, lx, ly, false);
+        pinchStateRef.current = { dist: Math.hypot(dx, dy), midX, midY };
       }
     };
 
-    const onTouchEnd = () => {
-      pinchDistRef.current = null;
+    // Single-finger touch scrolls the page normally; 2-finger pinch + drag zooms/moves the map.
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || !pinchStateRef.current) return;
+      e.preventDefault();
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+
+      const prev = pinchStateRef.current;
+      const ratio = dist / Math.max(prev.dist, 1);
+      const dxPanPx = midX - prev.midX;
+      const dyPanPx = midY - prev.midY;
+      pinchStateRef.current = { dist, midX, midY };
+
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const lx = ((midX - rect.left) / rect.width) * LOGICAL_W;
+      const ly = ((midY - rect.top) / rect.height) * LOGICAL_H;
+
+      const clampedZ = clamp(zoom * ratio, MIN_ZOOM, MAX_ZOOM);
+      setAnimateCamera(false);
+      setZoom(clampedZ);
+      setPan((prevPan) => {
+        if (clampedZ <= 1.001) return { x: 0, y: 0 };
+        const mapX = (lx - prevPan.x) / zoom;
+        const mapY = (ly - prevPan.y) / zoom;
+        const dxLogical = (dxPanPx / rect.width) * LOGICAL_W;
+        const dyLogical = (dyPanPx / rect.height) * LOGICAL_H;
+        return clampPan(
+          {
+            x: lx - mapX * clampedZ + dxLogical,
+            y: ly - mapY * clampedZ + dyLogical,
+          },
+          clampedZ
+        );
+      });
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) {
+        pinchStateRef.current = null;
+      }
     };
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -891,14 +1013,27 @@ function InteractiveResearchMap({
     const stage = stageRef.current;
     if (!stage) return;
     const rect = stage.getBoundingClientRect();
-    setTooltipPos({
-      x: clamp(clientX - rect.left + 14, 10, Math.max(10, rect.width - 210)),
-      y: clamp(clientY - rect.top - 12, 10, Math.max(10, rect.height - 115)),
-    });
+    const tipW = tooltipRef.current?.offsetWidth ?? (presentationMode ? 245 : 205);
+    const tipH = tooltipRef.current?.offsetHeight ?? (presentationMode ? 132 : 114);
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+
+    // 12px cursor offset; flip sides cleanly when near right/bottom card boundaries
+    const x =
+      px + 12 + tipW > rect.width - 8
+        ? Math.max(8, px - tipW - 12)
+        : Math.max(8, px + 12);
+    const y =
+      py + 12 + tipH > rect.height - 8
+        ? Math.max(8, py - tipH - 12)
+        : Math.max(8, py + 12);
+
+    setTooltipPos({ x, y });
   }
 
   function handleStagePointerDown(e: React.PointerEvent<HTMLDivElement>) {
-    if (e.button !== 0 || zoom <= 1.01) {
+    // Let single-finger touch scroll the page without grabbing the map
+    if (e.pointerType === "touch" || e.button !== 0 || zoom <= 1.01) {
       dragRef.current.moved = false;
       return;
     }
@@ -937,7 +1072,9 @@ function InteractiveResearchMap({
       }
       return;
     }
-    updateTooltipFromPointer(e.clientX, e.clientY);
+    if (hoveredCityName || hoveredCluster || hoveredMapRegion) {
+      updateTooltipFromPointer(e.clientX, e.clientY);
+    }
   }
 
   function handleStagePointerUp() {
@@ -949,16 +1086,55 @@ function InteractiveResearchMap({
     dragRef.current.active = false;
     setIsDragging(false);
     setHoveredCityName(null);
+    setHoveredCluster(null);
     setHoveredMapRegion(null);
     setTooltipPos(null);
   }
 
-  // City nodes to render + collision-free city label decisions
-  const { visibleCityNodes, labelledCitiesSet } = useMemo(() => {
+  function handleStageDoubleClick(e: React.MouseEvent<HTMLDivElement>) {
+    const target = e.target as Element | null;
+    if (target?.closest("button")) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const lx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+    const ly = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
+    const nextZ = zoom >= MAX_ZOOM - 0.15 ? MIN_ZOOM : clamp(zoom * 1.65, MIN_ZOOM, MAX_ZOOM);
+    zoomAtPoint(nextZ, lx, ly, true);
+  }
+
+  // Value-based 3D extrusion offsets (low tasteful max height: 0..13px)
+  const stateElevMap = useMemo(() => {
+    const elevs = new Map<string, number>();
+    const hasOpen = effectiveSelectedStates.length > 0;
+    if (!is3dView || hasOpen) return elevs;
+    const stepHeights = [2, 4.5, 7, 10, 13];
+    for (const reg of INDIA_MAP_GEOMETRY.regions) {
+      const agg = regionMap.get(reg.name);
+      if (!agg || agg.researchers === 0) {
+        elevs.set(reg.name, 0);
+        continue;
+      }
+      const cls = classifyValue(getRegionMetricValue(agg), steppedClasses);
+      elevs.set(reg.name, cls ? stepHeights[Math.min(4, cls.index)] : 0);
+    }
+    return elevs;
+  }, [is3dView, effectiveSelectedStates.length, regionMap, getRegionMetricValue, steppedClasses]);
+
+  // Spatial city clustering + progressive zoom reveal + strict dot/label collision handling
+  const {
+    visibleCityNodes,
+    visibleClusters,
+    placedCityLabels,
+    stateNumberLabels,
+  } = useMemo(() => {
     const selectedSet = new Set(effectiveSelectedStates);
     const hasOpenState = selectedSet.size > 0;
+    const invZ = 1 / zoom;
+    const labelScale = presentationMode ? 1.3 : 1;
 
-    // Order cities so open-state cities have deterministic stagger index (north -> south)
+    // 1. Determine open-state stagger order
     const openStateCities = hasOpenState
       ? citiesDesc.filter((c) => c.stateName && selectedSet.has(c.stateName))
       : [];
@@ -967,62 +1143,362 @@ function InteractiveResearchMap({
       .sort((a, b) => a.y - b.y || a.x - b.x)
       .forEach((c, i) => staggerMap.set(c.city, i));
 
-    // Collision-free label boxes
-    const boxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
-    const invZ = 1 / zoom;
-    const collides = (x1: number, y1: number, x2: number, y2: number) =>
-      boxes.some((b) => !(x2 < b.x1 || x1 > b.x2 || y2 < b.y1 || y1 > b.y2));
+    // 2. Partition cities into revealed individual nodes vs clustered smaller cities
+    let shownCities: CityNodeAggregate[] = [];
+    const clusters: CityCluster[] = [];
 
-    // Reserve boxes for state number labels when not zoomed into a state
-    if (!isMobile && !hasOpenState) {
-      for (const reg of INDIA_MAP_GEOMETRY.regions) {
-        if (!TOP_AREA_STATE_NAMES.has(reg.name)) continue;
-        const w = 34 * invZ;
-        const h = 16 * invZ;
-        boxes.push({
-          x1: reg.cx - w / 2,
-          y1: reg.cy - h / 2,
-          x2: reg.cx + w / 2,
-          y2: reg.cy + h / 2,
-        });
+    if (hasOpenState || zoom >= 2.25) {
+      shownCities = cityNodes;
+    } else {
+      const directCount = zoom >= 1.5 ? 42 : 12;
+      const topAnchor = citiesDesc.slice(0, directCount);
+      const topNames = new Set(topAnchor.map((c) => c.city));
+      shownCities = cityNodes.filter((c) => topNames.has(c.city));
+
+      const minorCities = citiesDesc.slice(directCount);
+      const clusterRadius = 46 * invZ;
+
+      const rawBuckets: Array<{
+        cities: CityNodeAggregate[];
+        sumX: number;
+        sumY: number;
+      }> = [];
+
+      for (const mc of minorCities) {
+        let bestIdx = -1;
+        let bestDist = Infinity;
+        for (let i = 0; i < rawBuckets.length; i++) {
+          const b = rawBuckets[i];
+          const cx = b.sumX / b.cities.length;
+          const cy = b.sumY / b.cities.length;
+          const d = Math.hypot(mc.x - cx, mc.y - cy);
+          if (d <= clusterRadius && d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        if (bestIdx >= 0) {
+          rawBuckets[bestIdx].cities.push(mc);
+          rawBuckets[bestIdx].sumX += mc.x;
+          rawBuckets[bestIdx].sumY += mc.y;
+        } else {
+          rawBuckets.push({ cities: [mc], sumX: mc.x, sumY: mc.y });
+        }
       }
+
+      // Merge singleton buckets into nearest multi-city cluster within 84px so default zoom stays clean
+      const finalBuckets: Array<{ cities: CityNodeAggregate[] }> = [];
+      const singles: CityNodeAggregate[] = [];
+      for (const b of rawBuckets) {
+        if (b.cities.length >= 2) {
+          finalBuckets.push({ cities: [...b.cities] });
+        } else {
+          singles.push(b.cities[0]);
+        }
+      }
+
+      for (const s of singles) {
+        let nearestIdx = -1;
+        let nearestD = 84 * invZ;
+        for (let i = 0; i < finalBuckets.length; i++) {
+          const fc = finalBuckets[i].cities;
+          const cx = fc.reduce((a, c) => a + c.x, 0) / fc.length;
+          const cy = fc.reduce((a, c) => a + c.y, 0) / fc.length;
+          const d = Math.hypot(s.x - cx, s.y - cy);
+          if (d < nearestD) {
+            nearestD = d;
+            nearestIdx = i;
+          }
+        }
+        if (nearestIdx >= 0) {
+          finalBuckets[nearestIdx].cities.push(s);
+        } else if (zoom >= 1.35) {
+          shownCities.push(s);
+        } else {
+          finalBuckets.push({ cities: [s] });
+        }
+      }
+
+      finalBuckets.forEach((b, idx) => {
+        if (b.cities.length === 1) {
+          shownCities.push(b.cities[0]);
+          return;
+        }
+        const sorted = [...b.cities].sort((a, b2) => b2.researchers - a.researchers);
+        let cx = sorted.reduce((acc, c) => acc + c.x, 0) / sorted.length;
+        let cy = sorted.reduce((acc, c) => acc + c.y, 0) / sorted.length;
+        const rad = clamp(5.2 + Math.sqrt(sorted.length) * 0.85, 5.5, 9.2);
+
+        // Nudge cluster centroid gently if it would directly cover one of the anchor cities
+        for (const ac of shownCities) {
+          const dx = cx - ac.x;
+          const dy = cy - ac.y;
+          const dist = Math.hypot(dx, dy);
+          const minSep = (ac.radius + rad + 2.5) * invZ;
+          if (dist < minSep) {
+            const ang = dist > 0.01 ? Math.atan2(dy, dx) : (idx % 4) * (Math.PI / 2);
+            cx = ac.x + Math.cos(ang) * minSep;
+            cy = ac.y + Math.sin(ang) * minSep;
+          }
+        }
+
+        const totalRes = sorted.reduce((acc, c) => acc + c.researchers, 0);
+        const totalCit = sorted.reduce((acc, c) => acc + c.citations, 0);
+        clusters.push({
+          id: `cl-${idx}-${sorted[0].city}`,
+          x: cx,
+          y: cy,
+          radius: rad,
+          count: sorted.length,
+          totalResearchers: totalRes,
+          totalCitations: totalCit,
+          stateName: sorted[0].stateName,
+          cities: sorted,
+        });
+      });
     }
 
-    const labelled = new Set<string>();
-    if (!isMobile) {
-      const labelPool = hasOpenState ? openStateCities : citiesDesc;
+    // 3. Seed obstacle list with EVERY visible dot & cluster marker so no label touches any dot
+    type Box = { x1: number; y1: number; x2: number; y2: number };
+    const dotObstacles: Box[] = [];
+    for (const c of shownCities) {
+      const r = c.radius * invZ + 2.2 * invZ;
+      dotObstacles.push({ x1: c.x - r, y1: c.y - r, x2: c.x + r, y2: c.y + r });
+    }
+    for (const cl of clusters) {
+      const r = cl.radius * invZ + 2.4 * invZ;
+      dotObstacles.push({ x1: cl.x - r, y1: cl.y - r, x2: cl.x + r, y2: cl.y + r });
+    }
+
+    const labelBoxes: Box[] = [];
+    const overlapsAny = (x1: number, y1: number, x2: number, y2: number) =>
+      dotObstacles.some((b) => !(x2 < b.x1 || x1 > b.x2 || y2 < b.y1 || y1 > b.y2)) ||
+      labelBoxes.some((b) => !(x2 < b.x1 || x1 > b.x2 || y2 < b.y1 || y1 > b.y2));
+
+    // 4. Multi-quadrant non-overlapping city label placement (right, left, top, bottom)
+    const cityLabelMap = new Map<string, PlacedLabel>();
+    if (!isMobile || hasOpenState) {
+      const pool = hasOpenState
+        ? openStateCities
+        : [...shownCities].sort((a, b) => b.researchers - a.researchers);
       const quota = hasOpenState
         ? 28
-        : zoom >= 2.4
-          ? 40
-          : zoom >= 1.6
+        : zoom >= 2.1
+          ? 38
+          : zoom >= 1.4
             ? 24
-            : zoom >= 1.2
-              ? 14
-              : 8;
+            : 12;
 
-      for (const node of labelPool) {
-        if (labelled.size >= quota) break;
-        const estW = (node.city.length * 5.6 + 6) * invZ;
-        const estH = 11 * invZ;
-        const x1 = node.x + (node.radius + 3) * invZ;
-        const x2 = x1 + estW;
-        const y1 = node.y - estH / 2;
-        const y2 = node.y + estH / 2;
-        if (!collides(x1, y1, x2, y2)) {
-          boxes.push({ x1, y1, x2, y2 });
-          labelled.add(node.city);
+      for (const node of pool) {
+        if (cityLabelMap.size >= quota) break;
+        const estW = (node.city.length * 5.6 + 6) * invZ * labelScale;
+        const estH = 11.5 * invZ * labelScale;
+        const rPad = (node.radius + 3.8) * invZ;
+
+        const candidates: Array<{
+          x: number;
+          y: number;
+          anchor: "start" | "end" | "middle";
+          box: Box;
+        }> = [
+          {
+            x: node.x + rPad,
+            y: node.y,
+            anchor: "start",
+            box: {
+              x1: node.x + rPad,
+              y1: node.y - estH / 2,
+              x2: node.x + rPad + estW,
+              y2: node.y + estH / 2,
+            },
+          },
+          {
+            x: node.x - rPad,
+            y: node.y,
+            anchor: "end",
+            box: {
+              x1: node.x - rPad - estW,
+              y1: node.y - estH / 2,
+              x2: node.x - rPad,
+              y2: node.y + estH / 2,
+            },
+          },
+          {
+            x: node.x,
+            y: node.y - rPad - estH * 0.45,
+            anchor: "middle",
+            box: {
+              x1: node.x - estW / 2,
+              y1: node.y - rPad - estH,
+              x2: node.x + estW / 2,
+              y2: node.y - rPad,
+            },
+          },
+          {
+            x: node.x,
+            y: node.y + rPad + estH * 0.45,
+            anchor: "middle",
+            box: {
+              x1: node.x - estW / 2,
+              y1: node.y + rPad,
+              x2: node.x + estW / 2,
+              y2: node.y + rPad + estH,
+            },
+          },
+          {
+            x: node.x + rPad * 0.85,
+            y: node.y - estH * 0.95,
+            anchor: "start",
+            box: {
+              x1: node.x + rPad * 0.85,
+              y1: node.y - estH * 1.45,
+              x2: node.x + rPad * 0.85 + estW,
+              y2: node.y - estH * 0.45,
+            },
+          },
+          {
+            x: node.x + rPad * 0.85,
+            y: node.y + estH * 0.95,
+            anchor: "start",
+            box: {
+              x1: node.x + rPad * 0.85,
+              y1: node.y + estH * 0.45,
+              x2: node.x + rPad * 0.85 + estW,
+              y2: node.y + estH * 1.45,
+            },
+          },
+          {
+            x: node.x - rPad * 0.85,
+            y: node.y - estH * 0.95,
+            anchor: "end",
+            box: {
+              x1: node.x - rPad * 0.85 - estW,
+              y1: node.y - estH * 1.45,
+              x2: node.x - rPad * 0.85,
+              y2: node.y - estH * 0.45,
+            },
+          },
+          {
+            x: node.x - rPad * 0.85,
+            y: node.y + estH * 0.95,
+            anchor: "end",
+            box: {
+              x1: node.x - rPad * 0.85 - estW,
+              y1: node.y + estH * 0.45,
+              x2: node.x - rPad * 0.85,
+              y2: node.y + estH * 1.45,
+            },
+          },
+        ];
+
+        for (const cand of candidates) {
+          if (
+            cand.box.x1 >= 4 &&
+            cand.box.x2 <= LOGICAL_W - 4 &&
+            cand.box.y1 >= 4 &&
+            cand.box.y2 <= LOGICAL_H - 4 &&
+            !overlapsAny(cand.box.x1, cand.box.y1, cand.box.x2, cand.box.y2)
+          ) {
+            labelBoxes.push(cand.box);
+            cityLabelMap.set(node.city, {
+              city: node.city,
+              x: cand.x,
+              y: cand.y,
+              anchor: cand.anchor,
+            });
+            break;
+          }
         }
       }
     }
 
-    const enriched = cityNodes.map((n) => ({
+    // 5. Place state numbers inside states cleanly away from all dots & labels (hidden if no clear space)
+    const stateNumList: Array<{
+      name: string;
+      x: number;
+      y: number;
+      val: number;
+      isDarkFill: boolean;
+    }> = [];
+
+    if (!isMobile && !hasOpenState) {
+      for (const reg of INDIA_MAP_GEOMETRY.regions) {
+        if (!TOP_AREA_STATE_NAMES.has(reg.name)) continue;
+        const agg = regionMap.get(reg.name);
+        if (!agg || agg.researchers === 0) continue;
+        const poly = regionPolyMap.get(reg.name);
+        if (!poly) continue;
+
+        const val = getRegionMetricValue(agg);
+        const cls = classifyValue(val, steppedClasses);
+        const isDarkFill = nightMode || (cls ? cls.index >= 3 : false);
+        const elev = stateElevMap.get(reg.name) ?? 0;
+
+        const labelStr = formatRangeValue(val, metric);
+        const boxW = (labelStr.length * 6.5 + 8) * invZ * labelScale;
+        const boxH = 13 * invZ * labelScale;
+
+        const offsets: Array<[number, number]> = [
+          [0, 0],
+          [0, -14 * invZ],
+          [0, 14 * invZ],
+          [-16 * invZ, 0],
+          [16 * invZ, 0],
+          [-12 * invZ, -12 * invZ],
+          [12 * invZ, 12 * invZ],
+        ];
+
+        for (const [ox, oy] of offsets) {
+          const cx = reg.cx + ox;
+          const cy = reg.cy + oy;
+          if (!isBoxInsideRegion(cx, cy, boxW, boxH, poly)) continue;
+          const box: Box = {
+            x1: cx - boxW / 2,
+            y1: cy - elev - boxH / 2,
+            x2: cx + boxW / 2,
+            y2: cy - elev + boxH / 2,
+          };
+          if (!overlapsAny(box.x1, box.y1, box.x2, box.y2)) {
+            labelBoxes.push(box);
+            stateNumList.push({
+              name: reg.name,
+              x: cx,
+              y: cy - elev,
+              val,
+              isDarkFill,
+            });
+            break;
+          }
+        }
+      }
+    }
+
+    const enriched = shownCities.map((n) => ({
       ...n,
       staggerIdx: staggerMap.get(n.city) ?? -1,
     }));
 
-    return { visibleCityNodes: enriched, labelledCitiesSet: labelled };
-  }, [citiesDesc, cityNodes, effectiveSelectedStates, zoom, isMobile]);
+    return {
+      visibleCityNodes: enriched,
+      visibleClusters: clusters,
+      placedCityLabels: cityLabelMap,
+      stateNumberLabels: stateNumList,
+    };
+  }, [
+    citiesDesc,
+    cityNodes,
+    effectiveSelectedStates,
+    zoom,
+    isMobile,
+    presentationMode,
+    regionMap,
+    regionPolyMap,
+    getRegionMetricValue,
+    steppedClasses,
+    nightMode,
+    stateElevMap,
+    metric,
+  ]);
 
   const buildStateProfile = useCallback(
     (regionName: string) => {
@@ -1132,14 +1608,22 @@ function InteractiveResearchMap({
   const txPct = (pan.x / LOGICAL_W) * 100;
   const tyPct = (pan.y / LOGICAL_H) * 100;
 
+  const labelScale = presentationMode ? 1.3 : 1;
+
   return (
     <section
       ref={cardRef}
       aria-label="Research Map of India (interactive enhancement of State & Union Territory Breakdown table)"
-      className={`p-6 space-y-5 rounded-[18px] transition-colors duration-300 ${
+      className={`space-y-5 transition-colors duration-300 ${
+        presentationMode
+          ? "fixed inset-0 z-50 overflow-y-auto rounded-none p-5 sm:p-8"
+          : "p-6 rounded-[18px]"
+      } ${
         nightMode
           ? "lmap-night text-white border border-white/15"
-          : "irei-card text-[var(--text)]"
+          : presentationMode
+            ? "bg-[var(--white)] text-[var(--text)]"
+            : "irei-card text-[var(--text)]"
       } ${stageAnimClass} ${isOffscreen ? "lmap-paused" : ""}`}
       style={
         nightMode
@@ -1161,53 +1645,91 @@ function InteractiveResearchMap({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2
-              className={`text-base font-semibold ${
+              className={`${
+                presentationMode ? "text-xl" : "text-base"
+              } font-semibold ${
                 nightMode ? "text-white" : "text-[var(--text)]"
               }`}
             >
               Research Map of India
             </h2>
             <p
-              className={`text-xs ${
+              className={`${
+                presentationMode ? "text-sm" : "text-xs"
+              } ${
                 nightMode ? "text-[#cfe6fc]/80" : "text-[var(--text2)]"
               }`}
             >
-              Click a state to zoom &amp; open its cities · Shift+click a second state to compare
+              {presentationMode
+                ? "Presentation view · Press Esc or click Back to return"
+                : "Click a state to zoom & open its cities · Shift+click a second state to compare"}
             </p>
           </div>
-          <div className="flex items-center gap-1.5 xl:hidden shrink-0">
-            <button
-              type="button"
-              onClick={toggleNightMode}
-              aria-pressed={nightMode}
-              title="Toggle Night view"
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
-                nightMode
-                  ? "border-[#58c2f8]/50 bg-[#0b2a4f] text-[#8fd8ff]"
-                  : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)]"
-              }`}
-            >
-              {nightMode ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
-              Night
-            </button>
-            <button
-              type="button"
-              onClick={playLoadSequence}
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
-                nightMode
-                  ? "border-white/25 bg-white/10 text-white"
-                  : "irei-btn-ghost"
-              }`}
-              title="Replay map animation"
-            >
-              <RotateCcw className="h-3 w-3" />
-              Replay
-            </button>
-          </div>
+          {!presentationMode && (
+            <div className="flex flex-wrap items-center justify-end gap-1.5 xl:hidden shrink-0">
+              <button
+                type="button"
+                onClick={() => setIs3dView((v) => !v)}
+                aria-pressed={is3dView}
+                title="Toggle 3D view"
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                  is3dView
+                    ? nightMode
+                      ? "border-[#58c2f8]/55 bg-[#0b2a4f] text-[#8fd8ff]"
+                      : "border-[var(--blue)] bg-[var(--blue-xl)] text-[var(--blue)]"
+                    : nightMode
+                      ? "border-white/20 bg-white/10 text-[#dcebfa]"
+                      : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)]"
+                }`}
+              >
+                <Box className="h-3 w-3" />
+                3D
+              </button>
+              <button
+                type="button"
+                onClick={toggleNightMode}
+                aria-pressed={nightMode}
+                title="Toggle Night view"
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                  nightMode
+                    ? "border-[#58c2f8]/50 bg-[#0b2a4f] text-[#8fd8ff]"
+                    : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)]"
+                }`}
+              >
+                {nightMode ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
+                Night
+              </button>
+              <button
+                type="button"
+                onClick={() => setPresentationMode(true)}
+                aria-pressed={presentationMode}
+                title="Enter Presentation mode"
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                  nightMode
+                    ? "border-white/25 bg-white/10 text-white"
+                    : "irei-btn-ghost"
+                }`}
+              >
+                <Maximize2 className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={playLoadSequence}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                  nightMode
+                    ? "border-white/25 bg-white/10 text-white"
+                    : "irei-btn-ghost"
+                }`}
+                title="Replay map animation"
+              >
+                <RotateCcw className="h-3 w-3" />
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-          {/* Metric Toggle Pills */}
+          {/* Metric Toggle Pills (kept visible in Presentation mode) */}
           <div
             role="group"
             aria-label="Map choropleth metric"
@@ -1222,7 +1744,9 @@ function InteractiveResearchMap({
                     type="button"
                     onClick={() => setMetric(m)}
                     aria-pressed={isOn}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    className={`rounded-full font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      presentationMode ? "px-4 py-2 text-sm" : "px-3.5 py-1.5 text-xs"
+                    } ${
                       isOn
                         ? "bg-[var(--blue)] text-white font-semibold"
                         : nightMode
@@ -1237,178 +1761,230 @@ function InteractiveResearchMap({
             )}
           </div>
 
-          {/* Field Filter Dropdown */}
-          <label className="sr-only" htmlFor="landscape-map-field-filter">
-            Filter map by research field
-          </label>
-          <select
-            id="landscape-map-field-filter"
-            value={selectedField}
-            onChange={(e) => setSelectedField(e.target.value)}
-            className={`rounded-xl border px-3 py-1.5 text-xs focus:outline-none max-w-[195px] ${
-              nightMode
-                ? "border-white/20 bg-[#051a34] text-white focus:border-[#58c2f8]"
-                : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)] focus:border-[var(--blue)]"
-            }`}
-          >
-            <option value="all">All fields ({fields.length})</option>
-            {fields.map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
-
-          {/* Search box */}
-          <div ref={searchBoxRef} className="relative">
-            <Search
-              className={`pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 ${
-                nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text3)]"
-              }`}
-            />
-            <input
-              type="text"
-              value={searchQuery}
-              onFocus={() => setSearchOpen(true)}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setSearchOpen(true);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && searchHits.length > 0) {
-                  e.preventDefault();
-                  handleSelectSearchHit(searchHits[0]);
-                } else if (e.key === "Escape") {
-                  setSearchOpen(false);
-                }
-              }}
-              placeholder="Search state or institution..."
-              aria-label="Search state or institution on map"
-              className={`w-[200px] rounded-xl border pl-8 pr-7 py-1.5 text-xs focus:outline-none ${
+          {presentationMode ? (
+            <button
+              type="button"
+              onClick={() => setPresentationMode(false)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium cursor-pointer shrink-0 transition-colors ${
                 nightMode
-                  ? "border-white/20 bg-[#051a34] text-white placeholder:text-[#cfe6fc]/55 focus:border-[#58c2f8]"
-                  : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)] placeholder:text-[var(--text3)] focus:border-[var(--blue)]"
+                  ? "border-white/25 bg-white/10 text-white hover:bg-white/20"
+                  : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
               }`}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setSearchOpen(false);
-                }}
-                aria-label="Clear map search"
-                className={`absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer ${
+              title="Exit Presentation mode (Esc)"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back
+            </button>
+          ) : (
+            <>
+              {/* Field Filter Dropdown */}
+              <label className="sr-only" htmlFor="landscape-map-field-filter">
+                Filter map by research field
+              </label>
+              <select
+                id="landscape-map-field-filter"
+                value={selectedField}
+                onChange={(e) => setSelectedField(e.target.value)}
+                className={`rounded-xl border px-3 py-1.5 text-xs focus:outline-none max-w-[185px] ${
                   nightMode
-                    ? "text-[#cfe6fc]/70 hover:text-white"
-                    : "text-[var(--text3)] hover:text-[var(--text)]"
+                    ? "border-white/20 bg-[#051a34] text-white focus:border-[#58c2f8]"
+                    : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)] focus:border-[var(--blue)]"
                 }`}
               >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-            {searchOpen && searchHits.length > 0 && (
-              <div
-                className={`absolute right-0 mt-1.5 z-30 w-72 max-h-64 overflow-y-auto rounded-xl border shadow-lg divide-y ${
-                  nightMode
-                    ? "border-white/20 bg-[#061d3a] divide-white/10"
-                    : "border-[var(--border-strong)] bg-[var(--white)] divide-[var(--border)]"
-                }`}
-              >
-                {searchHits.map((hit) =>
-                  hit.kind === "state" ? (
-                    <button
-                      key={`st-${hit.regionName}`}
-                      type="button"
-                      onClick={() => handleSelectSearchHit(hit)}
-                      className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer ${
-                        nightMode ? "hover:bg-white/10" : "hover:bg-[var(--blue-xl)]"
-                      }`}
-                    >
-                      <span
-                        className={`text-xs font-medium truncate ${
-                          nightMode ? "text-white" : "text-[var(--text)]"
-                        }`}
-                      >
-                        {hit.regionName}
-                      </span>
-                      <span
-                        className={`font-mono text-[10px] shrink-0 ${
-                          nightMode ? "text-[#58c2f8]" : "text-[var(--blue)]"
-                        }`}
-                      >
-                        State · {hit.researchers}
-                      </span>
-                    </button>
-                  ) : (
-                    <button
-                      key={`in-${hit.id}`}
-                      type="button"
-                      onClick={() => handleSelectSearchHit(hit)}
-                      className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer ${
-                        nightMode ? "hover:bg-white/10" : "hover:bg-[var(--blue-xl)]"
-                      }`}
-                    >
-                      <span className="min-w-0">
-                        <span
-                          className={`block text-xs font-medium truncate ${
-                            nightMode ? "text-white" : "text-[var(--text)]"
+                <option value="all">All fields ({fields.length})</option>
+                {fields.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+
+              {/* Search box */}
+              <div ref={searchBoxRef} className="relative">
+                <Search
+                  className={`pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 ${
+                    nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text3)]"
+                  }`}
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onFocus={() => setSearchOpen(true)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && searchHits.length > 0) {
+                      e.preventDefault();
+                      handleSelectSearchHit(searchHits[0]);
+                    } else if (e.key === "Escape") {
+                      setSearchOpen(false);
+                    }
+                  }}
+                  placeholder="Search state or institution..."
+                  aria-label="Search state or institution on map"
+                  className={`w-[190px] rounded-xl border pl-8 pr-7 py-1.5 text-xs focus:outline-none ${
+                    nightMode
+                      ? "border-white/20 bg-[#051a34] text-white placeholder:text-[#cfe6fc]/55 focus:border-[#58c2f8]"
+                      : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)] placeholder:text-[var(--text3)] focus:border-[var(--blue)]"
+                  }`}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setSearchOpen(false);
+                    }}
+                    aria-label="Clear map search"
+                    className={`absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer ${
+                      nightMode
+                        ? "text-[#cfe6fc]/70 hover:text-white"
+                        : "text-[var(--text3)] hover:text-[var(--text)]"
+                    }`}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+                {searchOpen && searchHits.length > 0 && (
+                  <div
+                    className={`absolute right-0 mt-1.5 z-30 w-72 max-h-64 overflow-y-auto rounded-xl border shadow-lg divide-y ${
+                      nightMode
+                        ? "border-white/20 bg-[#061d3a] divide-white/10"
+                        : "border-[var(--border-strong)] bg-[var(--white)] divide-[var(--border)]"
+                    }`}
+                  >
+                    {searchHits.map((hit) =>
+                      hit.kind === "state" ? (
+                        <button
+                          key={`st-${hit.regionName}`}
+                          type="button"
+                          onClick={() => handleSelectSearchHit(hit)}
+                          className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer ${
+                            nightMode ? "hover:bg-white/10" : "hover:bg-[var(--blue-xl)]"
                           }`}
                         >
-                          {hit.name}
-                        </span>
-                        <span
-                          className={`block text-[10px] truncate ${
-                            nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text2)]"
+                          <span
+                            className={`text-xs font-medium truncate ${
+                              nightMode ? "text-white" : "text-[var(--text)]"
+                            }`}
+                          >
+                            {hit.regionName}
+                          </span>
+                          <span
+                            className={`font-mono text-[10px] shrink-0 ${
+                              nightMode ? "text-[#58c2f8]" : "text-[var(--blue)]"
+                            }`}
+                          >
+                            State · {hit.researchers}
+                          </span>
+                        </button>
+                      ) : (
+                        <button
+                          key={`in-${hit.id}`}
+                          type="button"
+                          onClick={() => handleSelectSearchHit(hit)}
+                          className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer ${
+                            nightMode ? "hover:bg-white/10" : "hover:bg-[var(--blue-xl)]"
                           }`}
                         >
-                          {hit.city}
-                          {hit.regionName ? `, ${hit.regionName}` : ""}
-                        </span>
-                      </span>
-                      <span
-                        className={`font-mono text-[10px] shrink-0 ${
-                          nightMode ? "text-[#cfe6fc]" : "text-[var(--text2)]"
-                        }`}
-                      >
-                        {hit.researchers} res.
-                      </span>
-                    </button>
-                  )
+                          <span className="min-w-0">
+                            <span
+                              className={`block text-xs font-medium truncate ${
+                                nightMode ? "text-white" : "text-[var(--text)]"
+                              }`}
+                            >
+                              {hit.name}
+                            </span>
+                            <span
+                              className={`block text-[10px] truncate ${
+                                nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text2)]"
+                              }`}
+                            >
+                              {hit.city}
+                              {hit.regionName ? `, ${hit.regionName}` : ""}
+                            </span>
+                          </span>
+                          <span
+                            className={`font-mono text-[10px] shrink-0 ${
+                              nightMode ? "text-[#cfe6fc]" : "text-[var(--text2)]"
+                            }`}
+                          >
+                            {hit.researchers} res.
+                          </span>
+                        </button>
+                      )
+                    )}
+                  </div>
                 )}
               </div>
-            )}
-          </div>
 
-          {/* Desktop Night View switch + Replay */}
-          <button
-            type="button"
-            onClick={toggleNightMode}
-            aria-pressed={nightMode}
-            title="Toggle Night view"
-            className={`hidden xl:inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium cursor-pointer shrink-0 transition-colors ${
-              nightMode
-                ? "border-[#58c2f8]/55 bg-[#0b2a4f] text-[#8fd8ff]"
-                : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
-            }`}
-          >
-            {nightMode ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
-            Night view
-          </button>
+              {/* Desktop 3D view + Night View + Presentation + Replay */}
+              <button
+                type="button"
+                onClick={() => setIs3dView((v) => !v)}
+                aria-pressed={is3dView}
+                title="Toggle 3D extruded relief"
+                className={`hidden xl:inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium cursor-pointer shrink-0 transition-colors ${
+                  is3dView
+                    ? nightMode
+                      ? "border-[#58c2f8]/55 bg-[#0b2a4f] text-[#8fd8ff]"
+                      : "border-[var(--blue)] bg-[var(--blue-xl)] text-[var(--blue)]"
+                    : nightMode
+                      ? "border-white/20 bg-white/10 text-[#dcebfa] hover:border-[#58c2f8]"
+                      : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
+                }`}
+              >
+                <Box className="h-3 w-3" />
+                3D view
+              </button>
 
-          <button
-            type="button"
-            onClick={playLoadSequence}
-            className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium cursor-pointer shrink-0 ${
-              nightMode
-                ? "rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
-                : "irei-btn-ghost"
-            }`}
-            title="Replay load animation"
-          >
-            <RotateCcw className="h-3 w-3" />
-            Replay
-          </button>
+              <button
+                type="button"
+                onClick={toggleNightMode}
+                aria-pressed={nightMode}
+                title="Toggle Night view"
+                className={`hidden xl:inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium cursor-pointer shrink-0 transition-colors ${
+                  nightMode
+                    ? "border-[#58c2f8]/55 bg-[#0b2a4f] text-[#8fd8ff]"
+                    : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
+                }`}
+              >
+                {nightMode ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
+                Night view
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPresentationMode(true)}
+                aria-pressed={presentationMode}
+                title="Enter Presentation mode"
+                className={`hidden xl:inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium cursor-pointer shrink-0 transition-colors ${
+                  nightMode
+                    ? "border-white/20 bg-white/10 text-[#dcebfa] hover:border-[#58c2f8]"
+                    : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
+                }`}
+              >
+                <Maximize2 className="h-3 w-3" />
+                Presentation
+              </button>
+
+              <button
+                type="button"
+                onClick={playLoadSequence}
+                className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium cursor-pointer shrink-0 ${
+                  nightMode
+                    ? "rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                    : "irei-btn-ghost"
+                }`}
+                title="Replay load animation"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Replay
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -1426,6 +2002,7 @@ function InteractiveResearchMap({
             onPointerMove={handleStagePointerMove}
             onPointerUp={handleStagePointerUp}
             onPointerLeave={handleStagePointerLeave}
+            onDoubleClick={handleStageDoubleClick}
             onClick={(e) => {
               // Click empty sea background -> reset back to India view
               if (dragRef.current.moved) {
@@ -1453,7 +2030,7 @@ function InteractiveResearchMap({
                   : "cursor-grab"
                 : ""
             }`}
-            style={{ touchAction: zoom > 1.01 ? "none" : "pan-y" }}
+            style={{ touchAction: "pan-y" }}
           >
             {/* Optional Night View faint perspective grid backdrop */}
             {nightMode && (
@@ -1557,12 +2134,38 @@ function InteractiveResearchMap({
               </button>
             </div>
 
-            {/* 3D Tilt Wrapper (tilts 12deg in Night view, flattens smoothly when state open) */}
+            {/* Bottom-left subtle zoom hint (never hijacks scroll) */}
+            <div
+              data-testid="map-zoom-hint"
+              className={`pointer-events-none absolute bottom-3 left-3 z-20 rounded-full border px-2.5 py-1 font-mono ${
+                presentationMode ? "text-xs" : "text-[10px]"
+              } ${
+                nightMode
+                  ? "border-white/15 bg-[#051a34]/80 text-[#cfe6fc]/80"
+                  : "border-[var(--border)] bg-[var(--white)]/85 text-[var(--text2)]"
+              }`}
+            >
+              <span className="hidden sm:inline">Ctrl + scroll to zoom · Double-click</span>
+              <span className="sm:hidden">Pinch / 2 fingers to move map</span>
+            </div>
+
+            {/* Soft elliptical ground shadow under the map */}
+            <div
+              aria-hidden="true"
+              className="lmap-ground-shadow pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 w-[56%] h-9 rounded-full"
+              style={{
+                opacity: !hasOpenState && zoom <= 1.05 ? 0.9 : 0.35,
+              }}
+            />
+
+            {/* 3D Tilt Wrapper (gentle 11deg depth tilt in overview, flattens smoothly when state open) */}
             <div
               data-empty-bg="1"
-              className={`lmap-tilt-layer w-full max-w-[560px] aspect-[600/660] overflow-hidden ${
-                nightMode && !hasOpenState && !selectedCityName && zoom <= 1.05
-                  ? "lmap-night-tilted"
+              className={`lmap-tilt-layer w-full ${
+                presentationMode ? "max-w-[740px]" : "max-w-[560px]"
+              } aspect-[600/660] overflow-hidden ${
+                !hasOpenState && !selectedCityName && zoom <= 1.05
+                  ? "lmap-tilted"
                   : ""
               }`}
             >
@@ -1610,7 +2213,7 @@ function InteractiveResearchMap({
                     </pattern>
                   </defs>
 
-                  {/* Clickable transparent background catch-all */}
+                  {/* Clickable transparent background catch-all (clears hover tooltip immediately) */}
                   <rect
                     data-empty-bg="1"
                     x={0}
@@ -1618,7 +2221,43 @@ function InteractiveResearchMap({
                     width={LOGICAL_W}
                     height={LOGICAL_H}
                     fill="transparent"
+                    onPointerEnter={() => {
+                      setHoveredCityName(null);
+                      setHoveredCluster(null);
+                      setHoveredMapRegion(null);
+                      setTooltipPos(null);
+                    }}
+                    onPointerMove={() => {
+                      if (hoveredCityName || hoveredCluster || hoveredMapRegion) {
+                        setHoveredCityName(null);
+                        setHoveredCluster(null);
+                        setHoveredMapRegion(null);
+                        setTooltipPos(null);
+                      }
+                    }}
                   />
+
+                  {/* Subtle Extruded Thickness Underlayer (darker offset slab below India) */}
+                  {!hasOpenState && (
+                    <g
+                      aria-hidden="true"
+                      className="pointer-events-none"
+                      transform="translate(0, 4.5)"
+                    >
+                      {INDIA_MAP_GEOMETRY.regions.map((region) => (
+                        <path
+                          key={`ext-${region.code}`}
+                          d={region.d}
+                          fill={
+                            nightMode
+                              ? "rgba(2, 11, 24, 0.85)"
+                              : "rgba(0, 58, 110, 0.22)"
+                          }
+                          stroke="none"
+                        />
+                      ))}
+                    </g>
+                  )}
 
                   {/* Subtle Outer India Silhouette (--blue-darker low opacity) */}
                   <g className="pointer-events-none">
@@ -1638,6 +2277,28 @@ function InteractiveResearchMap({
                     ))}
                   </g>
 
+                  {/* Optional 3D Extruded Side Walls per State (when 3D view toggle ON) */}
+                  {is3dView && !hasOpenState && (
+                    <g aria-hidden="true" className="pointer-events-none">
+                      {INDIA_MAP_GEOMETRY.regions.map((region) => {
+                        const elev = stateElevMap.get(region.name) ?? 0;
+                        if (elev <= 0) return null;
+                        return (
+                          <path
+                            key={`wall-${region.code}`}
+                            d={region.d}
+                            fill={
+                              nightMode
+                                ? "rgba(6, 36, 70, 0.92)"
+                                : "rgba(0, 46, 90, 0.38)"
+                            }
+                            stroke="none"
+                          />
+                        );
+                      })}
+                    </g>
+                  )}
+
                   {/* Filled State Polygons (non-selected drawn first, selected lifted last) */}
                   {[false, true].map((drawSelectedPass) =>
                     INDIA_MAP_GEOMETRY.regions.map((region, idx) => {
@@ -1653,8 +2314,12 @@ function InteractiveResearchMap({
                         ? activePalette[Math.min(4, cls.index)]
                         : "url(#lmap-no-data-hatch)";
 
-                      const isHov = hoveredMapRegion === region.name && !hoveredCityName;
+                      const isHov =
+                        hoveredMapRegion === region.name &&
+                        !hoveredCityName &&
+                        !hoveredCluster;
                       const fadedOut = hasOpenState && !isSel;
+                      const stateElev = stateElevMap.get(region.name) ?? 0;
 
                       const ariaDesc =
                         resCount === 0
@@ -1672,10 +2337,22 @@ function InteractiveResearchMap({
                           aria-pressed={isSel}
                           onPointerEnter={(e) => {
                             setHoveredCityName(null);
+                            setHoveredCluster(null);
                             setHoveredMapRegion(region.name);
-                            if (e.pointerType === "touch") {
-                              updateTooltipFromPointer(e.clientX, e.clientY);
+                            updateTooltipFromPointer(e.clientX, e.clientY);
+                          }}
+                          onPointerMove={(e) => {
+                            if (hoveredMapRegion !== region.name || hoveredCityName || hoveredCluster) {
+                              setHoveredCityName(null);
+                              setHoveredCluster(null);
+                              setHoveredMapRegion(region.name);
                             }
+                            updateTooltipFromPointer(e.clientX, e.clientY);
+                          }}
+                          onPointerLeave={() => {
+                            setHoveredMapRegion((prev) =>
+                              prev === region.name ? null : prev
+                            );
                           }}
                           onFocus={() => setHoveredMapRegion(region.name)}
                           onBlur={() =>
@@ -1688,17 +2365,24 @@ function InteractiveResearchMap({
                             if (e.key === "Enter" || e.key === " ") {
                               e.preventDefault();
                               openSingleState(region.name);
-                            } else if (e.key === "Escape" && hasOpenState) {
-                              e.preventDefault();
-                              resetToIndia();
+                            } else if (e.key === "Escape") {
+                              if (presentationMode) {
+                                setPresentationMode(false);
+                              } else if (hasOpenState) {
+                                e.preventDefault();
+                                resetToIndia();
+                              }
                             }
                           }}
                           className={`lmap-state-group ${isHov ? "is-hovered" : ""} ${
                             isSel ? "is-selected" : ""
                           }`}
-                          style={{
-                            opacity: fadedOut ? 0.2 : 1,
-                          }}
+                          style={
+                            {
+                              "--state-elev": `${-stateElev}px`,
+                              opacity: fadedOut ? 0.2 : 1,
+                            } as React.CSSProperties
+                          }
                         >
                           <path
                             d={region.d}
@@ -1735,55 +2419,138 @@ function InteractiveResearchMap({
                     })
                   )}
 
-                  {/* Metric Number Labels on ~10 Largest Populated States (desktop, overview only) */}
+                  {/* State Numbers (collision-checked inside state polygon, away from dots/labels) */}
                   {!isMobile && !hasOpenState && (
                     <g className="lmap-state-label">
-                      {INDIA_MAP_GEOMETRY.regions.map((region) => {
-                        if (!TOP_AREA_STATE_NAMES.has(region.name)) return null;
-                        const agg = regionMap.get(region.name);
-                        const resCount = agg?.researchers ?? 0;
-                        if (resCount === 0) return null;
-                        const val = getRegionMetricValue(agg);
-                        const cls = classifyValue(val, steppedClasses);
-                        const isDarkFill =
-                          nightMode || (cls ? cls.index >= 3 : false);
+                      {stateNumberLabels.map((lbl) => (
+                        <g key={`lbl-${lbl.name}`} className="pointer-events-none">
+                          <text
+                            x={lbl.x}
+                            y={lbl.y}
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                            fontSize={10 * labelScale * invZ}
+                            fontWeight={600}
+                            fontFamily="var(--font-mono)"
+                            fill={lbl.isDarkFill ? "#ffffff" : "#1b1d1f"}
+                            stroke={
+                              nightMode
+                                ? "rgba(4, 21, 40, 0.92)"
+                                : lbl.isDarkFill
+                                  ? "rgba(0, 58, 110, 0.85)"
+                                  : "rgba(255, 255, 255, 0.94)"
+                            }
+                            strokeWidth={2.1 * invZ}
+                            paintOrder="stroke"
+                          >
+                            {formatRangeValue(lbl.val, metric)}
+                          </text>
+                        </g>
+                      ))}
+                    </g>
+                  )}
 
+                  {/* Numbered City Cluster Markers (expand on zoom or click) */}
+                  {!hasOpenState && visibleClusters.length > 0 && (
+                    <g>
+                      {visibleClusters.map((cl) => {
+                        const elev = (cl.stateName ? stateElevMap.get(cl.stateName) : 0) ?? 0;
+                        const r = cl.radius * invZ;
                         return (
-                          <g key={`lbl-${region.name}`} className="pointer-events-none">
-                            <text
-                              x={region.cx}
-                              y={region.cy}
-                              textAnchor="middle"
-                              dominantBaseline="central"
-                              fontSize={10 * invZ}
-                              fontWeight={600}
-                              fontFamily="var(--font-mono)"
-                              fill={isDarkFill ? "#ffffff" : "#1b1d1f"}
-                              stroke={
-                                nightMode
-                                  ? "rgba(4, 21, 40, 0.92)"
-                                  : isDarkFill
-                                    ? "rgba(0, 58, 110, 0.85)"
-                                    : "rgba(255, 255, 255, 0.94)"
-                              }
-                              strokeWidth={2.1 * invZ}
-                              paintOrder="stroke"
+                          <g
+                            key={cl.id}
+                            transform={`translate(${cl.x}, ${cl.y - elev})`}
+                          >
+                            <g
+                              role="button"
+                              tabIndex={0}
+                              aria-label={`City cluster: ${cl.count} nearby cities, ${cl.totalResearchers} researchers. Click to expand.`}
+                              className={`lmap-cluster-group ${
+                                loadPhase === "go" ? "lmap-city-pulse" : ""
+                              }`}
+                              onPointerEnter={(e) => {
+                                e.stopPropagation();
+                                setHoveredCityName(null);
+                                setHoveredMapRegion(null);
+                                setHoveredCluster(cl);
+                                updateTooltipFromPointer(e.clientX, e.clientY);
+                              }}
+                              onPointerMove={(e) => {
+                                e.stopPropagation();
+                                if (hoveredCluster?.id !== cl.id) {
+                                  setHoveredCityName(null);
+                                  setHoveredMapRegion(null);
+                                  setHoveredCluster(cl);
+                                }
+                                updateTooltipFromPointer(e.clientX, e.clientY);
+                              }}
+                              onPointerLeave={() => {
+                                setHoveredCluster((prev) =>
+                                  prev?.id === cl.id ? null : prev
+                                );
+                              }}
+                              onClick={(e) => handleClusterClick(e, cl)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  zoomAtPoint(
+                                    clamp(Math.max(zoom * 1.9, 2.1), MIN_ZOOM, MAX_ZOOM),
+                                    cl.x,
+                                    cl.y,
+                                    true
+                                  );
+                                }
+                              }}
                             >
-                              {formatRangeValue(val, metric)}
-                            </text>
+                              <circle
+                                cx={0}
+                                cy={0}
+                                r={Math.max(r + 3 * invZ, 7 * invZ)}
+                                fill="transparent"
+                              />
+                              <circle
+                                cx={0}
+                                cy={0}
+                                r={r}
+                                fill={
+                                  nightMode
+                                    ? "rgba(22, 86, 153, 0.92)"
+                                    : "rgba(0, 76, 140, 0.88)"
+                                }
+                                stroke={nightMode ? "#8fd8ff" : "#ffffff"}
+                                strokeWidth={1.3 * invZ}
+                              />
+                              <text
+                                x={0}
+                                y={0}
+                                textAnchor="middle"
+                                dominantBaseline="central"
+                                fontSize={7.8 * labelScale * invZ}
+                                fontWeight={700}
+                                fontFamily="var(--font-mono)"
+                                fill="#ffffff"
+                                className="pointer-events-none"
+                              >
+                                {cl.count}
+                              </text>
+                            </g>
                           </g>
                         );
                       })}
                     </g>
                   )}
 
-                  {/* City Nodes (Solid bright points with tiny soft halo; 60ms stagger in open state) */}
+                  {/* City Nodes (12 largest at default zoom; progressive reveal when zoomed or state open) */}
                   <g>
                     {visibleCityNodes.map((node) => {
                       const inSelectedState =
                         node.stateName !== null && selectedStateSet.has(node.stateName);
                       const isCitySel = selectedCityName === node.city;
                       const dimmed = hasOpenState && !inSelectedState;
+                      const elev =
+                        !hasOpenState && node.stateName
+                          ? stateElevMap.get(node.stateName) ?? 0
+                          : 0;
 
                       const dotRadius =
                         node.radius * invZ * (isCitySel ? 1.25 : 1);
@@ -1791,7 +2558,7 @@ function InteractiveResearchMap({
                       return (
                         <g
                           key={node.city}
-                          transform={`translate(${node.x}, ${node.y})`}
+                          transform={`translate(${node.x}, ${node.y - elev})`}
                         >
                           <g
                             role="button"
@@ -1799,8 +2566,18 @@ function InteractiveResearchMap({
                             aria-label={`${node.city}: ${node.institutions.length} institutions, ${node.researchers} researchers`}
                             onPointerEnter={(e) => {
                               e.stopPropagation();
+                              setHoveredCluster(null);
                               setHoveredCityName(node.city);
                               setHoveredMapRegion(node.stateName);
+                              updateTooltipFromPointer(e.clientX, e.clientY);
+                            }}
+                            onPointerMove={(e) => {
+                              e.stopPropagation();
+                              if (hoveredCityName !== node.city) {
+                                setHoveredCluster(null);
+                                setHoveredCityName(node.city);
+                                setHoveredMapRegion(node.stateName);
+                              }
                               updateTooltipFromPointer(e.clientX, e.clientY);
                             }}
                             onPointerLeave={() => {
@@ -1867,29 +2644,31 @@ function InteractiveResearchMap({
                     })}
                   </g>
 
-                  {/* Collision-free City Name Labels Overlay (non-blocking pointer events) */}
+                  {/* Collision-free City Name Labels Overlay (never touches dots or other labels) */}
                   <g className="pointer-events-none lmap-city-labels">
                     {visibleCityNodes.map((node) => {
-                      if (!labelledCitiesSet.has(node.city)) return null;
+                      const placed = placedCityLabels.get(node.city);
+                      if (!placed) return null;
                       const inSelectedState =
                         node.stateName !== null && selectedStateSet.has(node.stateName);
                       const dimmed = hasOpenState && !inSelectedState;
                       if (dimmed) return null;
-                      const isCitySel = selectedCityName === node.city;
-                      const dotRadius =
-                        node.radius * invZ * (isCitySel ? 1.25 : 1);
+                      const elev =
+                        !hasOpenState && node.stateName
+                          ? stateElevMap.get(node.stateName) ?? 0
+                          : 0;
 
                       return (
                         <g
                           key={`clbl-${node.city}`}
-                          transform={`translate(${node.x + dotRadius + 3 * invZ}, ${node.y})`}
+                          transform={`translate(${placed.x}, ${placed.y - elev})`}
                         >
                           <text
                             x={0}
                             y={0}
-                            textAnchor="start"
+                            textAnchor={placed.anchor}
                             dominantBaseline="central"
-                            fontSize={9.2 * invZ}
+                            fontSize={9.2 * labelScale * invZ}
                             fontWeight={600}
                             fontFamily="var(--font-sans)"
                             fill={nightMode ? "#f5f7fb" : "#003a6e"}
@@ -1898,7 +2677,7 @@ function InteractiveResearchMap({
                                 ? "rgba(4, 21, 40, 0.94)"
                                 : "rgba(255, 255, 255, 0.95)"
                             }
-                            strokeWidth={2.8 * invZ}
+                            strokeWidth={2.5 * invZ}
                             paintOrder="stroke"
                             className={
                               hasOpenState && inSelectedState
@@ -1922,18 +2701,67 @@ function InteractiveResearchMap({
               </div>
             </div>
 
-            {/* Tooltip (follows cursor inside card; City Name bold first or State Name bold) */}
-            {tooltipPos && (hoveredCity || hoveredAgg) && (
+            {/* Cursor-Adjacent Tooltip (~12px offset, flips cleanly near edges, hides on leave) */}
+            {tooltipPos && (hoveredCluster || hoveredCity || hoveredAgg) && (
               <div
+                ref={tooltipRef}
                 data-testid="map-tooltip"
-                className={`pointer-events-none absolute z-30 rounded-xl border px-3 py-2 text-xs shadow-md min-w-[185px] ${
+                className={`pointer-events-none absolute z-30 rounded-xl border px-3 py-2 shadow-md ${
+                  presentationMode
+                    ? "text-sm min-w-[225px]"
+                    : "text-xs min-w-[185px]"
+                } ${
                   nightMode
                     ? "border-white/25 bg-[#041528]/95 text-white"
                     : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)]"
                 }`}
                 style={{ left: tooltipPos.x, top: tooltipPos.y }}
               >
-                {hoveredCity ? (
+                {hoveredCluster ? (
+                  <>
+                    <div className="font-bold">
+                      {hoveredCluster.count} cities nearby
+                    </div>
+                    <div
+                      className={`mt-0.5 truncate max-w-[210px] ${
+                        presentationMode ? "text-xs" : "text-[11px]"
+                      } ${
+                        nightMode ? "text-[#cfe6fc]/80" : "text-[var(--text2)]"
+                      }`}
+                    >
+                      {hoveredCluster.cities
+                        .slice(0, 3)
+                        .map((c) => c.city)
+                        .join(", ")}
+                      {hoveredCluster.count > 3 ? "…" : ""}
+                    </div>
+                    <div
+                      className={`mt-1.5 space-y-0.5 font-mono ${
+                        presentationMode ? "text-xs" : "text-[11px]"
+                      } ${nightMode ? "text-[#cfe6fc]" : "text-[var(--text2)]"}`}
+                    >
+                      <div className="flex justify-between gap-4">
+                        <span>Researchers:</span>
+                        <span className="font-medium">
+                          {formatNumber(hoveredCluster.totalResearchers)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <span>Citations:</span>
+                        <span className="font-medium">
+                          {formatNumber(hoveredCluster.totalCitations)}
+                        </span>
+                      </div>
+                    </div>
+                    <div
+                      className={`mt-1 text-[10px] font-medium ${
+                        nightMode ? "text-[#8fd8ff]" : "text-[var(--blue)]"
+                      }`}
+                    >
+                      Click to zoom &amp; expand
+                    </div>
+                  </>
+                ) : hoveredCity ? (
                   <>
                     <div className="font-bold flex items-center gap-1.5">
                       <span
@@ -1946,7 +2774,9 @@ function InteractiveResearchMap({
                     </div>
                     {hoveredCity.stateName && (
                       <div
-                        className={`text-[11px] mt-0.5 ${
+                        className={`mt-0.5 ${
+                          presentationMode ? "text-xs" : "text-[11px]"
+                        } ${
                           nightMode ? "text-[#cfe6fc]/75" : "text-[var(--text2)]"
                         }`}
                       >
@@ -1954,9 +2784,9 @@ function InteractiveResearchMap({
                       </div>
                     )}
                     <div
-                      className={`mt-1.5 space-y-0.5 font-mono text-[11px] ${
-                        nightMode ? "text-[#cfe6fc]" : "text-[var(--text2)]"
-                      }`}
+                      className={`mt-1.5 space-y-0.5 font-mono ${
+                        presentationMode ? "text-xs" : "text-[11px]"
+                      } ${nightMode ? "text-[#cfe6fc]" : "text-[var(--text2)]"}`}
                     >
                       <div className="flex justify-between gap-4">
                         <span>Institutions:</span>
@@ -1984,7 +2814,9 @@ function InteractiveResearchMap({
                       <div className="font-bold">{hoveredAgg.name}</div>
                       {hoveredAgg.researchers === 0 ? (
                         <div
-                          className={`mt-1 text-[11px] ${
+                          className={`mt-1 ${
+                            presentationMode ? "text-xs" : "text-[11px]"
+                          } ${
                             nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text2)]"
                           }`}
                         >
@@ -1992,9 +2824,9 @@ function InteractiveResearchMap({
                         </div>
                       ) : (
                         <div
-                          className={`mt-1.5 space-y-0.5 font-mono text-[11px] ${
-                            nightMode ? "text-[#cfe6fc]" : "text-[var(--text2)]"
-                          }`}
+                          className={`mt-1.5 space-y-0.5 font-mono ${
+                            presentationMode ? "text-xs" : "text-[11px]"
+                          } ${nightMode ? "text-[#cfe6fc]" : "text-[var(--text2)]"}`}
                         >
                           <div className="flex justify-between gap-4">
                             <span>Researchers:</span>
@@ -2036,23 +2868,29 @@ function InteractiveResearchMap({
                 panelOpen ? "" : "md:col-span-6"
               } rounded-2xl border p-4 space-y-3 ${
                 nightMode
-                  ? "border-white/15 bg-white/[0.04]"
+                  ? "border-white/15 bg-[#061c36]"
                   : "border-[var(--border)] bg-[var(--bg-2)]"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  className={`font-mono text-[10px] uppercase tracking-wider ${
-                    nightMode ? "text-[#cfe6fc]/80" : "text-[var(--text2)]"
+                  className={`font-mono uppercase tracking-wider ${
+                    presentationMode ? "text-[13px]" : "text-[10px]"
+                  } ${
+                    nightMode ? "text-[#cfe6fc]/85" : "text-[var(--text2)]"
                   }`}
                 >
                   5-Step Quantile Scale ({METRIC_LABELS[metric]})
                 </span>
                 <span
-                  className={`font-mono text-[10px] ${
-                    nightMode ? "text-[#cfe6fc]/75" : "text-[var(--text2)]"
+                  data-testid="legend-polarity"
+                  className={`font-mono font-medium ${
+                    presentationMode ? "text-[13px]" : "text-[10px]"
+                  } ${
+                    nightMode ? "text-[#7fd6ff]" : "text-[var(--blue-d)]"
                   }`}
                 >
+                  {nightMode ? "Higher = brighter" : "Higher = darker"} ·{" "}
                   {cityNodes.length} cities
                 </span>
               </div>
@@ -2063,15 +2901,19 @@ function InteractiveResearchMap({
                   return (
                     <div key={`${metric}-${idx}`} className="space-y-1">
                       <div
-                        className={`h-3.5 w-full rounded border ${
+                        className={`${
+                          presentationMode ? "h-4.5" : "h-3.5"
+                        } w-full rounded border ${
                           nightMode
-                            ? "border-white/20"
+                            ? "border-white/25"
                             : "border-[var(--border-strong)]"
                         }`}
                         style={{ backgroundColor: swatch }}
                       />
                       <div
-                        className={`font-mono text-[10px] leading-tight text-center ${
+                        className={`font-mono leading-tight text-center ${
+                          presentationMode ? "text-[13px]" : "text-[10px]"
+                        } ${
                           nightMode ? "text-[#dcebfa]" : "text-[var(--text2)]"
                         }`}
                       >
@@ -2087,9 +2929,11 @@ function InteractiveResearchMap({
                 })}
                 <div className="space-y-1">
                   <div
-                    className={`h-3.5 w-full rounded border ${
+                    className={`${
+                      presentationMode ? "h-4.5" : "h-3.5"
+                    } w-full rounded border ${
                       nightMode
-                        ? "border-white/20"
+                        ? "border-white/25"
                         : "border-[var(--border-strong)]"
                     }`}
                     style={{
@@ -2101,8 +2945,10 @@ function InteractiveResearchMap({
                     }}
                   />
                   <div
-                    className={`font-mono text-[10px] leading-tight text-center ${
-                      nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text2)]"
+                    className={`font-mono leading-tight text-center ${
+                      presentationMode ? "text-[13px]" : "text-[10px]"
+                    } ${
+                      nightMode ? "text-[#cfe6fc]/75" : "text-[var(--text2)]"
                     }`}
                   >
                     No data
@@ -2111,7 +2957,9 @@ function InteractiveResearchMap({
               </div>
 
               <div
-                className={`flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t text-[11px] ${
+                className={`flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t ${
+                  presentationMode ? "text-[14px]" : "text-[11px]"
+                } ${
                   nightMode
                     ? "border-white/10 text-[#cfe6fc]/80"
                     : "border-[var(--border)] text-[var(--text2)]"
@@ -2127,7 +2975,11 @@ function InteractiveResearchMap({
                   City node (size = researchers)
                 </span>
                 {unmappedRegions.length > 0 && (
-                  <span className="font-mono text-[10px] opacity-75">
+                  <span
+                    className={`font-mono opacity-75 ${
+                      presentationMode ? "text-xs" : "text-[10px]"
+                    }`}
+                  >
                     Unmapped region:{" "}
                     {unmappedRegions
                       .map((u) => `${u.dataState} (${u.researchers})`)
@@ -2143,12 +2995,14 @@ function InteractiveResearchMap({
                 panelOpen ? "" : "md:col-span-6"
               } rounded-2xl border p-4 space-y-2.5 ${
                 nightMode
-                  ? "border-white/15 bg-white/[0.04]"
+                  ? "border-white/15 bg-[#061c36]"
                   : "border-[var(--border)] bg-[var(--bg-2)]"
               }`}
             >
               <div
-                className={`font-mono text-[10px] uppercase tracking-wider ${
+                className={`font-mono uppercase tracking-wider ${
+                  presentationMode ? "text-[13px]" : "text-[10px]"
+                } ${
                   nightMode ? "text-[#cfe6fc]/80" : "text-[var(--text2)]"
                 }`}
               >
@@ -2156,7 +3010,7 @@ function InteractiveResearchMap({
               </div>
               {top5States.length === 0 ? (
                 <p
-                  className={`text-xs ${
+                  className={`${presentationMode ? "text-sm" : "text-xs"} ${
                     nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text2)]"
                   }`}
                 >
@@ -2175,7 +3029,9 @@ function InteractiveResearchMap({
                         onMouseEnter={() => setHoveredMapRegion(st.name)}
                         onMouseLeave={() => setHoveredMapRegion(null)}
                         onClick={(e) => handleStateClick(e, st.name)}
-                        className={`w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                        className={`w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left transition-colors cursor-pointer ${
+                          presentationMode ? "text-[15px]" : "text-xs"
+                        } ${
                           isActive
                             ? nightMode
                               ? "bg-white/15 border border-[#58c2f8]/50"
@@ -2187,7 +3043,9 @@ function InteractiveResearchMap({
                       >
                         <span className="flex items-center gap-2 min-w-0">
                           <span
-                            className={`font-mono text-[11px] w-4 shrink-0 ${
+                            className={`font-mono w-4 shrink-0 ${
+                              presentationMode ? "text-sm" : "text-[11px]"
+                            } ${
                               nightMode ? "text-[#58c2f8]" : "text-[var(--text3)]"
                             }`}
                           >
@@ -2202,7 +3060,9 @@ function InteractiveResearchMap({
                           </span>
                         </span>
                         <span
-                          className={`font-mono text-xs font-medium shrink-0 ${
+                          className={`font-mono font-medium shrink-0 ${
+                            presentationMode ? "text-[15px]" : "text-xs"
+                          } ${
                             nightMode ? "text-[#dcebfa]" : "text-[var(--blue)]"
                           }`}
                         >
