@@ -22,6 +22,7 @@ export interface LandscapeMapResearcherRecord {
   slug: string;
   full_name: string;
   state: string;
+  city: string;
   institution_id: string;
   institution_name: string;
   institution_slug: string;

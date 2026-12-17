@@ -704,6 +704,7 @@ export async function getLandscapeAnalytics() {
       slug: r.slug,
       full_name: r.full_name,
       state: r.state,
+      city: r.city,
       institution_id: r.institution_id,
       institution_name: r.institution_name,
       institution_slug: r.institution_slug,
