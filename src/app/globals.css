@@ -1573,6 +1573,150 @@ body {
   }
 }
 
+/* ─── INTERACTIVE RESEARCH MAP OF INDIA (.lmap-*) ─── */
+.lmap-perspective {
+  perspective: 1150px;
+}
+
+.lmap-tilt-layer {
+  transform: rotateX(0deg);
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.lmap-tilt-layer.lmap-night-tilted {
+  transform: rotateX(12deg);
+}
+
+.lmap-viewport {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.lmap-viewport.lmap-animate-camera {
+  transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.lmap-state-group {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.42s ease, transform 0.26s ease-out;
+}
+
+.lmap-state-group:focus-visible .lmap-state-fill {
+  stroke: var(--blue-darker);
+  stroke-width: 2px;
+}
+
+.lmap-state-fill {
+  pointer-events: auto;
+  transition:
+    fill 0.5s ease,
+    stroke 0.25s ease,
+    stroke-width 0.25s ease,
+    filter 0.25s ease;
+}
+
+.lmap-state-group.is-hovered {
+  transform: translateY(-2px);
+}
+
+.lmap-state-group.is-hovered .lmap-state-fill {
+  filter: drop-shadow(0 0 8px rgba(0, 120, 212, 0.55));
+}
+
+.lmap-state-group.is-selected {
+  transform: translateY(-2.5px);
+}
+
+.lmap-state-group.is-selected .lmap-state-fill {
+  filter: drop-shadow(0 0 9px rgba(194, 84, 16, 0.48));
+}
+
+.lmap-night .lmap-state-group.is-hovered .lmap-state-fill {
+  filter: drop-shadow(0 0 9px rgba(92, 196, 248, 0.72));
+}
+
+.lmap-night .lmap-state-group.is-selected .lmap-state-fill {
+  filter: drop-shadow(0 0 11px rgba(245, 158, 66, 0.75));
+}
+
+.lmap-state-label {
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.35s ease;
+}
+
+.lmap-city-group {
+  cursor: pointer;
+  outline: none;
+  pointer-events: all;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.35s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lmap-city-group circle {
+  pointer-events: all;
+}
+
+.lmap-city-dot {
+  transition: transform 0.22s ease, fill 0.25s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.lmap-city-group:hover .lmap-city-dot,
+.lmap-city-group.is-hovered .lmap-city-dot {
+  transform: scale(1.36);
+}
+
+.lmap-city-pulse {
+  animation: lmap-node-pulse 0.95s 1.05s ease-out 1 both;
+}
+
+@keyframes lmap-node-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.32);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.lmap-city-open-in {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lmap-city-stagger 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lmap-city-stagger {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.lmap-paused,
+.lmap-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (hover: none) {
+  .lmap-state-group.is-hovered {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gb-panel,
   .gb-tilt,
@@ -1608,5 +1752,24 @@ body {
   }
   .gb-ripple {
     display: none !important;
+  }
+  .lmap-tilt-layer,
+  .lmap-viewport,
+  .lmap-viewport.lmap-animate-camera,
+  .lmap-state-group,
+  .lmap-state-fill,
+  .lmap-city-group,
+  .lmap-city-dot {
+    transition: none !important;
+    animation: none !important;
+  }
+  .lmap-tilt-layer.lmap-night-tilted {
+    transform: none !important;
+  }
+  .lmap-city-pulse,
+  .lmap-city-open-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
