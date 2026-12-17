@@ -10,13 +10,16 @@ import React, {
   useState,
 } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
   Building2,
   MapPin,
   Minus,
+  Moon,
   Plus,
   RotateCcw,
   Search,
+  Sun,
   Users,
   X,
 } from "lucide-react";
@@ -25,10 +28,7 @@ import { useLandscapeSync } from "@/components/LandscapeSyncContext";
 import { LandscapeIndiaSvgFallback } from "@/components/LandscapeIndiaSvgFallback";
 import { lookupCitySvgCoords } from "@/lib/data/india-city-coords";
 import {
-  getIndiaDotGrid,
   getIndiaRegionPolygons,
-  lookupStateAtPoint,
-  strokeRegionOutline,
   type RegionPolygonEntry,
 } from "@/lib/data/india-dot-grid";
 import {
@@ -123,21 +123,18 @@ const METRIC_LABELS: Record<MapMetric, string> = {
   citations: "Cohort citations",
 };
 
-// 5 distinct blue steps using existing blue tokens (no white / near-white step)
-const LIGHT_BLUE_STEPS: Array<{ hex: string; rgb: [number, number, number] }> = [
-  { hex: "#cde3f8", rgb: [205, 227, 248] }, // Distinct tinted --blue-l
-  { hex: "#8ec1ee", rgb: [142, 193, 238] }, // Mid-light blue
-  { hex: "#3d8fd6", rgb: [61, 143, 214] },  // Mid blue
-  { hex: "#0067c0", rgb: [0, 103, 192] },   // --blue
-  { hex: "#003a6e", rgb: [0, 58, 110] },    // --blue-darker
-];
+// Light mode 5 distinct blue steps (no white/near-white step)
+const LIGHT_STEPS = ["#cde3f8", "#8ec1ee", "#3d8fd6", "#0067c0", "#003a6e"] as const;
+// Night mode 5 distinct translucent blue-to-cyan steps (never white)
+const NIGHT_STEPS = [
+  "rgba(14, 54, 98, 0.86)",
+  "rgba(20, 82, 146, 0.88)",
+  "rgba(0, 103, 192, 0.90)",
+  "rgba(38, 148, 224, 0.92)",
+  "rgba(88, 194, 248, 0.95)",
+] as const;
 
-const NO_DATA_RGB: [number, number, number] = [231, 233, 236]; // --border (#e7e9ec)
-const AMBER_SELECTED = "#c25410"; // --orange
-const BLUE_DARKER = "#003a6e";
-
-// Short readable display names for the 10 largest states by area
-const TOP_STATE_LABEL_NAMES = new Set([
+const TOP_AREA_STATE_NAMES = new Set([
   "Rajasthan",
   "Madhya Pradesh",
   "Maharashtra",
@@ -154,6 +151,7 @@ const LOGICAL_W = INDIA_MAP_GEOMETRY.width || 600;
 const LOGICAL_H = INDIA_MAP_GEOMETRY.height || 660;
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
+const NIGHT_STORAGE_KEY = "irei_landscape_night_view";
 
 function formatShortCitations(val: number): string {
   if (val >= 100000) return `${Math.round(val / 1000)}K`;
@@ -170,83 +168,8 @@ function clamp(v: number, min: number, max: number): number {
   return v < min ? min : v > max ? max : v;
 }
 
-function easeOutCubic(t: number): number {
-  const k = clamp(t, 0, 1);
-  return 1 - (1 - k) * (1 - k) * (1 - k);
-}
-
-function lerpColor(
-  a: [number, number, number],
-  b: [number, number, number],
-  t: number
-): [number, number, number] {
-  const k = clamp(t, 0, 1);
-  return [
-    Math.round(a[0] + (b[0] - a[0]) * k),
-    Math.round(a[1] + (b[1] - a[1]) * k),
-    Math.round(a[2] + (b[2] - a[2]) * k),
-  ];
-}
-
-function getOrCreatePath2D(
-  cache: Map<string, Path2D>,
-  reg: RegionPolygonEntry
-): Path2D | null {
-  if (typeof Path2D === "undefined") return null;
-  let p = cache.get(reg.name);
-  if (!p) {
-    p = new Path2D(reg.svgPath);
-    cache.set(reg.name, p);
-  }
-  return p;
-}
-
-function fillRegionPolygon(
-  ctx: CanvasRenderingContext2D,
-  pathCache: Map<string, Path2D>,
-  reg: RegionPolygonEntry
-): void {
-  const p = getOrCreatePath2D(pathCache, reg);
-  if (p) {
-    ctx.fill(p);
-    return;
-  }
-  ctx.beginPath();
-  for (const ring of reg.rings) {
-    const pts = ring.points;
-    if (pts.length < 4) continue;
-    ctx.moveTo(pts[0], pts[1]);
-    for (let i = 2; i < pts.length; i += 2) {
-      ctx.lineTo(pts[i], pts[i + 1]);
-    }
-    ctx.closePath();
-  }
-  ctx.fill();
-}
-
-function drawRegionProgressOutline(
-  ctx: CanvasRenderingContext2D,
-  reg: RegionPolygonEntry,
-  progress: number
-): void {
-  const k = clamp(progress, 0, 1);
-  ctx.beginPath();
-  for (const ring of reg.rings) {
-    const pts = ring.points;
-    if (pts.length < 4) continue;
-    const totalVerts = pts.length / 2;
-    const limit = Math.max(2, Math.ceil(totalVerts * k));
-    ctx.moveTo(pts[0], pts[1]);
-    for (let v = 1; v < limit; v++) {
-      ctx.lineTo(pts[v * 2], pts[v * 2 + 1]);
-    }
-    if (k >= 1) ctx.closePath();
-  }
-  ctx.stroke();
-}
-
 function clampPan(pan: { x: number; y: number }, zoom: number) {
-  if (zoom <= 1) return { x: 0, y: 0 };
+  if (zoom <= 1.001) return { x: 0, y: 0 };
   const minX = LOGICAL_W * (1 - zoom);
   const minY = LOGICAL_H * (1 - zoom);
   return {
@@ -255,16 +178,14 @@ function clampPan(pan: { x: number; y: number }, zoom: number) {
   };
 }
 
-function LightInteractiveIndiaMap({
+function InteractiveResearchMap({
   records,
   fields,
   totalNationalCohortResearchers,
-  onCanvasFailure,
 }: {
   records: LandscapeMapResearcherRecord[];
   fields: string[];
   totalNationalCohortResearchers: number;
-  onCanvasFailure: () => void;
 }) {
   const {
     hoveredMapRegion,
@@ -284,17 +205,22 @@ function LightInteractiveIndiaMap({
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
 
-  // Zoom & Pan state
+  // Night view toggle (default OFF, persisted per browser session)
+  const [nightMode, setNightMode] = useState(false);
+
+  // Camera Zoom & Pan (applied via GPU CSS transform on SVG viewport)
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [animateCamera, setAnimateCamera] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
 
   const [isMobile, setIsMobile] = useState(false);
   const [prefersReduced, setPrefersReduced] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const [isOffscreen, setIsOffscreen] = useState(false);
+  const [loadPhase, setLoadPhase] = useState<"idle" | "go" | "settled">("idle");
   const [step4Ready, setStep4Ready] = useState(false);
   const [countRunKey, setCountRunKey] = useState(0);
-  const [replayNonce, setReplayNonce] = useState(0);
+  const [replayKey, setReplayKey] = useState(0);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(
     null
   );
@@ -302,29 +228,9 @@ function LightInteractiveIndiaMap({
   const cardRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const pathCacheRef = useRef<Map<string, Path2D>>(new Map());
-  const hatchPatternRef = useRef<CanvasPattern | null>(null);
+  const hasPlayedOnceRef = useRef(false);
+  const loadTimersRef = useRef<number[]>([]);
 
-  const hasStartedLoadRef = useRef(false);
-  const loadStartMsRef = useRef<number | null>(null);
-  const transitionStartMsRef = useRef<number | null>(null);
-
-  // Per-region fill color interpolation state for smooth 0.5s metric/field transitions
-  const fillStateRef = useRef<
-    Map<
-      string,
-      {
-        curRgb: [number, number, number];
-        fromRgb: [number, number, number];
-        toRgb: [number, number, number];
-        classIdx: number;
-        hasData: boolean;
-      }
-    >
-  >(new Map());
-
-  // Pointer drag / pinch tracking refs
   const dragRef = useRef<{
     active: boolean;
     startClientX: number;
@@ -342,15 +248,28 @@ function LightInteractiveIndiaMap({
   });
   const pinchDistRef = useRef<number | null>(null);
 
+  // Restore Night View session preference + detect mobile / reduced motion
   useEffect(() => {
     const mobMq = window.matchMedia("(max-width: 767px)");
     const redMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
       setIsMobile(mobMq.matches);
       setPrefersReduced(redMq.matches);
-      if (redMq.matches) setStep4Ready(true);
+      if (redMq.matches) {
+        setLoadPhase("settled");
+        setStep4Ready(true);
+      }
     };
-    const raf = requestAnimationFrame(sync);
+    const raf = requestAnimationFrame(() => {
+      try {
+        if (window.sessionStorage.getItem(NIGHT_STORAGE_KEY) === "1") {
+          setNightMode(true);
+        }
+      } catch {
+        // ignore storage access issues
+      }
+      sync();
+    });
     mobMq.addEventListener("change", sync);
     redMq.addEventListener("change", sync);
     return () => {
@@ -360,19 +279,96 @@ function LightInteractiveIndiaMap({
     };
   }, []);
 
-  const regionPolys = useMemo(() => getIndiaRegionPolygons(), []);
-  const faintDotCache = useMemo(
-    () => getIndiaDotGrid(isMobile ? "mobile" : "desktop"),
-    [isMobile]
-  );
+  function toggleNightMode() {
+    setNightMode((prev) => {
+      const next = !prev;
+      try {
+        window.sessionStorage.setItem(NIGHT_STORAGE_KEY, next ? "1" : "0");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }
 
-  // Filter records by selected broad field
+  const regionPolys = useMemo(() => getIndiaRegionPolygons(), []);
+  const regionPolyMap = useMemo(() => {
+    const m = new Map<string, RegionPolygonEntry>();
+    for (const r of regionPolys) m.set(r.name, r);
+    return m;
+  }, [regionPolys]);
+
+  const clearLoadTimers = useCallback(() => {
+    for (const id of loadTimersRef.current) window.clearTimeout(id);
+    loadTimersRef.current = [];
+  }, []);
+
+  const playLoadSequence = useCallback(() => {
+    clearLoadTimers();
+    if (prefersReduced) {
+      setLoadPhase("settled");
+      setStep4Ready(true);
+      setCountRunKey((k) => k + 1);
+      return;
+    }
+    setLoadPhase("idle");
+    setStep4Ready(false);
+    setReplayKey((k) => k + 1);
+    const raf1 = requestAnimationFrame(() => {
+      const raf2 = requestAnimationFrame(() => {
+        setLoadPhase("go");
+        const t1 = window.setTimeout(() => {
+          setStep4Ready(true);
+          setCountRunKey((k) => k + 1);
+        }, 1250);
+        const t2 = window.setTimeout(() => {
+          setLoadPhase("settled");
+        }, 2150);
+        loadTimersRef.current.push(t1, t2);
+      });
+      loadTimersRef.current.push(raf2 as unknown as number);
+    });
+    loadTimersRef.current.push(raf1 as unknown as number);
+  }, [clearLoadTimers, prefersReduced]);
+
+  useEffect(() => clearLoadTimers, [clearLoadTimers]);
+
+  // IntersectionObserver: trigger load once + pause animations when offscreen
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      const raf = requestAnimationFrame(() => {
+        if (!hasPlayedOnceRef.current) {
+          hasPlayedOnceRef.current = true;
+          playLoadSequence();
+        }
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setIsOffscreen(!entry.isIntersecting);
+        if (entry.isIntersecting && !hasPlayedOnceRef.current) {
+          hasPlayedOnceRef.current = true;
+          playLoadSequence();
+        }
+      },
+      { threshold: [0.05] }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [playLoadSequence]);
+
+  // Filter records by broad field
   const filteredRecords = useMemo(() => {
     if (selectedField === "all") return records;
     return records.filter((r) => r.primary_field === selectedField);
   }, [records, selectedField]);
 
-  // Aggregate real data by geographic map region
+  // Aggregate real state totals
   const { regionMap, unmappedRegions, activeFieldTotalResearchers } =
     useMemo(() => {
       const regMap = new Map<string, RegionAggregate>();
@@ -448,7 +444,7 @@ function LightInteractiveIndiaMap({
       };
     }, [filteredRecords]);
 
-  // Aggregate institution cities + collision-aware radii
+  // Aggregate real institution cities
   const { cityNodes, cityMap } = useMemo(() => {
     const acc = new Map<
       string,
@@ -525,7 +521,7 @@ function LightInteractiveIndiaMap({
         stateName: dominantState,
         x: item.coords.x,
         y: item.coords.y,
-        radius: clamp(2.2 + Math.sqrt(item.researchers) * 0.52, 2.2, 7.6),
+        radius: clamp(2.1 + Math.sqrt(item.researchers) * 0.48, 2.1, 7.0),
         researchers: item.researchers,
         citations: item.citations,
         institutions: insts,
@@ -537,32 +533,27 @@ function LightInteractiveIndiaMap({
       });
     }
 
-    // Reduce smaller colliding nodes so markers stay separated and legible
+    // Reduce smaller colliding city nodes slightly
     list.sort((a, b) => b.researchers - a.researchers);
     for (let i = 0; i < list.length; i++) {
       for (let j = i + 1; j < list.length; j++) {
         const a = list[i];
         const b = list[j];
         const dist = Math.hypot(a.x - b.x, a.y - b.y);
-        const minGap = a.radius + b.radius + 1.4;
+        const minGap = a.radius + b.radius + 1.2;
         if (dist < minGap) {
-          b.radius = Math.max(2.3, Math.min(b.radius, dist - a.radius - 0.9));
+          b.radius = Math.max(1.9, Math.min(b.radius, dist - a.radius - 0.8));
         }
       }
     }
 
-    // Sort smallest -> largest for painter draw order (largest cities rendered last on top)
     list.sort((a, b) => a.researchers - b.researchers);
-
     const byName = new Map<string, CityNodeAggregate>();
-    for (const node of list) {
-      byName.set(node.city, node);
-    }
+    for (const node of list) byName.set(node.city, node);
 
     return { cityNodes: list, cityMap: byName };
   }, [filteredRecords]);
 
-  // Cities ranked descending for top-8 + zoom-level label placement
   const citiesDesc = useMemo(
     () => [...cityNodes].sort((a, b) => b.researchers - a.researchers),
     [cityNodes]
@@ -589,51 +580,6 @@ function LightInteractiveIndiaMap({
     return computeSteppedClasses(vals);
   }, [regionMap, getRegionMetricValue]);
 
-  // Smooth 0.5s fill interpolation whenever metric or field changes
-  useEffect(() => {
-    const now = performance.now();
-    const map = fillStateRef.current;
-    let changed = false;
-
-    for (const reg of INDIA_MAP_GEOMETRY.regions) {
-      const agg = regionMap.get(reg.name);
-      const resCount = agg?.researchers ?? 0;
-      const val = getRegionMetricValue(agg);
-      const cls = resCount > 0 ? classifyValue(val, steppedClasses) : null;
-      const stepIdx = cls ? clamp(cls.index, 0, 4) : -1;
-      const toRgb = stepIdx >= 0 ? LIGHT_BLUE_STEPS[stepIdx].rgb : NO_DATA_RGB;
-
-      const prev = map.get(reg.name);
-      if (!prev) {
-        map.set(reg.name, {
-          curRgb: toRgb,
-          fromRgb: toRgb,
-          toRgb,
-          classIdx: stepIdx,
-          hasData: resCount > 0,
-        });
-      } else {
-        if (
-          prev.toRgb[0] !== toRgb[0] ||
-          prev.toRgb[1] !== toRgb[1] ||
-          prev.toRgb[2] !== toRgb[2] ||
-          prev.classIdx !== stepIdx ||
-          prev.hasData !== (resCount > 0)
-        ) {
-          changed = true;
-        }
-        prev.fromRgb = prev.curRgb;
-        prev.toRgb = toRgb;
-        prev.classIdx = stepIdx;
-        prev.hasData = resCount > 0;
-      }
-    }
-
-    if (changed) {
-      transitionStartMsRef.current = prefersReduced ? null : now;
-    }
-  }, [regionMap, steppedClasses, getRegionMetricValue, prefersReduced]);
-
   const top5States = useMemo(() => {
     return Array.from(regionMap.values())
       .filter((r) => r.researchers > 0 && getRegionMetricValue(r) > 0)
@@ -641,6 +587,161 @@ function LightInteractiveIndiaMap({
       .slice(0, 5);
   }, [regionMap, getRegionMetricValue]);
 
+  // Effective selected state list (single click OR Shift+click pair)
+  const effectiveSelectedStates = useMemo(() => {
+    if (compareStates.length > 0) return compareStates;
+    return selectedMapRegion ? [selectedMapRegion] : [];
+  }, [compareStates, selectedMapRegion]);
+
+  // Fit camera smoothly (0.7s ease-in-out) to state or pair of states
+  const fitCameraToStates = useCallback(
+    (stateNames: string[]) => {
+      if (stateNames.length === 0) {
+        setAnimateCamera(!prefersReduced);
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+        return;
+      }
+
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+
+      for (const name of stateNames) {
+        const poly = regionPolyMap.get(name);
+        if (!poly) continue;
+        if (poly.minX < minX) minX = poly.minX;
+        if (poly.minY < minY) minY = poly.minY;
+        if (poly.maxX > maxX) maxX = poly.maxX;
+        if (poly.maxY > maxY) maxY = poly.maxY;
+      }
+
+      if (!Number.isFinite(minX)) return;
+
+      const padW = Math.max(44, maxX - minX + 46);
+      const padH = Math.max(48, maxY - minY + 48);
+      const targetZoom = clamp(
+        Math.min(LOGICAL_W / padW, LOGICAL_H / padH) * 0.78,
+        1.45,
+        3.6
+      );
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      const targetPan = clampPan(
+        { x: LOGICAL_W / 2 - targetZoom * cx, y: LOGICAL_H / 2 - targetZoom * cy },
+        targetZoom
+      );
+
+      setAnimateCamera(!prefersReduced);
+      setZoom(targetZoom);
+      setPan(targetPan);
+    },
+    [regionPolyMap, prefersReduced]
+  );
+
+  const resetToIndia = useCallback(() => {
+    setSelectedMapRegion(null);
+    setCompareStates([]);
+    setSelectedCityName(null);
+    setHighlightedInstitutionId(null);
+    setHoveredCityName(null);
+    setHoveredMapRegion(null);
+    setTooltipPos(null);
+    fitCameraToStates([]);
+  }, [fitCameraToStates, setHoveredMapRegion, setSelectedMapRegion]);
+
+  function openSingleState(regionName: string) {
+    setSelectedCityName(null);
+    setHighlightedInstitutionId(null);
+    setCompareStates([]);
+    if (effectiveSelectedStates.length === 1 && effectiveSelectedStates[0] === regionName) {
+      resetToIndia();
+      return;
+    }
+    setSelectedMapRegion(regionName);
+    fitCameraToStates([regionName]);
+  }
+
+  function handleStateClick(
+    e: React.MouseEvent<SVGGElement> | React.MouseEvent<HTMLButtonElement>,
+    regionName: string
+  ) {
+    e.stopPropagation();
+    if (dragRef.current.moved) {
+      dragRef.current.moved = false;
+      return;
+    }
+
+    if (e.shiftKey && effectiveSelectedStates.length >= 1) {
+      const primary = effectiveSelectedStates[0];
+      if (primary === regionName) {
+        setCompareStates([]);
+        setSelectedMapRegion(primary);
+        fitCameraToStates([primary]);
+      } else {
+        setSelectedCityName(null);
+        setHighlightedInstitutionId(null);
+        const pair = [primary, regionName];
+        setCompareStates(pair);
+        setSelectedMapRegion(primary);
+        fitCameraToStates(pair);
+      }
+      return;
+    }
+
+    openSingleState(regionName);
+  }
+
+  function handleCityClick(e: React.MouseEvent<SVGGElement>, node: CityNodeAggregate) {
+    e.stopPropagation();
+    if (dragRef.current.moved) {
+      dragRef.current.moved = false;
+      return;
+    }
+    setHighlightedInstitutionId(null);
+    // Keep current open state zoomed if clicking a city inside an open state!
+    if (
+      effectiveSelectedStates.length > 0 &&
+      node.stateName &&
+      effectiveSelectedStates.includes(node.stateName)
+    ) {
+      setSelectedCityName((prev) => (prev === node.city ? null : node.city));
+      return;
+    }
+    setCompareStates([]);
+    if (node.stateName) {
+      setSelectedMapRegion(node.stateName);
+      fitCameraToStates([node.stateName]);
+    }
+    setSelectedCityName(node.city);
+  }
+
+  // Close search dropdown on outside click
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [searchOpen]);
+
+  // Escape zooms out & closes panel
+  useEffect(() => {
+    if (effectiveSelectedStates.length === 0 && !selectedCityName) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        resetToIndia();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [effectiveSelectedStates.length, selectedCityName, resetToIndia]);
+
+  // Search index of states + institutions
   const searchHits = useMemo<SearchHit[]>(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
@@ -687,134 +788,61 @@ function LightInteractiveIndiaMap({
     return [...hits.slice(0, 5), ...instHits].slice(0, 10);
   }, [searchQuery, regionMap, filteredRecords]);
 
-  // Trigger ~2s load animation once card is near/in viewport
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      const raf = requestAnimationFrame(() => setIsVisible(true));
-      return () => cancelAnimationFrame(raf);
-    }
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.04, rootMargin: "100px 0px" }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  const triggerReplay = useCallback(() => {
-    if (prefersReduced) {
-      loadStartMsRef.current = null;
-      setStep4Ready(true);
-      setCountRunKey((k) => k + 1);
-      return;
-    }
-    hasStartedLoadRef.current = true;
-    loadStartMsRef.current = performance.now();
-    setStep4Ready(false);
-    setReplayNonce((n) => n + 1);
-  }, [prefersReduced]);
-
-  useEffect(() => {
-    if (!isVisible) return;
-    if (prefersReduced) {
-      const raf = requestAnimationFrame(() => setStep4Ready(true));
-      return () => cancelAnimationFrame(raf);
-    }
-    if (!hasStartedLoadRef.current) {
-      hasStartedLoadRef.current = true;
-      loadStartMsRef.current = performance.now();
-    }
-    const elapsed = loadStartMsRef.current
-      ? performance.now() - loadStartMsRef.current
-      : 0;
-    if (elapsed >= 1450) {
-      const raf = requestAnimationFrame(() => {
-        setStep4Ready(true);
-        setCountRunKey((k) => k + 1);
-      });
-      return () => cancelAnimationFrame(raf);
-    }
-    const timer = window.setTimeout(() => {
-      setStep4Ready(true);
-      setCountRunKey((k) => k + 1);
-    }, Math.max(0, 1450 - elapsed));
-    return () => window.clearTimeout(timer);
-  }, [isVisible, prefersReduced, replayNonce]);
-
-  // Close search dropdown on outside click
-  useEffect(() => {
-    if (!searchOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (
-        searchBoxRef.current &&
-        !searchBoxRef.current.contains(e.target as Node)
-      ) {
-        setSearchOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [searchOpen]);
-
-  const effectiveSelectedStates = useMemo(() => {
-    if (compareStates.length > 0) return compareStates;
-    return selectedMapRegion ? [selectedMapRegion] : [];
-  }, [compareStates, selectedMapRegion]);
-
-  // Escape closes side panel / comparison / city
-  useEffect(() => {
-    if (effectiveSelectedStates.length === 0 && !selectedCityName) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        setSelectedMapRegion(null);
-        setCompareStates([]);
-        setSelectedCityName(null);
-        setHighlightedInstitutionId(null);
+  function handleSelectSearchHit(hit: SearchHit) {
+    setSearchOpen(false);
+    setSearchQuery("");
+    setSelectedCityName(null);
+    setCompareStates([]);
+    if (hit.kind === "state") {
+      setHighlightedInstitutionId(null);
+      setSelectedMapRegion(hit.regionName);
+      fitCameraToStates([hit.regionName]);
+    } else {
+      setHighlightedInstitutionId(hit.id);
+      if (hit.regionName) {
+        setSelectedMapRegion(hit.regionName);
+        fitCameraToStates([hit.regionName]);
+      } else {
+        const node = cityMap.get(hit.city);
+        if (node) setSelectedCityName(node.city);
       }
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [effectiveSelectedStates.length, selectedCityName, setSelectedMapRegion]);
+  }
 
-  // Wheel & pinch zoom handlers bound natively (passive: false)
+  // Manual zoom controls + wheel + touch pinch
   const zoomAtPoint = useCallback(
-    (nextZoom: number, focalLogicalX = LOGICAL_W / 2, focalLogicalY = LOGICAL_H / 2) => {
+    (nextZoom: number, focalX = LOGICAL_W / 2, focalY = LOGICAL_H / 2, smooth = false) => {
       const clampedZ = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM);
+      setAnimateCamera(smooth && !prefersReduced);
       setZoom((prevZ) => {
         if (Math.abs(clampedZ - prevZ) < 0.001) return prevZ;
         setPan((prevPan) => {
-          if (clampedZ <= 1) return { x: 0, y: 0 };
-          const mapX = (focalLogicalX - prevPan.x) / prevZ;
-          const mapY = (focalLogicalY - prevPan.y) / prevZ;
-          const nextPan = {
-            x: focalLogicalX - mapX * clampedZ,
-            y: focalLogicalY - mapY * clampedZ,
-          };
-          return clampPan(nextPan, clampedZ);
+          if (clampedZ <= 1.001) return { x: 0, y: 0 };
+          const mapX = (focalX - prevPan.x) / prevZ;
+          const mapY = (focalY - prevPan.y) / prevZ;
+          return clampPan(
+            { x: focalX - mapX * clampedZ, y: focalY - mapY * clampedZ },
+            clampedZ
+          );
         });
         return clampedZ;
       });
     },
-    []
+    [prefersReduced]
   );
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const stage = stageRef.current;
+    if (!stage) return;
 
     const onWheel = (e: WheelEvent) => {
-      if (e.deltaY > 0 && zoom <= 1) return; // Allow normal scroll down when unzoomed
+      if (e.deltaY > 0 && zoom <= 1.01) return;
       e.preventDefault();
-      const rect = canvas.getBoundingClientRect();
+      const rect = stage.getBoundingClientRect();
       const lx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
       const ly = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
       const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
-      zoomAtPoint(zoom * factor, lx, ly);
+      zoomAtPoint(zoom * factor, lx, ly, false);
     };
 
     const onTouchStart = (e: TouchEvent) => {
@@ -834,12 +862,12 @@ function LightInteractiveIndiaMap({
         const ratio = dist / Math.max(pinchDistRef.current, 1);
         pinchDistRef.current = dist;
 
-        const rect = canvas.getBoundingClientRect();
+        const rect = stage.getBoundingClientRect();
         const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
         const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
         const lx = ((midX - rect.left) / rect.width) * LOGICAL_W;
         const ly = ((midY - rect.top) / rect.height) * LOGICAL_H;
-        zoomAtPoint(zoom * ratio, lx, ly);
+        zoomAtPoint(zoom * ratio, lx, ly, false);
       }
     };
 
@@ -847,435 +875,53 @@ function LightInteractiveIndiaMap({
       pinchDistRef.current = null;
     };
 
-    canvas.addEventListener("wheel", onWheel, { passive: false });
-    canvas.addEventListener("touchstart", onTouchStart, { passive: true });
-    canvas.addEventListener("touchmove", onTouchMove, { passive: false });
-    canvas.addEventListener("touchend", onTouchEnd);
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchmove", onTouchMove, { passive: false });
+    stage.addEventListener("touchend", onTouchEnd);
     return () => {
-      canvas.removeEventListener("wheel", onWheel);
-      canvas.removeEventListener("touchstart", onTouchStart);
-      canvas.removeEventListener("touchmove", onTouchMove);
-      canvas.removeEventListener("touchend", onTouchEnd);
+      stage.removeEventListener("wheel", onWheel);
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchmove", onTouchMove);
+      stage.removeEventListener("touchend", onTouchEnd);
     };
   }, [zoom, zoomAtPoint]);
 
-  // Canvas 2D renderer
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    let ctx: CanvasRenderingContext2D | null = null;
-    try {
-      ctx = canvas.getContext("2d");
-    } catch {
-      ctx = null;
-    }
-    if (!ctx) {
-      onCanvasFailure();
+  function updateTooltipFromPointer(clientX: number, clientY: number) {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    setTooltipPos({
+      x: clamp(clientX - rect.left + 14, 10, Math.max(10, rect.width - 210)),
+      y: clamp(clientY - rect.top - 12, 10, Math.max(10, rect.height - 115)),
+    });
+  }
+
+  function handleStagePointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0 || zoom <= 1.01) {
+      dragRef.current.moved = false;
       return;
     }
-
-    // Build reusable diagonal hatch pattern for "No data" states
-    if (!hatchPatternRef.current) {
-      const tile = document.createElement("canvas");
-      tile.width = 8;
-      tile.height = 8;
-      const tCtx = tile.getContext("2d");
-      if (tCtx) {
-        tCtx.fillStyle = MAP_NEUTRAL_GREY;
-        tCtx.fillRect(0, 0, 8, 8);
-        tCtx.strokeStyle = "rgba(139, 144, 153, 0.34)";
-        tCtx.lineWidth = 1;
-        tCtx.beginPath();
-        tCtx.moveTo(-1, 7);
-        tCtx.lineTo(7, -1);
-        tCtx.moveTo(1, 9);
-        tCtx.lineTo(9, 1);
-        tCtx.stroke();
-        hatchPatternRef.current = ctx.createPattern(tile, "repeat");
-      }
-    }
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const targetW = Math.round(LOGICAL_W * dpr);
-    const targetH = Math.round(LOGICAL_H * dpr);
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
-    }
-
-    const selectedSet = new Set(effectiveSelectedStates);
-    const pathCache = pathCacheRef.current;
-    let rafId = 0;
-    let mounted = true;
-
-    const drawFrame = (now: number) => {
-      if (!mounted || !ctx) return;
-
-      const loadElapsed =
-        prefersReduced || loadStartMsRef.current === null
-          ? 2500
-          : now - loadStartMsRef.current;
-      const isLoading = !prefersReduced && loadElapsed < 2050;
-
-      let transT = 1;
-      if (transitionStartMsRef.current !== null && !prefersReduced) {
-        transT = clamp((now - transitionStartMsRef.current) / 500, 0, 1);
-        if (transT >= 1) transitionStartMsRef.current = null;
-      }
-      const transEase = easeOutCubic(transT);
-
-      const fsMap = fillStateRef.current;
-      for (const st of fsMap.values()) {
-        st.curRgb = lerpColor(st.fromRgb, st.toRgb, transEase);
-      }
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-      // Apply Pan + Zoom camera transform
-      ctx.save();
-      ctx.translate(pan.x, pan.y);
-      ctx.scale(zoom, zoom);
-
-      const invZ = 1 / zoom;
-
-      // 1. Subtle outer boundary of India in --blue-darker at low opacity
-      const outlineProgress = isLoading ? easeOutCubic(loadElapsed / 750) : 1;
-      ctx.save();
-      ctx.strokeStyle = "rgba(0, 58, 110, 0.32)";
-      ctx.lineWidth = 2.6 * invZ;
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-      for (const reg of regionPolys) {
-        if (isLoading) {
-          drawRegionProgressOutline(ctx, reg, outlineProgress);
-        } else {
-          strokeRegionOutline(ctx, reg.name);
-        }
-      }
-      ctx.restore();
-
-      // 2. State fills (fade in lowest value class first 0.45s -> 1.35s) + 1px white borders
-      for (const reg of regionPolys) {
-        if (selectedSet.has(reg.name)) continue; // Drawn lifted below
-        const st = fsMap.get(reg.name);
-        if (!st) continue;
-
-        let fillAlpha = 1;
-        if (isLoading) {
-          const delay = st.hasData ? 450 + Math.max(0, st.classIdx) * 125 : 420;
-          fillAlpha = easeOutCubic((loadElapsed - delay) / 420);
-        }
-
-        if (fillAlpha > 0.01) {
-          ctx.save();
-          ctx.globalAlpha = fillAlpha;
-          if (!st.hasData && hatchPatternRef.current) {
-            ctx.fillStyle = hatchPatternRef.current;
-          } else {
-            ctx.fillStyle = `rgb(${st.curRgb[0]}, ${st.curRgb[1]}, ${st.curRgb[2]})`;
-          }
-          fillRegionPolygon(ctx, pathCache, reg);
-          ctx.restore();
-        }
-
-        ctx.save();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.94)";
-        ctx.lineWidth = 1.0 * invZ;
-        ctx.lineJoin = "round";
-        strokeRegionOutline(ctx, reg.name);
-        ctx.restore();
-      }
-
-      // 3. Very faint dot texture (< 8% opacity) clipped inside states only
-      const dotOpacity = isLoading
-        ? 0.06 * easeOutCubic((loadElapsed - 650) / 500)
-        : 0.06;
-      if (dotOpacity > 0.005) {
-        ctx.fillStyle = `rgba(0, 58, 110, ${dotOpacity.toFixed(3)})`;
-        const texR = (isMobile ? 1.15 : 0.9) * invZ;
-        for (let i = 0; i < faintDotCache.dots.length; i++) {
-          const d = faintDotCache.dots[i];
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, texR, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // 4. Hovered state: darker 1.5px outline (no fill change)
-      if (hoveredMapRegion && !selectedSet.has(hoveredMapRegion)) {
-        ctx.save();
-        ctx.strokeStyle = BLUE_DARKER;
-        ctx.lineWidth = 1.6 * invZ;
-        ctx.lineJoin = "round";
-        strokeRegionOutline(ctx, hoveredMapRegion);
-        ctx.restore();
-      }
-
-      // 5. Selected / Compared state(s): slight lift + crisp amber/orange outline
-      for (const selName of effectiveSelectedStates) {
-        const reg = regionPolys.find((r) => r.name === selName);
-        const st = fsMap.get(selName);
-        if (!reg || !st) continue;
-        ctx.save();
-        ctx.translate(0, -2.5 * invZ);
-        ctx.shadowColor = "rgba(194, 84, 16, 0.25)";
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetY = 3;
-        if (!st.hasData && hatchPatternRef.current) {
-          ctx.fillStyle = hatchPatternRef.current;
-        } else {
-          ctx.fillStyle = `rgb(${st.curRgb[0]}, ${st.curRgb[1]}, ${st.curRgb[2]})`;
-        }
-        fillRegionPolygon(ctx, pathCache, reg);
-        ctx.shadowColor = "transparent";
-        ctx.strokeStyle = AMBER_SELECTED;
-        ctx.lineWidth = 2.4 * invZ;
-        ctx.lineJoin = "round";
-        strokeRegionOutline(ctx, selName);
-        ctx.restore();
-      }
-
-      // Placed label bounding boxes (in logical canvas units) to prevent overlaps
-      const placedBoxes: Array<{
-        x1: number;
-        y1: number;
-        x2: number;
-        y2: number;
-      }> = [];
-      const collidesWithBoxes = (
-        x1: number,
-        y1: number,
-        x2: number,
-        y2: number
-      ) =>
-        placedBoxes.some(
-          (b) => !(x2 < b.x1 || x1 > b.x2 || y2 < b.y1 || y1 > b.y2)
-        );
-
-      // 6. Small state names for ~10 largest states on desktop (dark text + white halo)
-      if (!isMobile) {
-        const labelAlpha = isLoading
-          ? easeOutCubic((loadElapsed - 950) / 450)
-          : 1;
-        if (labelAlpha > 0.02) {
-          ctx.save();
-          ctx.globalAlpha = labelAlpha;
-          const fontSize = Math.max(8, 10 * invZ);
-          ctx.font = `600 ${fontSize.toFixed(1)}px var(--font-sans), ui-sans-serif, system-ui, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.lineJoin = "round";
-
-          for (const reg of regionPolys) {
-            if (!TOP_STATE_LABEL_NAMES.has(reg.name)) continue;
-            const yOff = selectedSet.has(reg.name) ? -2.5 * invZ : 0;
-            const lx = reg.cx;
-            const ly = reg.cy + yOff;
-            const w = ctx.measureText(reg.name).width;
-            const h = fontSize * 1.15;
-            const x1 = lx - w / 2 - 2 * invZ;
-            const x2 = lx + w / 2 + 2 * invZ;
-            const y1 = ly - h / 2;
-            const y2 = ly + h / 2;
-
-            ctx.lineWidth = 3.2 * invZ;
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
-            ctx.strokeText(reg.name, lx, ly);
-            ctx.fillStyle = "#1b1d1f";
-            ctx.fillText(reg.name, lx, ly);
-            placedBoxes.push({ x1, y1, x2, y2 });
-          }
-          ctx.restore();
-        }
-      }
-
-      // 7. City Nodes (solid blue-darker fill + 1.5px white ring + soft shadow, drop-in bounce)
-      let nodeBaseAlpha = 1;
-      let nodeDropY = 0;
-      let nodeBounceScale = 1;
-      if (isLoading) {
-        const nt = clamp((loadElapsed - 1150) / 700, 0, 1);
-        nodeBaseAlpha = easeOutCubic(nt * 1.35);
-        nodeDropY = (1 - easeOutCubic(nt)) * -9 * invZ;
-        nodeBounceScale = nt > 0 && nt < 1 ? 1 + 0.18 * Math.sin(Math.PI * nt) : 1;
-      }
-
-      if (nodeBaseAlpha > 0.01) {
-        for (const node of cityNodes) {
-          const isCitySelected = selectedCityName === node.city;
-          const isCityHovered = hoveredCityName === node.city;
-          const inSelectedState =
-            node.stateName !== null && selectedSet.has(node.stateName);
-
-          let alpha = nodeBaseAlpha;
-          if (selectedCityName) {
-            alpha *= isCitySelected ? 1 : 0.28;
-          } else if (selectedSet.size > 0) {
-            alpha *= inSelectedState ? 1 : 0.28;
-          }
-
-          const r =
-            node.radius *
-            invZ *
-            nodeBounceScale *
-            (isCityHovered || isCitySelected ? 1.28 : 1);
-          const ny = node.y + nodeDropY;
-
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.shadowColor = "rgba(15, 23, 42, 0.28)";
-          ctx.shadowBlur = 3.5;
-          ctx.shadowOffsetY = 1.5;
-
-          ctx.beginPath();
-          ctx.arc(node.x, ny, r, 0, Math.PI * 2);
-          ctx.fillStyle = isCitySelected ? AMBER_SELECTED : BLUE_DARKER;
-          ctx.fill();
-
-          ctx.shadowColor = "transparent";
-          ctx.lineWidth = 1.5 * invZ;
-          ctx.strokeStyle = "#ffffff";
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-
-      // 8. City name labels (8 largest on desktop; more shown collision-free when zoomed in)
-      if (!isMobile && nodeBaseAlpha > 0.2) {
-        const labelQuota =
-          zoom >= 2.6
-            ? 45
-            : zoom >= 1.8
-              ? 28
-              : zoom >= 1.25
-                ? 16
-                : 8;
-
-        ctx.save();
-        ctx.globalAlpha = nodeBaseAlpha;
-        const cFontSize = Math.max(7.5, 9.8 * invZ);
-        ctx.font = `600 ${cFontSize.toFixed(1)}px var(--font-sans), ui-sans-serif, system-ui, sans-serif`;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.lineJoin = "round";
-
-        let shown = 0;
-        for (const node of citiesDesc) {
-          if (shown >= labelQuota) break;
-          const r = node.radius * invZ;
-          const tw = ctx.measureText(node.city).width;
-          const th = cFontSize * 1.15;
-
-          // Try right of node first, then left if colliding
-          const candidates = [
-            { align: "left" as const, lx: node.x + r + 3.5 * invZ, x1: node.x + r + 2 * invZ, x2: node.x + r + 5 * invZ + tw },
-            { align: "right" as const, lx: node.x - r - 3.5 * invZ, x1: node.x - r - 5 * invZ - tw, x2: node.x - r - 2 * invZ },
-          ];
-          const y1 = node.y - th / 2;
-          const y2 = node.y + th / 2;
-
-          let placed = false;
-          for (const cand of candidates) {
-            if (!collidesWithBoxes(cand.x1, y1, cand.x2, y2)) {
-              ctx.textAlign = cand.align;
-              ctx.lineWidth = 3.0 * invZ;
-              ctx.strokeStyle = "rgba(255, 255, 255, 0.94)";
-              ctx.strokeText(node.city, cand.lx, node.y);
-              ctx.fillStyle = BLUE_DARKER;
-              ctx.fillText(node.city, cand.lx, node.y);
-              placedBoxes.push({ x1: cand.x1, y1, x2: cand.x2, y2 });
-              placed = true;
-              break;
-            }
-          }
-          if (placed) shown += 1;
-        }
-        ctx.restore();
-      }
-
-      ctx.restore(); // End Zoom + Pan transform
-
-      if (!prefersReduced && (isLoading || transitionStartMsRef.current !== null)) {
-        rafId = requestAnimationFrame(drawFrame);
-      }
-    };
-
-    if (isVisible) {
-      rafId = requestAnimationFrame(drawFrame);
-    }
-
-    return () => {
-      mounted = false;
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, [
-    regionPolys,
-    faintDotCache,
-    cityNodes,
-    citiesDesc,
-    effectiveSelectedStates,
-    hoveredMapRegion,
-    hoveredCityName,
-    selectedCityName,
-    zoom,
-    pan,
-    isMobile,
-    isVisible,
-    prefersReduced,
-    replayNonce,
-    onCanvasFailure,
-  ]);
-
-  function clientToMapCoords(clientX: number, clientY: number) {
-    const canvas = canvasRef.current;
-    if (!canvas) return null;
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return null;
-    const canvasX = ((clientX - rect.left) / rect.width) * LOGICAL_W;
-    const canvasY = ((clientY - rect.top) / rect.height) * LOGICAL_H;
-    return {
-      x: (canvasX - pan.x) / zoom,
-      y: (canvasY - pan.y) / zoom,
-    };
-  }
-
-  function findCityNodeAt(mapX: number, mapY: number): CityNodeAggregate | null {
-    const pad = 4 / zoom;
-    for (let i = cityNodes.length - 1; i >= 0; i--) {
-      const node = cityNodes[i];
-      const hitR = Math.max(node.radius / zoom + pad, 6 / zoom);
-      if ((node.x - mapX) ** 2 + (node.y - mapY) ** 2 <= hitR * hitR) {
-        return node;
-      }
-    }
-    return null;
-  }
-
-  function handleCanvasPointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
-    if (e.button !== 0) return;
     dragRef.current = {
-      active: zoom > 1,
+      active: true,
       startClientX: e.clientX,
       startClientY: e.clientY,
       startPanX: pan.x,
       startPanY: pan.y,
       moved: false,
     };
-    if (zoom > 1) {
-      setIsDragging(true);
-    }
+    setAnimateCamera(false);
+    setIsDragging(true);
   }
 
-  function handleCanvasPointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
-    const canvas = canvasRef.current;
-    if (dragRef.current.active && canvas) {
+  function handleStagePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (dragRef.current.active && stageRef.current) {
       const dxClient = e.clientX - dragRef.current.startClientX;
       const dyClient = e.clientY - dragRef.current.startClientY;
-      if (Math.hypot(dxClient, dyClient) > 4) {
+      if (Math.hypot(dxClient, dyClient) > 5) {
         dragRef.current.moved = true;
       }
-      const rect = canvas.getBoundingClientRect();
+      const rect = stageRef.current.getBoundingClientRect();
       if (rect.width && rect.height) {
         const dxLogical = (dxClient / rect.width) * LOGICAL_W;
         const dyLogical = (dyClient / rect.height) * LOGICAL_H;
@@ -1291,37 +937,15 @@ function LightInteractiveIndiaMap({
       }
       return;
     }
-
-    const stage = stageRef.current;
-    if (stage) {
-      const sRect = stage.getBoundingClientRect();
-      setTooltipPos({
-        x: Math.min(Math.max(e.clientX - sRect.left + 14, 10), Math.max(10, sRect.width - 230)),
-        y: Math.min(Math.max(e.clientY - sRect.top - 12, 10), Math.max(10, sRect.height - 125)),
-      });
-    }
-
-    const coords = clientToMapCoords(e.clientX, e.clientY);
-    if (!coords) return;
-
-    const hitCity = findCityNodeAt(coords.x, coords.y);
-    if (hitCity) {
-      setHoveredCityName(hitCity.city);
-      setHoveredMapRegion(hitCity.stateName);
-      return;
-    }
-
-    setHoveredCityName(null);
-    const region = lookupStateAtPoint(faintDotCache, coords.x, coords.y);
-    setHoveredMapRegion(region);
+    updateTooltipFromPointer(e.clientX, e.clientY);
   }
 
-  function handleCanvasPointerUp() {
+  function handleStagePointerUp() {
     dragRef.current.active = false;
     setIsDragging(false);
   }
 
-  function handleCanvasPointerLeave() {
+  function handleStagePointerLeave() {
     dragRef.current.active = false;
     setIsDragging(false);
     setHoveredCityName(null);
@@ -1329,69 +953,76 @@ function LightInteractiveIndiaMap({
     setTooltipPos(null);
   }
 
-  function selectSingleState(regionName: string) {
-    setSelectedCityName(null);
-    setHighlightedInstitutionId(null);
-    setCompareStates([]);
-    setSelectedMapRegion(selectedMapRegion === regionName ? null : regionName);
-  }
+  // City nodes to render + collision-free city label decisions
+  const { visibleCityNodes, labelledCitiesSet } = useMemo(() => {
+    const selectedSet = new Set(effectiveSelectedStates);
+    const hasOpenState = selectedSet.size > 0;
 
-  function handleCanvasClick(e: React.MouseEvent<HTMLCanvasElement>) {
-    if (dragRef.current.moved) {
-      dragRef.current.moved = false;
-      return;
-    }
+    // Order cities so open-state cities have deterministic stagger index (north -> south)
+    const openStateCities = hasOpenState
+      ? citiesDesc.filter((c) => c.stateName && selectedSet.has(c.stateName))
+      : [];
+    const staggerMap = new Map<string, number>();
+    [...openStateCities]
+      .sort((a, b) => a.y - b.y || a.x - b.x)
+      .forEach((c, i) => staggerMap.set(c.city, i));
 
-    const coords = clientToMapCoords(e.clientX, e.clientY);
-    if (!coords) return;
+    // Collision-free label boxes
+    const boxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+    const invZ = 1 / zoom;
+    const collides = (x1: number, y1: number, x2: number, y2: number) =>
+      boxes.some((b) => !(x2 < b.x1 || x1 > b.x2 || y2 < b.y1 || y1 > b.y2));
 
-    const hitCity = findCityNodeAt(coords.x, coords.y);
-    if (hitCity && !e.shiftKey) {
-      setSelectedMapRegion(null);
-      setCompareStates([]);
-      setHighlightedInstitutionId(null);
-      setSelectedCityName((prev) => (prev === hitCity.city ? null : hitCity.city));
-      return;
-    }
-
-    const region = lookupStateAtPoint(faintDotCache, coords.x, coords.y);
-    if (!region) return;
-
-    if (e.shiftKey && effectiveSelectedStates.length >= 1) {
-      const primary = effectiveSelectedStates[0];
-      if (primary === region) {
-        setCompareStates([]);
-        setSelectedMapRegion(primary);
-      } else {
-        setSelectedCityName(null);
-        setHighlightedInstitutionId(null);
-        setCompareStates([primary, region]);
-        setSelectedMapRegion(primary);
-      }
-      return;
-    }
-
-    selectSingleState(region);
-  }
-
-  function handleSelectSearchHit(hit: SearchHit) {
-    setSearchOpen(false);
-    setSearchQuery("");
-    setSelectedCityName(null);
-    setCompareStates([]);
-    if (hit.kind === "state") {
-      setHighlightedInstitutionId(null);
-      setSelectedMapRegion(hit.regionName);
-    } else {
-      setHighlightedInstitutionId(hit.id);
-      if (hit.regionName) {
-        setSelectedMapRegion(hit.regionName);
-      } else {
-        const node = cityMap.get(hit.city);
-        if (node) setSelectedCityName(node.city);
+    // Reserve boxes for state number labels when not zoomed into a state
+    if (!isMobile && !hasOpenState) {
+      for (const reg of INDIA_MAP_GEOMETRY.regions) {
+        if (!TOP_AREA_STATE_NAMES.has(reg.name)) continue;
+        const w = 34 * invZ;
+        const h = 16 * invZ;
+        boxes.push({
+          x1: reg.cx - w / 2,
+          y1: reg.cy - h / 2,
+          x2: reg.cx + w / 2,
+          y2: reg.cy + h / 2,
+        });
       }
     }
-  }
+
+    const labelled = new Set<string>();
+    if (!isMobile) {
+      const labelPool = hasOpenState ? openStateCities : citiesDesc;
+      const quota = hasOpenState
+        ? 28
+        : zoom >= 2.4
+          ? 40
+          : zoom >= 1.6
+            ? 24
+            : zoom >= 1.2
+              ? 14
+              : 8;
+
+      for (const node of labelPool) {
+        if (labelled.size >= quota) break;
+        const estW = (node.city.length * 5.6 + 6) * invZ;
+        const estH = 11 * invZ;
+        const x1 = node.x + (node.radius + 3) * invZ;
+        const x2 = x1 + estW;
+        const y1 = node.y - estH / 2;
+        const y2 = node.y + estH / 2;
+        if (!collides(x1, y1, x2, y2)) {
+          boxes.push({ x1, y1, x2, y2 });
+          labelled.add(node.city);
+        }
+      }
+    }
+
+    const enriched = cityNodes.map((n) => ({
+      ...n,
+      staggerIdx: staggerMap.get(n.city) ?? -1,
+    }));
+
+    return { visibleCityNodes: enriched, labelledCitiesSet: labelled };
+  }, [citiesDesc, cityNodes, effectiveSelectedStates, zoom, isMobile]);
 
   const buildStateProfile = useCallback(
     (regionName: string) => {
@@ -1479,6 +1110,11 @@ function LightInteractiveIndiaMap({
       : null;
 
   const panelOpen = Boolean(primaryProfile || activeCity);
+  const selectedStateSet = new Set(effectiveSelectedStates);
+  const hasOpenState = selectedStateSet.size > 0;
+  const activePalette = nightMode ? NIGHT_STEPS : LIGHT_STEPS;
+  const invZ = 1 / zoom;
+
   const metricSummaryLabel =
     metric === "researchers"
       ? "researchers"
@@ -1486,33 +1122,88 @@ function LightInteractiveIndiaMap({
         ? "institutions"
         : "citations";
 
+  const stageAnimClass =
+    loadPhase === "idle"
+      ? ""
+      : loadPhase === "go"
+        ? "map-go"
+        : "map-go irei-map-settled";
+
+  const txPct = (pan.x / LOGICAL_W) * 100;
+  const tyPct = (pan.y / LOGICAL_H) * 100;
+
   return (
     <section
       ref={cardRef}
       aria-label="Research Map of India (interactive enhancement of State & Union Territory Breakdown table)"
-      className="irei-card p-6 space-y-5"
+      className={`p-6 space-y-5 rounded-[18px] transition-colors duration-300 ${
+        nightMode
+          ? "lmap-night text-white border border-white/15"
+          : "irei-card text-[var(--text)]"
+      } ${stageAnimClass} ${isOffscreen ? "lmap-paused" : ""}`}
+      style={
+        nightMode
+          ? {
+              background:
+                "linear-gradient(155deg, #041528 0%, #072242 52%, var(--blue-darker) 100%)",
+              boxShadow:
+                "inset 0 0 0 1px rgba(220, 235, 250, 0.14), var(--shadow-md)",
+            }
+          : undefined
+      }
     >
       {/* Header & Controls */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
+      <div
+        className={`flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b pb-4 ${
+          nightMode ? "border-white/15" : "border-[var(--border)]"
+        }`}
+      >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-[var(--text)]">
+            <h2
+              className={`text-base font-semibold ${
+                nightMode ? "text-white" : "text-[var(--text)]"
+              }`}
+            >
               Research Map of India
             </h2>
-            <p className="text-xs text-[var(--text2)]">
-              Click a state or city node to inspect its research profile · Shift+click
-              a second state to compare
+            <p
+              className={`text-xs ${
+                nightMode ? "text-[#cfe6fc]/80" : "text-[var(--text2)]"
+              }`}
+            >
+              Click a state to zoom &amp; open its cities · Shift+click a second state to compare
             </p>
           </div>
-          <button
-            type="button"
-            onClick={triggerReplay}
-            className="irei-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium cursor-pointer shrink-0 xl:hidden"
-            title="Replay map animation"
-          >
-            <RotateCcw className="h-3 w-3" />
-            Replay
-          </button>
+          <div className="flex items-center gap-1.5 xl:hidden shrink-0">
+            <button
+              type="button"
+              onClick={toggleNightMode}
+              aria-pressed={nightMode}
+              title="Toggle Night view"
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                nightMode
+                  ? "border-[#58c2f8]/50 bg-[#0b2a4f] text-[#8fd8ff]"
+                  : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)]"
+              }`}
+            >
+              {nightMode ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
+              Night
+            </button>
+            <button
+              type="button"
+              onClick={playLoadSequence}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                nightMode
+                  ? "border-white/25 bg-white/10 text-white"
+                  : "irei-btn-ghost"
+              }`}
+              title="Replay map animation"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Replay
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
@@ -1533,8 +1224,10 @@ function LightInteractiveIndiaMap({
                     aria-pressed={isOn}
                     className={`rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       isOn
-                        ? "bg-[var(--blue)] text-[var(--white)] font-semibold"
-                        : "border border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
+                        ? "bg-[var(--blue)] text-white font-semibold"
+                        : nightMode
+                          ? "border border-white/20 bg-white/10 text-[#dcebfa] hover:border-[#58c2f8]"
+                          : "border border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
                     }`}
                   >
                     {METRIC_LABELS[m]}
@@ -1552,7 +1245,11 @@ function LightInteractiveIndiaMap({
             id="landscape-map-field-filter"
             value={selectedField}
             onChange={(e) => setSelectedField(e.target.value)}
-            className="rounded-xl border border-[var(--border-strong)] bg-[var(--white)] px-3 py-1.5 text-xs text-[var(--text)] focus:border-[var(--blue)] focus:outline-none max-w-[205px]"
+            className={`rounded-xl border px-3 py-1.5 text-xs focus:outline-none max-w-[195px] ${
+              nightMode
+                ? "border-white/20 bg-[#051a34] text-white focus:border-[#58c2f8]"
+                : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)] focus:border-[var(--blue)]"
+            }`}
           >
             <option value="all">All fields ({fields.length})</option>
             {fields.map((f) => (
@@ -1562,9 +1259,13 @@ function LightInteractiveIndiaMap({
             ))}
           </select>
 
-          {/* Search box (state or institution) */}
+          {/* Search box */}
           <div ref={searchBoxRef} className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text3)]" />
+            <Search
+              className={`pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 ${
+                nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text3)]"
+              }`}
+            />
             <input
               type="text"
               value={searchQuery}
@@ -1583,7 +1284,11 @@ function LightInteractiveIndiaMap({
               }}
               placeholder="Search state or institution..."
               aria-label="Search state or institution on map"
-              className="w-[215px] rounded-xl border border-[var(--border-strong)] bg-[var(--white)] pl-8 pr-7 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--text3)] focus:border-[var(--blue)] focus:outline-none"
+              className={`w-[200px] rounded-xl border pl-8 pr-7 py-1.5 text-xs focus:outline-none ${
+                nightMode
+                  ? "border-white/20 bg-[#051a34] text-white placeholder:text-[#cfe6fc]/55 focus:border-[#58c2f8]"
+                  : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)] placeholder:text-[var(--text3)] focus:border-[var(--blue)]"
+              }`}
             />
             {searchQuery && (
               <button
@@ -1593,25 +1298,45 @@ function LightInteractiveIndiaMap({
                   setSearchOpen(false);
                 }}
                 aria-label="Clear map search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text3)] hover:text-[var(--text)] cursor-pointer"
+                className={`absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer ${
+                  nightMode
+                    ? "text-[#cfe6fc]/70 hover:text-white"
+                    : "text-[var(--text3)] hover:text-[var(--text)]"
+                }`}
               >
                 <X className="h-3 w-3" />
               </button>
             )}
             {searchOpen && searchHits.length > 0 && (
-              <div className="absolute right-0 mt-1.5 z-30 w-72 max-h-64 overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--white)] shadow-lg divide-y divide-[var(--border)]">
+              <div
+                className={`absolute right-0 mt-1.5 z-30 w-72 max-h-64 overflow-y-auto rounded-xl border shadow-lg divide-y ${
+                  nightMode
+                    ? "border-white/20 bg-[#061d3a] divide-white/10"
+                    : "border-[var(--border-strong)] bg-[var(--white)] divide-[var(--border)]"
+                }`}
+              >
                 {searchHits.map((hit) =>
                   hit.kind === "state" ? (
                     <button
                       key={`st-${hit.regionName}`}
                       type="button"
                       onClick={() => handleSelectSearchHit(hit)}
-                      className="w-full px-3 py-2 text-left hover:bg-[var(--blue-xl)] flex items-center justify-between gap-2 cursor-pointer"
+                      className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer ${
+                        nightMode ? "hover:bg-white/10" : "hover:bg-[var(--blue-xl)]"
+                      }`}
                     >
-                      <span className="text-xs font-medium text-[var(--text)] truncate">
+                      <span
+                        className={`text-xs font-medium truncate ${
+                          nightMode ? "text-white" : "text-[var(--text)]"
+                        }`}
+                      >
                         {hit.regionName}
                       </span>
-                      <span className="font-mono text-[10px] text-[var(--blue)] shrink-0">
+                      <span
+                        className={`font-mono text-[10px] shrink-0 ${
+                          nightMode ? "text-[#58c2f8]" : "text-[var(--blue)]"
+                        }`}
+                      >
                         State · {hit.researchers}
                       </span>
                     </button>
@@ -1620,18 +1345,32 @@ function LightInteractiveIndiaMap({
                       key={`in-${hit.id}`}
                       type="button"
                       onClick={() => handleSelectSearchHit(hit)}
-                      className="w-full px-3 py-2 text-left hover:bg-[var(--blue-xl)] flex items-center justify-between gap-2 cursor-pointer"
+                      className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer ${
+                        nightMode ? "hover:bg-white/10" : "hover:bg-[var(--blue-xl)]"
+                      }`}
                     >
                       <span className="min-w-0">
-                        <span className="block text-xs font-medium text-[var(--text)] truncate">
+                        <span
+                          className={`block text-xs font-medium truncate ${
+                            nightMode ? "text-white" : "text-[var(--text)]"
+                          }`}
+                        >
                           {hit.name}
                         </span>
-                        <span className="block text-[10px] text-[var(--text2)] truncate">
+                        <span
+                          className={`block text-[10px] truncate ${
+                            nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text2)]"
+                          }`}
+                        >
                           {hit.city}
                           {hit.regionName ? `, ${hit.regionName}` : ""}
                         </span>
                       </span>
-                      <span className="font-mono text-[10px] text-[var(--text2)] shrink-0">
+                      <span
+                        className={`font-mono text-[10px] shrink-0 ${
+                          nightMode ? "text-[#cfe6fc]" : "text-[var(--text2)]"
+                        }`}
+                      >
                         {hit.researchers} res.
                       </span>
                     </button>
@@ -1641,10 +1380,30 @@ function LightInteractiveIndiaMap({
             )}
           </div>
 
+          {/* Desktop Night View switch + Replay */}
           <button
             type="button"
-            onClick={triggerReplay}
-            className="hidden xl:inline-flex items-center gap-1.5 irei-btn-ghost px-3 py-1.5 text-[11px] font-medium cursor-pointer shrink-0"
+            onClick={toggleNightMode}
+            aria-pressed={nightMode}
+            title="Toggle Night view"
+            className={`hidden xl:inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium cursor-pointer shrink-0 transition-colors ${
+              nightMode
+                ? "border-[#58c2f8]/55 bg-[#0b2a4f] text-[#8fd8ff]"
+                : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
+            }`}
+          >
+            {nightMode ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
+            Night view
+          </button>
+
+          <button
+            type="button"
+            onClick={playLoadSequence}
+            className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium cursor-pointer shrink-0 ${
+              nightMode
+                ? "rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                : "irei-btn-ghost"
+            }`}
             title="Replay load animation"
           >
             <RotateCcw className="h-3 w-3" />
@@ -1653,146 +1412,567 @@ function LightInteractiveIndiaMap({
         </div>
       </div>
 
-      {/* Main Content: Map Stage (+ Legend & Top 5) & Side Profile Panel */}
+      {/* Main Content Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         <div
           className={`${
             panelOpen ? "lg:col-span-7" : "lg:col-span-12"
           } space-y-5 min-w-0`}
         >
-          {/* Light Canvas Map Stage */}
+          {/* Interactive Map Stage */}
           <div
             ref={stageRef}
-            className="relative flex justify-center items-center rounded-2xl border border-[var(--border)] bg-[var(--blue-xl)] p-3 sm:p-5 overflow-hidden"
+            onPointerDown={handleStagePointerDown}
+            onPointerMove={handleStagePointerMove}
+            onPointerUp={handleStagePointerUp}
+            onPointerLeave={handleStagePointerLeave}
+            onClick={(e) => {
+              // Click empty sea background -> reset back to India view
+              if (dragRef.current.moved) {
+                dragRef.current.moved = false;
+                return;
+              }
+              if (
+                e.target === e.currentTarget ||
+                (e.target instanceof Element &&
+                  e.target.getAttribute("data-empty-bg") === "1")
+              ) {
+                if (hasOpenState || selectedCityName || zoom > 1.05) {
+                  resetToIndia();
+                }
+              }
+            }}
+            className={`lmap-perspective relative flex justify-center items-center rounded-2xl border p-3 sm:p-5 overflow-hidden select-none ${
+              nightMode
+                ? "border-white/15 bg-[#031122]"
+                : "border-[var(--border)] bg-[var(--blue-xl)]"
+            } ${
+              zoom > 1.01
+                ? isDragging
+                  ? "cursor-grabbing"
+                  : "cursor-grab"
+                : ""
+            }`}
+            style={{ touchAction: zoom > 1.01 ? "none" : "pan-y" }}
           >
-            {/* Zoom Controls (+, -, Reset) */}
+            {/* Optional Night View faint perspective grid backdrop */}
+            {nightMode && (
+              <svg
+                aria-hidden="true"
+                data-empty-bg="1"
+                viewBox="0 0 600 660"
+                className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <pattern
+                    id="lmap-night-grid"
+                    width="30"
+                    height="30"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <path
+                      d="M 30 0 L 0 0 0 30"
+                      fill="none"
+                      stroke="rgba(110, 184, 244, 0.35)"
+                      strokeWidth="0.7"
+                    />
+                  </pattern>
+                </defs>
+                <rect width="600" height="660" fill="url(#lmap-night-grid)" />
+              </svg>
+            )}
+
+            {/* Top-left "Back to India" button when zoomed or state open */}
+            {(hasOpenState || selectedCityName || zoom > 1.05) && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  resetToIndia();
+                }}
+                className={`absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm cursor-pointer transition-colors ${
+                  nightMode
+                    ? "border-[#58c2f8]/50 bg-[#051a34]/95 text-white hover:bg-[#0b2a4f]"
+                    : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
+                }`}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to India
+              </button>
+            )}
+
+            {/* Top-right Zoom Controls (+, -, Reset) */}
             <div
-              className="absolute top-3 right-3 z-20 flex flex-col gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--white)] p-1 shadow-sm"
+              onClick={(e) => e.stopPropagation()}
+              className={`absolute top-3 right-3 z-20 flex flex-col gap-1 rounded-xl border p-1 shadow-sm ${
+                nightMode
+                  ? "border-white/20 bg-[#051a34]/95"
+                  : "border-[var(--border-strong)] bg-[var(--white)]"
+              }`}
               role="group"
               aria-label="Map zoom controls"
             >
               <button
                 type="button"
-                onClick={() => zoomAtPoint(zoom * 1.35)}
+                onClick={() => zoomAtPoint(zoom * 1.35, LOGICAL_W / 2, LOGICAL_H / 2, true)}
                 disabled={zoom >= MAX_ZOOM - 0.01}
                 aria-label="Zoom in"
                 title="Zoom in"
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text)] hover:bg-[var(--blue-xl)] hover:text-[var(--blue)] disabled:opacity-40 cursor-pointer"
+                className={`flex h-7 w-7 items-center justify-center rounded-lg disabled:opacity-40 cursor-pointer ${
+                  nightMode
+                    ? "text-white hover:bg-white/10"
+                    : "text-[var(--text)] hover:bg-[var(--blue-xl)] hover:text-[var(--blue)]"
+                }`}
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
-                onClick={() => zoomAtPoint(zoom / 1.35)}
+                onClick={() => zoomAtPoint(zoom / 1.35, LOGICAL_W / 2, LOGICAL_H / 2, true)}
                 disabled={zoom <= MIN_ZOOM + 0.01}
                 aria-label="Zoom out"
                 title="Zoom out"
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text)] hover:bg-[var(--blue-xl)] hover:text-[var(--blue)] disabled:opacity-40 cursor-pointer"
+                className={`flex h-7 w-7 items-center justify-center rounded-lg disabled:opacity-40 cursor-pointer ${
+                  nightMode
+                    ? "text-white hover:bg-white/10"
+                    : "text-[var(--text)] hover:bg-[var(--blue-xl)] hover:text-[var(--blue)]"
+                }`}
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setZoom(1);
-                  setPan({ x: 0, y: 0 });
-                }}
-                disabled={zoom <= 1.01}
+                onClick={resetToIndia}
+                disabled={!hasOpenState && !selectedCityName && zoom <= 1.01}
                 aria-label="Reset map zoom"
-                title="Reset zoom"
-                className="flex h-7 w-7 items-center justify-center rounded-lg font-mono text-[10px] font-semibold text-[var(--text2)] hover:bg-[var(--blue-xl)] hover:text-[var(--blue)] disabled:opacity-40 cursor-pointer"
+                title="Reset view"
+                className={`flex h-7 w-7 items-center justify-center rounded-lg font-mono text-[10px] font-semibold disabled:opacity-40 cursor-pointer ${
+                  nightMode
+                    ? "text-[#cfe6fc] hover:bg-white/10"
+                    : "text-[var(--text2)] hover:bg-[var(--blue-xl)] hover:text-[var(--blue)]"
+                }`}
               >
                 1×
               </button>
             </div>
 
-            {zoom > 1.02 && (
-              <div className="pointer-events-none absolute top-3 left-3 z-20 rounded-full border border-[var(--border-strong)] bg-[var(--white)]/90 px-2.5 py-0.5 font-mono text-[10px] text-[var(--text2)] shadow-sm">
-                {zoom.toFixed(1)}× · Drag to pan
-              </div>
-            )}
-
-            <canvas
-              ref={canvasRef}
-              onPointerDown={handleCanvasPointerDown}
-              onPointerMove={handleCanvasPointerMove}
-              onPointerUp={handleCanvasPointerUp}
-              onPointerLeave={handleCanvasPointerLeave}
-              onClick={handleCanvasClick}
-              role="img"
-              aria-label={`Interactive choropleth and city-node research map of India showing ${METRIC_LABELS[metric]}`}
-              className={`w-full max-w-[560px] aspect-[600/660] h-auto select-none ${
-                zoom > 1
-                  ? isDragging
-                    ? "cursor-grabbing"
-                    : "cursor-grab"
-                  : "cursor-pointer"
+            {/* 3D Tilt Wrapper (tilts 12deg in Night view, flattens smoothly when state open) */}
+            <div
+              data-empty-bg="1"
+              className={`lmap-tilt-layer w-full max-w-[560px] aspect-[600/660] overflow-hidden ${
+                nightMode && !hasOpenState && !selectedCityName && zoom <= 1.05
+                  ? "lmap-night-tilted"
+                  : ""
               }`}
-              style={{ touchAction: zoom > 1 ? "none" : "pan-y" }}
-            />
+            >
+              {/* GPU Transform Viewport for Zoom & Pan (avoids redrawing states per frame) */}
+              <div
+                data-empty-bg="1"
+                className={`lmap-viewport w-full h-full ${
+                  animateCamera ? "lmap-animate-camera" : ""
+                }`}
+                style={{
+                  transform: `translate3d(${txPct.toFixed(3)}%, ${tyPct.toFixed(
+                    3
+                  )}%, 0) scale(${zoom.toFixed(4)})`,
+                }}
+              >
+                <svg
+                  key={`svg-${replayKey}`}
+                  viewBox={INDIA_MAP_GEOMETRY.viewBox}
+                  role="img"
+                  aria-label={`Interactive choropleth map of India showing ${METRIC_LABELS[metric]} across Indian states and cities`}
+                  className="w-full h-full block"
+                >
+                  <defs>
+                    <pattern
+                      id="lmap-no-data-hatch"
+                      width="7"
+                      height="7"
+                      patternTransform="rotate(45 0 0)"
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <rect
+                        width="7"
+                        height="7"
+                        fill={nightMode ? "rgba(18, 38, 64, 0.55)" : MAP_NEUTRAL_GREY}
+                      />
+                      <line
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="7"
+                        stroke={nightMode ? "rgba(140, 175, 214, 0.22)" : "#8b9099"}
+                        strokeOpacity={nightMode ? 1 : 0.28}
+                        strokeWidth="1.2"
+                      />
+                    </pattern>
+                  </defs>
 
-            {/* Keyboard-accessible state selector buttons */}
-            <div className="sr-only focus-within:not-sr-only">
-              {INDIA_MAP_GEOMETRY.regions.map((reg) => {
-                const agg = regionMap.get(reg.name);
-                const val = getRegionMetricValue(agg);
-                return (
-                  <button
-                    key={reg.name}
-                    type="button"
-                    aria-label={`${reg.name}: ${
-                      (agg?.researchers ?? 0) === 0
-                        ? "No indexed researchers"
-                        : `${formatNumber(agg?.researchers ?? 0)} researchers, ${formatNumber(
-                            agg?.institutions ?? 0
-                          )} institutions, ${formatNumber(agg?.citations ?? 0)} citations (${METRIC_LABELS[metric]}: ${formatNumber(val)})`
-                    }`}
-                    aria-pressed={effectiveSelectedStates.includes(reg.name)}
-                    onFocus={() => setHoveredMapRegion(reg.name)}
-                    onBlur={() => setHoveredMapRegion(null)}
-                    onClick={() => selectSingleState(reg.name)}
-                    className="sr-only focus:not-sr-only focus:absolute focus:bottom-3 focus:left-3 focus:z-30 focus:rounded-lg focus:border focus:border-[var(--blue)] focus:bg-[var(--white)] focus:px-3 focus:py-1.5 focus:text-xs focus:font-medium focus:text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--blue)]"
-                  >
-                    {reg.name}
-                  </button>
-                );
-              })}
+                  {/* Clickable transparent background catch-all */}
+                  <rect
+                    data-empty-bg="1"
+                    x={0}
+                    y={0}
+                    width={LOGICAL_W}
+                    height={LOGICAL_H}
+                    fill="transparent"
+                  />
+
+                  {/* Subtle Outer India Silhouette (--blue-darker low opacity) */}
+                  <g className="pointer-events-none">
+                    {INDIA_MAP_GEOMETRY.regions.map((region) => (
+                      <path
+                        key={`sil-${region.code}`}
+                        d={region.d}
+                        fill="none"
+                        stroke={
+                          nightMode
+                            ? "rgba(88, 194, 248, 0.35)"
+                            : "rgba(0, 58, 110, 0.28)"
+                        }
+                        strokeWidth={2.5 * invZ}
+                        strokeLinejoin="round"
+                      />
+                    ))}
+                  </g>
+
+                  {/* Filled State Polygons (non-selected drawn first, selected lifted last) */}
+                  {[false, true].map((drawSelectedPass) =>
+                    INDIA_MAP_GEOMETRY.regions.map((region, idx) => {
+                      const isSel = selectedStateSet.has(region.name);
+                      if (isSel !== drawSelectedPass) return null;
+
+                      const agg = regionMap.get(region.name);
+                      const resCount = agg?.researchers ?? 0;
+                      const metricVal = getRegionMetricValue(agg);
+                      const cls =
+                        resCount > 0 ? classifyValue(metricVal, steppedClasses) : null;
+                      const fillColor = cls
+                        ? activePalette[Math.min(4, cls.index)]
+                        : "url(#lmap-no-data-hatch)";
+
+                      const isHov = hoveredMapRegion === region.name && !hoveredCityName;
+                      const fadedOut = hasOpenState && !isSel;
+
+                      const ariaDesc =
+                        resCount === 0
+                          ? `${region.name}: No indexed researchers`
+                          : `${region.name}: ${formatNumber(agg?.researchers ?? 0)} researchers, ${formatNumber(
+                              agg?.institutions ?? 0
+                            )} institutions, ${formatNumber(agg?.citations ?? 0)} citations`;
+
+                      return (
+                        <g
+                          key={region.name}
+                          tabIndex={0}
+                          role="button"
+                          aria-label={ariaDesc}
+                          aria-pressed={isSel}
+                          onPointerEnter={(e) => {
+                            setHoveredCityName(null);
+                            setHoveredMapRegion(region.name);
+                            if (e.pointerType === "touch") {
+                              updateTooltipFromPointer(e.clientX, e.clientY);
+                            }
+                          }}
+                          onFocus={() => setHoveredMapRegion(region.name)}
+                          onBlur={() =>
+                            setHoveredMapRegion((prev) =>
+                              prev === region.name ? null : prev
+                            )
+                          }
+                          onClick={(e) => handleStateClick(e, region.name)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              openSingleState(region.name);
+                            } else if (e.key === "Escape" && hasOpenState) {
+                              e.preventDefault();
+                              resetToIndia();
+                            }
+                          }}
+                          className={`lmap-state-group ${isHov ? "is-hovered" : ""} ${
+                            isSel ? "is-selected" : ""
+                          }`}
+                          style={{
+                            opacity: fadedOut ? 0.2 : 1,
+                          }}
+                        >
+                          <path
+                            d={region.d}
+                            pathLength={1}
+                            strokeLinejoin="round"
+                            className="irei-map-path lmap-state-fill"
+                            style={
+                              {
+                                "--draw-delay": `${(idx * 0.01).toFixed(3)}s`,
+                                "--fill-delay": `${(
+                                  0.35 +
+                                  (cls ? cls.index : 0) * 0.1
+                                ).toFixed(3)}s`,
+                                fill: fillColor,
+                                stroke: isSel
+                                  ? "#c25410"
+                                  : isHov
+                                    ? nightMode
+                                      ? "#58c2f8"
+                                      : "#1a84e8"
+                                    : nightMode
+                                      ? "rgba(140, 205, 255, 0.56)"
+                                      : "#ffffff",
+                                strokeWidth: isSel
+                                  ? 2.4 * invZ
+                                  : isHov
+                                    ? 2.0 * invZ
+                                    : 1.0 * invZ,
+                              } as React.CSSProperties
+                            }
+                          />
+                        </g>
+                      );
+                    })
+                  )}
+
+                  {/* Metric Number Labels on ~10 Largest Populated States (desktop, overview only) */}
+                  {!isMobile && !hasOpenState && (
+                    <g className="lmap-state-label">
+                      {INDIA_MAP_GEOMETRY.regions.map((region) => {
+                        if (!TOP_AREA_STATE_NAMES.has(region.name)) return null;
+                        const agg = regionMap.get(region.name);
+                        const resCount = agg?.researchers ?? 0;
+                        if (resCount === 0) return null;
+                        const val = getRegionMetricValue(agg);
+                        const cls = classifyValue(val, steppedClasses);
+                        const isDarkFill =
+                          nightMode || (cls ? cls.index >= 3 : false);
+
+                        return (
+                          <g key={`lbl-${region.name}`} className="pointer-events-none">
+                            <text
+                              x={region.cx}
+                              y={region.cy}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fontSize={10 * invZ}
+                              fontWeight={600}
+                              fontFamily="var(--font-mono)"
+                              fill={isDarkFill ? "#ffffff" : "#1b1d1f"}
+                              stroke={
+                                nightMode
+                                  ? "rgba(4, 21, 40, 0.92)"
+                                  : isDarkFill
+                                    ? "rgba(0, 58, 110, 0.85)"
+                                    : "rgba(255, 255, 255, 0.94)"
+                              }
+                              strokeWidth={2.1 * invZ}
+                              paintOrder="stroke"
+                            >
+                              {formatRangeValue(val, metric)}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </g>
+                  )}
+
+                  {/* City Nodes (Solid bright points with tiny soft halo; 60ms stagger in open state) */}
+                  <g>
+                    {visibleCityNodes.map((node) => {
+                      const inSelectedState =
+                        node.stateName !== null && selectedStateSet.has(node.stateName);
+                      const isCitySel = selectedCityName === node.city;
+                      const dimmed = hasOpenState && !inSelectedState;
+
+                      const dotRadius =
+                        node.radius * invZ * (isCitySel ? 1.25 : 1);
+
+                      return (
+                        <g
+                          key={node.city}
+                          transform={`translate(${node.x}, ${node.y})`}
+                        >
+                          <g
+                            role="button"
+                            tabIndex={inSelectedState ? 0 : -1}
+                            aria-label={`${node.city}: ${node.institutions.length} institutions, ${node.researchers} researchers`}
+                            onPointerEnter={(e) => {
+                              e.stopPropagation();
+                              setHoveredCityName(node.city);
+                              setHoveredMapRegion(node.stateName);
+                              updateTooltipFromPointer(e.clientX, e.clientY);
+                            }}
+                            onPointerLeave={() => {
+                              setHoveredCityName((prev) =>
+                                prev === node.city ? null : prev
+                              );
+                            }}
+                            onClick={(e) => handleCityClick(e, node)}
+                            className={`lmap-city-group ${
+                              hoveredCityName === node.city ? "is-hovered" : ""
+                            } ${
+                              hasOpenState && inSelectedState
+                                ? "lmap-city-open-in"
+                                : loadPhase === "go" && !hasOpenState
+                                  ? "lmap-city-pulse"
+                                  : ""
+                            }`}
+                            style={{
+                              opacity: dimmed ? 0.16 : 1,
+                              animationDelay:
+                                hasOpenState && inSelectedState
+                                  ? `${Math.min(node.staggerIdx, 20) * 60}ms`
+                                  : undefined,
+                            }}
+                          >
+                            {/* Generous invisible hit area */}
+                            <circle
+                              cx={0}
+                              cy={0}
+                              r={Math.max(dotRadius + 3 * invZ, 6 * invZ)}
+                              fill="transparent"
+                            />
+                            <circle
+                              cx={0}
+                              cy={0}
+                              r={dotRadius * 1.95}
+                              className="pointer-events-none"
+                              fill={
+                                isCitySel
+                                  ? "rgba(194, 84, 16, 0.28)"
+                                  : nightMode
+                                    ? "rgba(143, 216, 255, 0.24)"
+                                    : "rgba(0, 103, 192, 0.16)"
+                              }
+                            />
+                            <circle
+                              cx={0}
+                              cy={0}
+                              r={dotRadius}
+                              className="lmap-city-dot"
+                              fill={
+                                isCitySel
+                                  ? "#c25410"
+                                  : nightMode
+                                    ? "#8fd8ff"
+                                    : "#003a6e"
+                              }
+                              stroke={nightMode ? "#041528" : "#ffffff"}
+                              strokeWidth={1.3 * invZ}
+                            />
+                          </g>
+                        </g>
+                      );
+                    })}
+                  </g>
+
+                  {/* Collision-free City Name Labels Overlay (non-blocking pointer events) */}
+                  <g className="pointer-events-none lmap-city-labels">
+                    {visibleCityNodes.map((node) => {
+                      if (!labelledCitiesSet.has(node.city)) return null;
+                      const inSelectedState =
+                        node.stateName !== null && selectedStateSet.has(node.stateName);
+                      const dimmed = hasOpenState && !inSelectedState;
+                      if (dimmed) return null;
+                      const isCitySel = selectedCityName === node.city;
+                      const dotRadius =
+                        node.radius * invZ * (isCitySel ? 1.25 : 1);
+
+                      return (
+                        <g
+                          key={`clbl-${node.city}`}
+                          transform={`translate(${node.x + dotRadius + 3 * invZ}, ${node.y})`}
+                        >
+                          <text
+                            x={0}
+                            y={0}
+                            textAnchor="start"
+                            dominantBaseline="central"
+                            fontSize={9.2 * invZ}
+                            fontWeight={600}
+                            fontFamily="var(--font-sans)"
+                            fill={nightMode ? "#f5f7fb" : "#003a6e"}
+                            stroke={
+                              nightMode
+                                ? "rgba(4, 21, 40, 0.94)"
+                                : "rgba(255, 255, 255, 0.95)"
+                            }
+                            strokeWidth={2.8 * invZ}
+                            paintOrder="stroke"
+                            className={
+                              hasOpenState && inSelectedState
+                                ? "lmap-city-open-in"
+                                : ""
+                            }
+                            style={{
+                              animationDelay:
+                                hasOpenState && inSelectedState
+                                  ? `${Math.min(node.staggerIdx, 20) * 60}ms`
+                                  : undefined,
+                            }}
+                          >
+                            {node.city}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </g>
+                </svg>
+              </div>
             </div>
 
-            {/* Hover Tooltip (City Node shows City Name first bold, or State) */}
+            {/* Tooltip (follows cursor inside card; City Name bold first or State Name bold) */}
             {tooltipPos && (hoveredCity || hoveredAgg) && (
               <div
                 data-testid="map-tooltip"
-                className="pointer-events-none absolute z-20 rounded-xl border border-[var(--border-strong)] bg-[var(--white)] px-3 py-2 text-xs shadow-md min-w-[190px]"
+                className={`pointer-events-none absolute z-30 rounded-xl border px-3 py-2 text-xs shadow-md min-w-[185px] ${
+                  nightMode
+                    ? "border-white/25 bg-[#041528]/95 text-white"
+                    : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)]"
+                }`}
                 style={{ left: tooltipPos.x, top: tooltipPos.y }}
               >
                 {hoveredCity ? (
                   <>
-                    <div className="font-bold text-[var(--text)] flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-full bg-[var(--blue-darker)] border border-white ring-1 ring-[var(--border-strong)] shrink-0" />
+                    <div className="font-bold flex items-center gap-1.5">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full shrink-0"
+                        style={{
+                          backgroundColor: nightMode ? "#8fd8ff" : "#003a6e",
+                        }}
+                      />
                       {hoveredCity.city}
                     </div>
                     {hoveredCity.stateName && (
-                      <div className="text-[11px] text-[var(--text2)] mt-0.5">
+                      <div
+                        className={`text-[11px] mt-0.5 ${
+                          nightMode ? "text-[#cfe6fc]/75" : "text-[var(--text2)]"
+                        }`}
+                      >
                         {hoveredCity.stateName}
                       </div>
                     )}
-                    <div className="mt-1.5 space-y-0.5 font-mono text-[11px] text-[var(--text2)]">
+                    <div
+                      className={`mt-1.5 space-y-0.5 font-mono text-[11px] ${
+                        nightMode ? "text-[#cfe6fc]" : "text-[var(--text2)]"
+                      }`}
+                    >
                       <div className="flex justify-between gap-4">
                         <span>Institutions:</span>
-                        <span className="text-[var(--text)] font-medium">
+                        <span className="font-medium">
                           {formatNumber(hoveredCity.institutions.length)}
                         </span>
                       </div>
                       <div className="flex justify-between gap-4">
                         <span>Researchers:</span>
-                        <span className="text-[var(--text)] font-medium">
+                        <span className="font-medium">
                           {formatNumber(hoveredCity.researchers)}
                         </span>
                       </div>
                       <div className="flex justify-between gap-4">
                         <span>Citations:</span>
-                        <span className="text-[var(--text)] font-medium">
+                        <span className="font-medium">
                           {formatNumber(hoveredCity.citations)}
                         </span>
                       </div>
@@ -1801,30 +1981,36 @@ function LightInteractiveIndiaMap({
                 ) : (
                   hoveredAgg && (
                     <>
-                      <div className="font-semibold text-[var(--text)]">
-                        {hoveredAgg.name}
-                      </div>
+                      <div className="font-bold">{hoveredAgg.name}</div>
                       {hoveredAgg.researchers === 0 ? (
-                        <div className="mt-1 text-[11px] text-[var(--text2)]">
+                        <div
+                          className={`mt-1 text-[11px] ${
+                            nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text2)]"
+                          }`}
+                        >
                           No indexed researchers
                         </div>
                       ) : (
-                        <div className="mt-1.5 space-y-0.5 font-mono text-[11px] text-[var(--text2)]">
+                        <div
+                          className={`mt-1.5 space-y-0.5 font-mono text-[11px] ${
+                            nightMode ? "text-[#cfe6fc]" : "text-[var(--text2)]"
+                          }`}
+                        >
                           <div className="flex justify-between gap-4">
                             <span>Researchers:</span>
-                            <span className="text-[var(--text)] font-medium">
+                            <span className="font-medium">
                               {formatNumber(hoveredAgg.researchers)}
                             </span>
                           </div>
                           <div className="flex justify-between gap-4">
                             <span>Institutions:</span>
-                            <span className="text-[var(--text)] font-medium">
+                            <span className="font-medium">
                               {formatNumber(hoveredAgg.institutions)}
                             </span>
                           </div>
                           <div className="flex justify-between gap-4">
                             <span>Citations:</span>
-                            <span className="text-[var(--text)] font-medium">
+                            <span className="font-medium">
                               {formatNumber(hoveredAgg.citations)}
                             </span>
                           </div>
@@ -1837,7 +2023,7 @@ function LightInteractiveIndiaMap({
             )}
           </div>
 
-          {/* 5-Step Legend & Top 5 List */}
+          {/* 5-Step Legend & Top 5 States List */}
           <div
             className={`grid grid-cols-1 ${
               panelOpen ? "md:grid-cols-1" : "md:grid-cols-12"
@@ -1845,33 +2031,50 @@ function LightInteractiveIndiaMap({
               step4Ready ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
             }`}
           >
-            {/* 5-Step Quantile Swatches + Hatched Grey "No data" + City Node Marker Key */}
             <div
               className={`${
                 panelOpen ? "" : "md:col-span-6"
-              } rounded-2xl border border-[var(--border)] bg-[var(--bg-2)] p-4 space-y-3`}
+              } rounded-2xl border p-4 space-y-3 ${
+                nightMode
+                  ? "border-white/15 bg-white/[0.04]"
+                  : "border-[var(--border)] bg-[var(--bg-2)]"
+              }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="mono-label text-[10px]">
+                <span
+                  className={`font-mono text-[10px] uppercase tracking-wider ${
+                    nightMode ? "text-[#cfe6fc]/80" : "text-[var(--text2)]"
+                  }`}
+                >
                   5-Step Quantile Scale ({METRIC_LABELS[metric]})
                 </span>
-                <span className="font-mono text-[10px] text-[var(--text2)]">
-                  {cityNodes.length} city nodes
+                <span
+                  className={`font-mono text-[10px] ${
+                    nightMode ? "text-[#cfe6fc]/75" : "text-[var(--text2)]"
+                  }`}
+                >
+                  {cityNodes.length} cities
                 </span>
               </div>
 
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 items-start">
                 {steppedClasses.map((cls, idx) => {
-                  const stop =
-                    LIGHT_BLUE_STEPS[Math.min(4, cls.index)] ??
-                    LIGHT_BLUE_STEPS[0];
+                  const swatch = activePalette[Math.min(4, cls.index)];
                   return (
                     <div key={`${metric}-${idx}`} className="space-y-1">
                       <div
-                        className="h-3.5 w-full rounded border border-[var(--border-strong)]"
-                        style={{ backgroundColor: stop.hex }}
+                        className={`h-3.5 w-full rounded border ${
+                          nightMode
+                            ? "border-white/20"
+                            : "border-[var(--border-strong)]"
+                        }`}
+                        style={{ backgroundColor: swatch }}
                       />
-                      <div className="font-mono text-[10px] text-[var(--text2)] leading-tight text-center">
+                      <div
+                        className={`font-mono text-[10px] leading-tight text-center ${
+                          nightMode ? "text-[#dcebfa]" : "text-[var(--text2)]"
+                        }`}
+                      >
                         {cls.min === cls.max
                           ? formatRangeValue(cls.min, metric)
                           : `${formatRangeValue(cls.min, metric)}–${formatRangeValue(
@@ -1884,26 +2087,47 @@ function LightInteractiveIndiaMap({
                 })}
                 <div className="space-y-1">
                   <div
-                    className="h-3.5 w-full rounded border border-[var(--border-strong)]"
+                    className={`h-3.5 w-full rounded border ${
+                      nightMode
+                        ? "border-white/20"
+                        : "border-[var(--border-strong)]"
+                    }`}
                     style={{
-                      backgroundColor: MAP_NEUTRAL_GREY,
+                      backgroundColor: nightMode
+                        ? "rgba(18, 38, 64, 0.55)"
+                        : MAP_NEUTRAL_GREY,
                       backgroundImage:
                         "repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(139,144,153,0.34) 3px, rgba(139,144,153,0.34) 4px)",
                     }}
                   />
-                  <div className="font-mono text-[10px] text-[var(--text2)] leading-tight text-center">
+                  <div
+                    className={`font-mono text-[10px] leading-tight text-center ${
+                      nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text2)]"
+                    }`}
+                  >
                     No data
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-[var(--border)] text-[11px] text-[var(--text2)]">
+              <div
+                className={`flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t text-[11px] ${
+                  nightMode
+                    ? "border-white/10 text-[#cfe6fc]/80"
+                    : "border-[var(--border)] text-[var(--text2)]"
+                }`}
+              >
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--blue-darker)] border border-white ring-1 ring-[var(--border-strong)]" />
-                  Institution city node (size = researchers)
+                  <span
+                    className="h-2.5 w-2.5 rounded-full border border-white ring-1 ring-black/15"
+                    style={{
+                      backgroundColor: nightMode ? "#8fd8ff" : "#003a6e",
+                    }}
+                  />
+                  City node (size = researchers)
                 </span>
                 {unmappedRegions.length > 0 && (
-                  <span className="font-mono text-[10px] text-[var(--text3)]">
+                  <span className="font-mono text-[10px] opacity-75">
                     Unmapped region:{" "}
                     {unmappedRegions
                       .map((u) => `${u.dataState} (${u.researchers})`)
@@ -1913,17 +2137,29 @@ function LightInteractiveIndiaMap({
               </div>
             </div>
 
-            {/* Top 5 States by Selected Metric */}
+            {/* Top 5 States */}
             <div
               className={`${
                 panelOpen ? "" : "md:col-span-6"
-              } rounded-2xl border border-[var(--border)] bg-[var(--bg-2)] p-4 space-y-2.5`}
+              } rounded-2xl border p-4 space-y-2.5 ${
+                nightMode
+                  ? "border-white/15 bg-white/[0.04]"
+                  : "border-[var(--border)] bg-[var(--bg-2)]"
+              }`}
             >
-              <div className="mono-label text-[10px]">
+              <div
+                className={`font-mono text-[10px] uppercase tracking-wider ${
+                  nightMode ? "text-[#cfe6fc]/80" : "text-[var(--text2)]"
+                }`}
+              >
                 Top 5 states by {metricSummaryLabel}
               </div>
               {top5States.length === 0 ? (
-                <p className="text-xs text-[var(--text2)]">
+                <p
+                  className={`text-xs ${
+                    nightMode ? "text-[#cfe6fc]/70" : "text-[var(--text2)]"
+                  }`}
+                >
                   No states have indexed researchers for this filter.
                 </p>
               ) : (
@@ -1931,30 +2167,45 @@ function LightInteractiveIndiaMap({
                   {top5States.map((st, idx) => {
                     const val = getRegionMetricValue(st);
                     const isActive =
-                      effectiveSelectedStates.includes(st.name) ||
-                      hoveredMapRegion === st.name;
+                      selectedStateSet.has(st.name) || hoveredMapRegion === st.name;
                     return (
                       <button
                         key={st.name}
                         type="button"
                         onMouseEnter={() => setHoveredMapRegion(st.name)}
                         onMouseLeave={() => setHoveredMapRegion(null)}
-                        onClick={() => selectSingleState(st.name)}
+                        onClick={(e) => handleStateClick(e, st.name)}
                         className={`w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
                           isActive
-                            ? "bg-[var(--blue-xl)] border border-[var(--blue-l)]"
-                            : "hover:bg-[var(--white)] border border-transparent"
+                            ? nightMode
+                              ? "bg-white/15 border border-[#58c2f8]/50"
+                              : "bg-[var(--blue-xl)] border border-[var(--blue-l)]"
+                            : nightMode
+                              ? "hover:bg-white/10 border border-transparent"
+                              : "hover:bg-[var(--white)] border border-transparent"
                         }`}
                       >
                         <span className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-[11px] text-[var(--text3)] w-4 shrink-0">
+                          <span
+                            className={`font-mono text-[11px] w-4 shrink-0 ${
+                              nightMode ? "text-[#58c2f8]" : "text-[var(--text3)]"
+                            }`}
+                          >
                             {idx + 1}.
                           </span>
-                          <span className="truncate font-medium text-[var(--text)]">
+                          <span
+                            className={`truncate font-medium ${
+                              nightMode ? "text-white" : "text-[var(--text)]"
+                            }`}
+                          >
                             {st.name}
                           </span>
                         </span>
-                        <span className="font-mono text-xs font-medium text-[var(--blue)] shrink-0">
+                        <span
+                          className={`font-mono text-xs font-medium shrink-0 ${
+                            nightMode ? "text-[#dcebfa]" : "text-[var(--blue)]"
+                          }`}
+                        >
                           {step4Ready ? (
                             metric === "citations" ? (
                               formatRangeValue(val, metric)
@@ -1977,7 +2228,7 @@ function LightInteractiveIndiaMap({
           </div>
         </div>
 
-        {/* Light Side Panel (Single State, Shift+Click Compare, or City Node Institutions) */}
+        {/* Slide-in Side Panel (0.35s) */}
         {panelOpen && (
           <aside
             key={
@@ -1986,79 +2237,139 @@ function LightInteractiveIndiaMap({
                 : effectiveSelectedStates.join("|")
             }
             aria-label="Selected region or city profile"
-            className="lg:col-span-5 irei-map-panel rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-2)] p-5 space-y-5"
+            className={`lg:col-span-5 irei-map-panel rounded-2xl border p-5 space-y-5 ${
+              nightMode
+                ? "border-white/20 bg-[#051a34]/95 text-white"
+                : "border-[var(--border-strong)] bg-[var(--bg-2)] text-[var(--text)]"
+            }`}
           >
             {activeCity ? (
               <>
-                <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-3.5">
+                <div
+                  className={`flex items-start justify-between gap-3 border-b pb-3.5 ${
+                    nightMode ? "border-white/15" : "border-[var(--border)]"
+                  }`}
+                >
                   <div>
-                    <div className="mono-label text-[10px] text-[var(--blue)]">
+                    <div
+                      className={`font-mono text-[10px] uppercase tracking-wider ${
+                        nightMode ? "text-[#58c2f8]" : "text-[var(--blue)]"
+                      }`}
+                    >
                       Institution City Node
                     </div>
-                    <h3 className="text-xl font-light tracking-tight text-[var(--text)] mt-0.5 flex items-center gap-1.5">
-                      <MapPin className="h-4 w-4 text-[var(--blue)] shrink-0" />
+                    <h3 className="text-xl font-light tracking-tight mt-0.5 flex items-center gap-1.5">
+                      <MapPin
+                        className={`h-4 w-4 shrink-0 ${
+                          nightMode ? "text-[#58c2f8]" : "text-[var(--blue)]"
+                        }`}
+                      />
                       {activeCity.city}
                     </h3>
                     {activeCity.stateName && (
                       <button
                         type="button"
-                        onClick={() => selectSingleState(activeCity.stateName!)}
-                        className="text-xs text-[var(--blue)] hover:underline mt-0.5 cursor-pointer"
+                        onClick={() => {
+                          setSelectedCityName(null);
+                          setSelectedMapRegion(activeCity.stateName);
+                          fitCameraToStates([activeCity.stateName!]);
+                        }}
+                        className={`text-xs hover:underline mt-0.5 cursor-pointer ${
+                          nightMode ? "text-[#8fd8ff]" : "text-[var(--blue)]"
+                        }`}
                       >
-                        View {activeCity.stateName} profile →
+                        ← {activeCity.stateName} profile
                       </button>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedCityName(null);
-                      setHighlightedInstitutionId(null);
+                      if (hasOpenState) {
+                        setSelectedCityName(null);
+                      } else {
+                        resetToIndia();
+                      }
                     }}
                     aria-label="Close city panel"
-                    className="rounded-lg border border-[var(--border-strong)] bg-[var(--white)] p-1.5 text-[var(--text2)] hover:text-[var(--text)] cursor-pointer"
+                    className={`rounded-lg border p-1.5 cursor-pointer ${
+                      nightMode
+                        ? "border-white/20 bg-white/10 text-[#dcebfa] hover:text-white"
+                        : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)] hover:text-[var(--text)]"
+                    }`}
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5">
-                  <div className="rounded-xl border border-[var(--border)] bg-[var(--white)] p-3">
-                    <div className="mono-label text-[9.5px]">Institutions</div>
-                    <div className="mt-1 text-xl font-light text-[var(--text)]">
+                  <div
+                    className={`rounded-xl border p-3 ${
+                      nightMode
+                        ? "border-white/15 bg-white/[0.05]"
+                        : "border-[var(--border)] bg-[var(--white)]"
+                    }`}
+                  >
+                    <div className="font-mono text-[9.5px] uppercase opacity-75">
+                      Institutions
+                    </div>
+                    <div className="mt-1 text-xl font-light">
                       <CountUp value={activeCity.institutions.length} />
                     </div>
                   </div>
-                  <div className="rounded-xl border border-[var(--border)] bg-[var(--white)] p-3">
-                    <div className="mono-label text-[9.5px]">Researchers</div>
-                    <div className="mt-1 text-xl font-light text-[var(--text)]">
+                  <div
+                    className={`rounded-xl border p-3 ${
+                      nightMode
+                        ? "border-white/15 bg-white/[0.05]"
+                        : "border-[var(--border)] bg-[var(--white)]"
+                    }`}
+                  >
+                    <div className="font-mono text-[9.5px] uppercase opacity-75">
+                      Researchers
+                    </div>
+                    <div className="mt-1 text-xl font-light">
                       <CountUp value={activeCity.researchers} />
                     </div>
                   </div>
-                  <div className="rounded-xl border border-[var(--border)] bg-[var(--white)] p-3">
-                    <div className="mono-label text-[9.5px]">Citations</div>
-                    <div className="mt-1 text-xl font-light text-[var(--text)]">
+                  <div
+                    className={`rounded-xl border p-3 ${
+                      nightMode
+                        ? "border-white/15 bg-white/[0.05]"
+                        : "border-[var(--border)] bg-[var(--white)]"
+                    }`}
+                  >
+                    <div className="font-mono text-[9.5px] uppercase opacity-75">
+                      Citations
+                    </div>
+                    <div className="mt-1 text-xl font-light">
                       <CountUp value={activeCity.citations} compact />
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="mono-label text-[10px] flex items-center gap-1.5">
-                    <Building2 className="h-3.5 w-3.5 text-[var(--blue)]" />
-                    Institutions in {activeCity.city} ({activeCity.institutions.length})
+                  <div className="font-mono text-[10px] uppercase opacity-80 flex items-center gap-1.5">
+                    <Building2 className="h-3.5 w-3.5" />
+                    Institutions in {activeCity.city} (
+                    {activeCity.institutions.length})
                   </div>
-                  <div className="max-h-56 overflow-y-auto divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--white)]">
+                  <div
+                    className={`max-h-56 overflow-y-auto divide-y rounded-xl border ${
+                      nightMode
+                        ? "border-white/15 bg-white/[0.04] divide-white/10"
+                        : "border-[var(--border)] bg-[var(--white)] divide-[var(--border)]"
+                    }`}
+                  >
                     {activeCity.institutions.map((inst) => (
                       <Link
                         key={inst.id}
                         href={`/institutions/${inst.slug}`}
-                        className="flex items-center justify-between gap-2 px-3 py-2.5 text-xs hover:bg-[var(--blue-xl)] transition-colors"
+                        className={`flex items-center justify-between gap-2 px-3 py-2.5 text-xs transition-colors ${
+                          nightMode ? "hover:bg-white/10" : "hover:bg-[var(--blue-xl)]"
+                        }`}
                       >
-                        <span className="truncate font-medium text-[var(--text)]">
-                          {inst.name}
-                        </span>
-                        <span className="font-mono text-[11px] text-[var(--text2)] shrink-0">
+                        <span className="truncate font-medium">{inst.name}</span>
+                        <span className="font-mono text-[11px] opacity-80 shrink-0">
                           {inst.researchers} res ·{" "}
                           {formatCompactNumber(inst.citations)}
                         </span>
@@ -2068,21 +2379,31 @@ function LightInteractiveIndiaMap({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="mono-label text-[10px] flex items-center gap-1.5">
-                    <Users className="h-3.5 w-3.5 text-[var(--blue)]" />
+                  <div className="font-mono text-[10px] uppercase opacity-80 flex items-center gap-1.5">
+                    <Users className="h-3.5 w-3.5" />
                     Top Indexed Researchers
                   </div>
-                  <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--white)]">
+                  <div
+                    className={`divide-y rounded-xl border ${
+                      nightMode
+                        ? "border-white/15 bg-white/[0.04] divide-white/10"
+                        : "border-[var(--border)] bg-[var(--white)] divide-[var(--border)]"
+                    }`}
+                  >
                     {activeCity.records.slice(0, 5).map((r) => (
                       <Link
                         key={r.id}
                         href={`/researchers/${r.slug}`}
-                        className="flex items-center justify-between gap-2 px-3 py-2 text-xs hover:bg-[var(--blue-xl)] transition-colors"
+                        className={`flex items-center justify-between gap-2 px-3 py-2 text-xs transition-colors ${
+                          nightMode ? "hover:bg-white/10" : "hover:bg-[var(--blue-xl)]"
+                        }`}
                       >
-                        <span className="truncate text-[var(--text)] font-medium">
-                          {r.full_name}
-                        </span>
-                        <span className="font-mono text-[11px] text-[var(--blue)] shrink-0">
+                        <span className="truncate font-medium">{r.full_name}</span>
+                        <span
+                          className={`font-mono text-[11px] shrink-0 ${
+                            nightMode ? "text-[#8fd8ff]" : "text-[var(--blue)]"
+                          }`}
+                        >
                           {r.preliminary_score?.toFixed(1) ?? "—"}
                         </span>
                       </Link>
@@ -2092,23 +2413,32 @@ function LightInteractiveIndiaMap({
               </>
             ) : primaryProfile && secondaryProfile ? (
               <>
-                <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-3.5">
+                <div
+                  className={`flex items-start justify-between gap-3 border-b pb-3.5 ${
+                    nightMode ? "border-white/15" : "border-[var(--border)]"
+                  }`}
+                >
                   <div>
-                    <div className="mono-label text-[10px] text-[var(--blue)]">
+                    <div
+                      className={`font-mono text-[10px] uppercase tracking-wider ${
+                        nightMode ? "text-[#58c2f8]" : "text-[var(--blue)]"
+                      }`}
+                    >
                       Side-by-Side State Comparison
                     </div>
-                    <h3 className="text-base font-semibold text-[var(--text)] mt-0.5">
+                    <h3 className="text-base font-semibold mt-0.5">
                       {primaryProfile.agg.name} vs {secondaryProfile.agg.name}
                     </h3>
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setCompareStates([]);
-                      setSelectedMapRegion(null);
-                    }}
+                    onClick={resetToIndia}
                     aria-label="Close comparison panel"
-                    className="rounded-lg border border-[var(--border-strong)] bg-[var(--white)] p-1.5 text-[var(--text2)] hover:text-[var(--text)] cursor-pointer"
+                    className={`rounded-lg border p-1.5 cursor-pointer ${
+                      nightMode
+                        ? "border-white/20 bg-white/10 text-[#dcebfa] hover:text-white"
+                        : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)] hover:text-[var(--text)]"
+                    }`}
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -2118,54 +2448,62 @@ function LightInteractiveIndiaMap({
                   {[primaryProfile, secondaryProfile].map((prof) => (
                     <div
                       key={prof.agg.name}
-                      className="rounded-xl border border-[var(--border)] bg-[var(--white)] p-3.5 space-y-3"
+                      className={`rounded-xl border p-3.5 space-y-3 ${
+                        nightMode
+                          ? "border-white/15 bg-white/[0.05]"
+                          : "border-[var(--border)] bg-[var(--white)]"
+                      }`}
                     >
-                      <div className="font-semibold text-sm text-[var(--text)] truncate">
+                      <div className="font-semibold text-sm truncate">
                         {prof.agg.name}
                       </div>
                       <div className="space-y-1.5 text-xs font-mono">
                         <div className="flex justify-between">
-                          <span className="text-[var(--text2)]">Res:</span>
-                          <span className="text-[var(--text)] font-medium">
+                          <span className="opacity-70">Res:</span>
+                          <span className="font-medium">
                             {formatNumber(prof.agg.researchers)}
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[var(--text2)]">Inst:</span>
-                          <span className="text-[var(--text)] font-medium">
+                          <span className="opacity-70">Inst:</span>
+                          <span className="font-medium">
                             {formatNumber(prof.agg.institutions)}
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[var(--text2)]">Cit:</span>
-                          <span className="text-[var(--text)] font-medium">
+                          <span className="opacity-70">Cit:</span>
+                          <span className="font-medium">
                             {formatCompactNumber(prof.agg.citations)}
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[var(--text2)]">Share:</span>
-                          <span className="text-[var(--text)] font-medium">
-                            {prof.cohortSharePct}%
-                          </span>
+                          <span className="opacity-70">Share:</span>
+                          <span className="font-medium">{prof.cohortSharePct}%</span>
                         </div>
                       </div>
-                      <div className="pt-2 border-t border-[var(--border)] text-[11px] space-y-1">
-                        <div className="mono-label text-[9.5px]">
+                      <div
+                        className={`pt-2 border-t text-[11px] space-y-1 ${
+                          nightMode ? "border-white/10" : "border-[var(--border)]"
+                        }`}
+                      >
+                        <div className="font-mono text-[9.5px] uppercase opacity-70">
                           Top institution
                         </div>
-                        <div className="text-[var(--text)] truncate">
+                        <div className="truncate">
                           {prof.topInstitutions[0]?.name ?? "—"}
                         </div>
-                        <div className="mono-label text-[9.5px] pt-1">
+                        <div className="font-mono text-[9.5px] uppercase opacity-70 pt-1">
                           Top researcher
                         </div>
-                        <div className="text-[var(--text)] truncate">
+                        <div className="truncate">
                           {prof.topResearchers[0]?.full_name ?? "—"}
                         </div>
                       </div>
                       <Link
                         href={prof.directoryHref}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--blue)] hover:underline"
+                        className={`inline-flex items-center gap-1 text-[11px] font-medium hover:underline ${
+                          nightMode ? "text-[#8fd8ff]" : "text-[var(--blue)]"
+                        }`}
                       >
                         Directory <ArrowRight className="h-3 w-3" />
                       </Link>
@@ -2176,75 +2514,116 @@ function LightInteractiveIndiaMap({
             ) : (
               primaryProfile && (
                 <>
-                  <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-3.5">
+                  <div
+                    className={`flex items-start justify-between gap-3 border-b pb-3.5 ${
+                      nightMode ? "border-white/15" : "border-[var(--border)]"
+                    }`}
+                  >
                     <div>
-                      <div className="mono-label text-[10px] text-[var(--blue)]">
+                      <div
+                        className={`font-mono text-[10px] uppercase tracking-wider ${
+                          nightMode ? "text-[#58c2f8]" : "text-[var(--blue)]"
+                        }`}
+                      >
                         State / UT Profile
                       </div>
-                      <h3 className="text-xl font-light tracking-tight text-[var(--text)] mt-0.5 flex items-center gap-1.5">
-                        <MapPin className="h-4 w-4 text-[var(--blue)] shrink-0" />
+                      <h3 className="text-xl font-light tracking-tight mt-0.5 flex items-center gap-1.5">
+                        <MapPin
+                          className={`h-4 w-4 shrink-0 ${
+                            nightMode ? "text-[#58c2f8]" : "text-[var(--blue)]"
+                          }`}
+                        />
                         {primaryProfile.agg.name}
                       </h3>
-                      <p className="text-[11px] text-[var(--text2)] mt-0.5">
+                      <p className="text-[11px] opacity-70 mt-0.5">
                         Shift+click a second state to compare
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelectedMapRegion(null);
-                        setHighlightedInstitutionId(null);
-                      }}
+                      onClick={resetToIndia}
                       aria-label="Close state profile panel"
-                      className="rounded-lg border border-[var(--border-strong)] bg-[var(--white)] p-1.5 text-[var(--text2)] hover:text-[var(--text)] cursor-pointer"
+                      className={`rounded-lg border p-1.5 cursor-pointer ${
+                        nightMode
+                          ? "border-white/20 bg-white/10 text-[#dcebfa] hover:text-white"
+                          : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text2)] hover:text-[var(--text)]"
+                      }`}
                     >
                       <X className="h-4 w-4" />
                     </button>
                   </div>
 
                   {primaryProfile.agg.researchers === 0 ? (
-                    <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--white)] p-4 text-xs text-[var(--text2)]">
+                    <div
+                      className={`rounded-xl border border-dashed p-4 text-xs ${
+                        nightMode
+                          ? "border-white/25 bg-white/[0.04]"
+                          : "border-[var(--border-strong)] bg-[var(--white)]"
+                      }`}
+                    >
                       No indexed researchers currently mapped to{" "}
-                      <strong className="text-[var(--text)]">
-                        {primaryProfile.agg.name}
-                      </strong>
+                      <strong>{primaryProfile.agg.name}</strong>
                       {selectedField !== "all" ? ` in ${selectedField}` : ""}.
                     </div>
                   ) : (
                     <>
                       <div className="grid grid-cols-2 gap-2.5">
-                        <div className="rounded-xl border border-[var(--border)] bg-[var(--white)] p-3">
-                          <div className="mono-label text-[9.5px]">
+                        <div
+                          className={`rounded-xl border p-3 ${
+                            nightMode
+                              ? "border-white/15 bg-white/[0.05]"
+                              : "border-[var(--border)] bg-[var(--white)]"
+                          }`}
+                        >
+                          <div className="font-mono text-[9.5px] uppercase opacity-75">
                             Researchers
                           </div>
-                          <div className="mt-1 text-2xl font-light text-[var(--text)]">
+                          <div className="mt-1 text-2xl font-light">
                             <CountUp value={primaryProfile.agg.researchers} />
                           </div>
                         </div>
-                        <div className="rounded-xl border border-[var(--border)] bg-[var(--white)] p-3">
-                          <div className="mono-label text-[9.5px]">
+                        <div
+                          className={`rounded-xl border p-3 ${
+                            nightMode
+                              ? "border-white/15 bg-white/[0.05]"
+                              : "border-[var(--border)] bg-[var(--white)]"
+                          }`}
+                        >
+                          <div className="font-mono text-[9.5px] uppercase opacity-75">
                             Institutions
                           </div>
-                          <div className="mt-1 text-2xl font-light text-[var(--text)]">
+                          <div className="mt-1 text-2xl font-light">
                             <CountUp value={primaryProfile.agg.institutions} />
                           </div>
                         </div>
-                        <div className="rounded-xl border border-[var(--border)] bg-[var(--white)] p-3">
-                          <div className="mono-label text-[9.5px]">
+                        <div
+                          className={`rounded-xl border p-3 ${
+                            nightMode
+                              ? "border-white/15 bg-white/[0.05]"
+                              : "border-[var(--border)] bg-[var(--white)]"
+                          }`}
+                        >
+                          <div className="font-mono text-[9.5px] uppercase opacity-75">
                             Cohort Citations
                           </div>
-                          <div className="mt-1 text-2xl font-light text-[var(--text)]">
+                          <div className="mt-1 text-2xl font-light">
                             <CountUp
                               value={primaryProfile.agg.citations}
                               compact
                             />
                           </div>
                         </div>
-                        <div className="rounded-xl border border-[var(--border)] bg-[var(--white)] p-3">
-                          <div className="mono-label text-[9.5px]">
+                        <div
+                          className={`rounded-xl border p-3 ${
+                            nightMode
+                              ? "border-white/15 bg-white/[0.05]"
+                              : "border-[var(--border)] bg-[var(--white)]"
+                          }`}
+                        >
+                          <div className="font-mono text-[9.5px] uppercase opacity-75">
                             National Share
                           </div>
-                          <div className="mt-1 text-2xl font-light text-[var(--text)]">
+                          <div className="mt-1 text-2xl font-light">
                             <CountUp
                               value={primaryProfile.cohortSharePct}
                               decimals={1}
@@ -2255,25 +2634,35 @@ function LightInteractiveIndiaMap({
                       </div>
 
                       <div className="space-y-2">
-                        <div className="mono-label text-[10px] flex items-center gap-1.5">
-                          <Building2 className="h-3.5 w-3.5 text-[var(--blue)]" />
+                        <div className="font-mono text-[10px] uppercase opacity-80 flex items-center gap-1.5">
+                          <Building2 className="h-3.5 w-3.5" />
                           Top 5 Institutions
                         </div>
-                        <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--white)]">
+                        <div
+                          className={`divide-y rounded-xl border ${
+                            nightMode
+                              ? "border-white/15 bg-white/[0.04] divide-white/10"
+                              : "border-[var(--border)] bg-[var(--white)] divide-[var(--border)]"
+                          }`}
+                        >
                           {primaryProfile.topInstitutions.map((inst) => (
                             <Link
                               key={inst.id}
                               href={`/institutions/${inst.slug}`}
                               className={`flex items-center justify-between gap-2 px-3 py-2 text-xs transition-colors ${
                                 highlightedInstitutionId === inst.id
-                                  ? "bg-[var(--blue-xl)] font-semibold"
-                                  : "hover:bg-[var(--blue-xl)]"
+                                  ? nightMode
+                                    ? "bg-[#0067c0]/40 font-semibold"
+                                    : "bg-[var(--blue-xl)] font-semibold"
+                                  : nightMode
+                                    ? "hover:bg-white/10"
+                                    : "hover:bg-[var(--blue-xl)]"
                               }`}
                             >
-                              <span className="truncate font-medium text-[var(--text)]">
+                              <span className="truncate font-medium">
                                 {inst.name}
                               </span>
-                              <span className="font-mono text-[11px] text-[var(--text2)] shrink-0">
+                              <span className="font-mono text-[11px] opacity-80 shrink-0">
                                 {inst.researchers} res.
                               </span>
                             </Link>
@@ -2282,26 +2671,38 @@ function LightInteractiveIndiaMap({
                       </div>
 
                       <div className="space-y-2">
-                        <div className="mono-label text-[10px] flex items-center gap-1.5">
-                          <Users className="h-3.5 w-3.5 text-[var(--blue)]" />
+                        <div className="font-mono text-[10px] uppercase opacity-80 flex items-center gap-1.5">
+                          <Users className="h-3.5 w-3.5" />
                           Top 5 Researchers (by Score)
                         </div>
-                        <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--white)]">
+                        <div
+                          className={`divide-y rounded-xl border ${
+                            nightMode
+                              ? "border-white/15 bg-white/[0.04] divide-white/10"
+                              : "border-[var(--border)] bg-[var(--white)] divide-[var(--border)]"
+                          }`}
+                        >
                           {primaryProfile.topResearchers.map((r) => (
                             <Link
                               key={r.id}
                               href={`/researchers/${r.slug}`}
-                              className="flex items-center justify-between gap-2 px-3 py-2 text-xs hover:bg-[var(--blue-xl)] transition-colors"
+                              className={`flex items-center justify-between gap-2 px-3 py-2 text-xs transition-colors ${
+                                nightMode ? "hover:bg-white/10" : "hover:bg-[var(--blue-xl)]"
+                              }`}
                             >
                               <div className="min-w-0">
-                                <div className="truncate font-medium text-[var(--text)]">
+                                <div className="truncate font-medium">
                                   {r.full_name}
                                 </div>
-                                <div className="truncate text-[10px] text-[var(--text2)]">
+                                <div className="truncate text-[10px] opacity-70">
                                   {r.institution_name}
                                 </div>
                               </div>
-                              <span className="font-mono text-[11px] text-[var(--blue)] shrink-0">
+                              <span
+                                className={`font-mono text-[11px] shrink-0 ${
+                                  nightMode ? "text-[#8fd8ff]" : "text-[var(--blue)]"
+                                }`}
+                              >
                                 {r.preliminary_score?.toFixed(1) ?? "—"}
                               </span>
                             </Link>
@@ -2310,14 +2711,18 @@ function LightInteractiveIndiaMap({
                       </div>
 
                       <div className="space-y-2">
-                        <div className="mono-label text-[10px]">
+                        <div className="font-mono text-[10px] uppercase opacity-80">
                           Top 3 Research Fields
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {primaryProfile.topFields.map((f) => (
                             <span
                               key={f.name}
-                              className="rounded-full border border-[var(--blue-l)] bg-[var(--blue-xl)] px-2.5 py-1 text-[11px] font-medium text-[var(--blue-d)]"
+                              className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                                nightMode
+                                  ? "border-[#58c2f8]/35 bg-white/10 text-[#dcebfa]"
+                                  : "border-[var(--blue-l)] bg-[var(--blue-xl)] text-[var(--blue-d)]"
+                              }`}
                             >
                               {f.name} ({f.count})
                             </span>
@@ -2355,22 +2760,6 @@ export function LandscapeIndiaMap({
   fields: string[];
   totalNationalCohortResearchers: number;
 }) {
-  const [canvasFailed, setCanvasFailed] = useState(false);
-
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => {
-      try {
-        const probe = document.createElement("canvas");
-        if (!probe.getContext || !probe.getContext("2d")) {
-          setCanvasFailed(true);
-        }
-      } catch {
-        setCanvasFailed(true);
-      }
-    });
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
   const svgFallback = (
     <LandscapeIndiaSvgFallback
       records={records}
@@ -2379,17 +2768,12 @@ export function LandscapeIndiaMap({
     />
   );
 
-  if (canvasFailed) {
-    return svgFallback;
-  }
-
   return (
     <MapErrorBoundary fallback={svgFallback}>
-      <LightInteractiveIndiaMap
+      <InteractiveResearchMap
         records={records}
         fields={fields}
         totalNationalCohortResearchers={totalNationalCohortResearchers}
-        onCanvasFailure={() => setCanvasFailed(true)}
       />
     </MapErrorBoundary>
   );
