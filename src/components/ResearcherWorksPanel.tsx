@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, BookOpenCheck, Loader2 } from "lucide-react";
+import { ExternalLink, BookOpenCheck } from "lucide-react";
+import { ResearcherWorksSkeleton } from "@/components/Skeletons";
 import type { ResearcherWork } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
 
@@ -68,10 +69,7 @@ export function ResearcherWorksPanel({
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 py-8 justify-center text-sm text-[var(--text2)]">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Retrieving indexed publications...</span>
-        </div>
+        <ResearcherWorksSkeleton />
       ) : works.length === 0 ? (
         <div className="py-6 text-center text-sm text-[var(--text2)]">
           No representative publications loaded for this profile.

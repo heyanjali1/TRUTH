@@ -10,6 +10,7 @@ import {
   ResearcherSheetButton,
 } from "@/components/MotionPrimitives";
 import { formatCompactNumber, formatNumber } from "@/lib/utils";
+import { DetailProfileSkeleton } from "@/components/Skeletons";
 
 async function FieldDetailContent({
   params,
@@ -189,13 +190,7 @@ export default function FieldDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-sm text-[var(--text2)]">
-          Loading field analytics...
-        </div>
-      }
-    >
+    <Suspense fallback={<DetailProfileSkeleton />}>
       <FieldDetailContent params={params} />
     </Suspense>
   );

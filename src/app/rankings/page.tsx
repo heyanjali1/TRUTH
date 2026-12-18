@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 import { ChevronLeft, ChevronRight, Scale } from "lucide-react";
 import { queryResearchers, type ResearcherQueryParams } from "@/lib/data/repository";
 import { DirectoryFilters } from "@/components/DirectoryFilters";
+import { RankingsFormulaBar } from "@/components/RankingsFormulaBar";
 import { RankingsTableClient } from "@/components/RankingsTableClient";
+import { TablePageSkeleton } from "@/components/Skeletons";
 import { PrototypeBanner } from "@/components/PrototypeBanner";
 import { formatNumber } from "@/lib/utils";
 
@@ -155,9 +157,10 @@ async function RankingsContent({
         className="irei-card rise-item p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
         style={{ "--i": 1 } as React.CSSProperties}
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3 flex-1 min-w-0">
           <Scale className="h-5 w-5 text-[var(--blue)] mt-0.5 shrink-0" />
-          <div className="text-xs text-[var(--text2)] space-y-1">
+          <div className="text-xs text-[var(--text2)] space-y-1.5 flex-1 min-w-0">
+            <RankingsFormulaBar dataSource={result.meta.data_source} />
             <div className="font-semibold text-[var(--text)]">
               Preliminary Prototype Scoring Formula (Field-Normalized 0–100)
             </div>
@@ -271,13 +274,7 @@ export default function RankingsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-sm text-[var(--text2)]">
-          Loading preliminary rankings...
-        </div>
-      }
-    >
+    <Suspense fallback={<TablePageSkeleton hasFormulaCard hasBanner />}>
       <RankingsContent searchParams={searchParams} />
     </Suspense>
   );

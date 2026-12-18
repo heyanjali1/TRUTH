@@ -7,6 +7,7 @@ import { HorizontalBarChart, YearlyTrendChart } from "@/components/Charts";
 import { PrototypeBanner } from "@/components/PrototypeBanner";
 import { CountUp, ResearcherSheetButton } from "@/components/MotionPrimitives";
 import { formatDate, formatNumber, formatCompactNumber } from "@/lib/utils";
+import { DetailProfileSkeleton } from "@/components/Skeletons";
 
 async function InstitutionProfileContent({
   params,
@@ -339,13 +340,7 @@ export default function InstitutionProfilePage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-sm text-[var(--text2)]">
-          Loading institution profile...
-        </div>
-      }
-    >
+    <Suspense fallback={<DetailProfileSkeleton />}>
       <InstitutionProfileContent params={params} />
     </Suspense>
   );

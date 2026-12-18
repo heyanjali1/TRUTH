@@ -6,6 +6,7 @@ import { queryResearchers, type ResearcherQueryParams } from "@/lib/data/reposit
 import { DirectoryFilters } from "@/components/DirectoryFilters";
 import { DirectoryTableClient } from "@/components/DirectoryTableClient";
 import { PrototypeBanner } from "@/components/PrototypeBanner";
+import { TablePageSkeleton } from "@/components/Skeletons";
 import { formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -209,13 +210,7 @@ export default function DirectoryPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-sm text-[var(--text2)]">
-          Loading scientist directory...
-        </div>
-      }
-    >
+    <Suspense fallback={<TablePageSkeleton hasBanner />}>
       <DirectoryContent searchParams={searchParams} />
     </Suspense>
   );

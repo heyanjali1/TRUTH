@@ -14,6 +14,7 @@ import {
   ResearcherSheetButton,
 } from "@/components/MotionPrimitives";
 import { formatCompactNumber, formatDate, formatNumber } from "@/lib/utils";
+import { HomePageSkeleton } from "@/components/Skeletons";
 
 async function HomeContent() {
   const data = await loadDataset();
@@ -540,13 +541,7 @@ async function HomeContent() {
 
 export default function HomePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="py-16 text-sm text-[var(--text2)]">
-          Loading India Research Excellence Index...
-        </div>
-      }
-    >
+    <Suspense fallback={<HomePageSkeleton />}>
       <HomeContent />
     </Suspense>
   );

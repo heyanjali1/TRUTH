@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { AnimatedBar, useProfileSheet } from "@/components/MotionPrimitives";
 import { formatCompactNumber, formatNumber } from "@/lib/utils";
@@ -30,6 +31,22 @@ export interface RankingRowItem {
   data_source: string;
 }
 
+interface ExitingRowSnap {
+  key: string;
+  topInWrap: number;
+  height: number;
+  rank: number | null;
+  item: RankingRowItem;
+}
+
+interface RowGeoSnap {
+  docTop: number;
+  topInWrap: number;
+  height: number;
+  rank: number | null;
+  item: RankingRowItem;
+}
+
 export function RankingsTableClient({
   items,
   category,
@@ -43,6 +60,142 @@ export function RankingsTableClient({
 }) {
   const router = useRouter();
   const { openResearcherSheet, openInstitutionSheet } = useProfileSheet();
+  const tableWrapRef = useRef<HTMLDivElement | null>(null);
+  const rowRefs = useRef<Map<string, HTMLTableRowElement>>(new Map());
+  const prevSnapRef = useRef<{
+    itemsKey: string;
+    rows: Map<string, RowGeoSnap>;
+  }>({ itemsKey: "", rows: new Map() });
+  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cleanTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const [exitingRows, setExitingRows] = useState<ExitingRowSnap[]>([]);
+
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
+      if (cleanTimerRef.current) clearTimeout(cleanTimerRef.current);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const itemsKey = `${category}::${activeSort}::${items.map((r) => r.id).join("|")}`;
+    if (prevSnapRef.current.itemsKey === itemsKey) return;
+
+    const wrap = tableWrapRef.current;
+    const wrapRect = wrap?.getBoundingClientRect();
+    const scrollY = window.scrollY;
+    const vh = window.innerHeight;
+
+    const nextGeo = new Map<string, RowGeoSnap>();
+    const visibleEls = new Map<string, HTMLTableRowElement>();
+
+    items.forEach((r) => {
+      const el = rowRefs.current.get(r.id);
+      if (!el) return;
+      // Temporarily clear any lingering inline transform/transition before measuring final position
+      el.style.transition = "none";
+      el.style.transform = "";
+      const rect = el.getBoundingClientRect();
+      const rank = category === "annual" ? r.annual_momentum_rank : r.overall_rank;
+      nextGeo.set(r.id, {
+        docTop: rect.top + scrollY,
+        topInWrap: wrapRect ? rect.top - wrapRect.top : el.offsetTop,
+        height: rect.height,
+        rank,
+        item: r,
+      });
+      if (rect.bottom >= -120 && rect.top <= vh + 120) {
+        visibleEls.set(r.id, el);
+      }
+    });
+
+    const prev = prevSnapRef.current;
+    prevSnapRef.current = { itemsKey, rows: nextGeo };
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!prev.itemsKey || reducedMotion) {
+      return;
+    }
+
+    if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
+    if (cleanTimerRef.current) clearTimeout(cleanTimerRef.current);
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+
+    const nextIds = new Set(items.map((r) => r.id));
+    const leaving: ExitingRowSnap[] = [];
+    prev.rows.forEach((snap, id) => {
+      if (!nextIds.has(id)) {
+        leaving.push({
+          key: `${id}-${Date.now()}`,
+          topInWrap: snap.topInWrap,
+          height: snap.height,
+          rank: snap.rank,
+          item: snap.item,
+        });
+      }
+    });
+
+    const toPlay: Array<{ el: HTMLTableRowElement; isEnter: boolean }> = [];
+
+    items.forEach((r) => {
+      const el = visibleEls.get(r.id);
+      const geo = nextGeo.get(r.id);
+      if (!el || !geo) return;
+
+      const old = prev.rows.get(r.id);
+      if (old) {
+        const dy = old.docTop - geo.docTop;
+        if (Math.abs(dy) >= 1) {
+          el.style.animation = "none";
+          el.style.transition = "none";
+          el.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
+          toPlay.push({ el, isEnter: false });
+        }
+      } else {
+        el.style.animation = "none";
+        el.style.transition = "none";
+        el.style.opacity = "0";
+        el.style.transform = "translate3d(0, 10px, 0)";
+        toPlay.push({ el, isEnter: true });
+      }
+    });
+
+    if (toPlay.length > 0 && wrap) {
+      void wrap.offsetHeight;
+    }
+
+    rafRef.current = requestAnimationFrame(() => {
+      if (leaving.length > 0) {
+        setExitingRows(leaving.slice(0, 25));
+        exitTimerRef.current = setTimeout(() => {
+          setExitingRows([]);
+        }, 380);
+      } else {
+        setExitingRows([]);
+      }
+
+      for (const { el, isEnter } of toPlay) {
+        el.style.transition = isEnter
+          ? "transform 0.45s ease-in-out, opacity 0.4s ease-out"
+          : "transform 0.45s ease-in-out";
+        el.style.transform = "translate3d(0, 0, 0)";
+        if (isEnter) {
+          el.style.opacity = "1";
+        }
+      }
+
+      cleanTimerRef.current = setTimeout(() => {
+        for (const { el } of toPlay) {
+          el.style.transition = "";
+          el.style.transform = "";
+          el.style.opacity = "";
+          el.style.animation = "";
+        }
+      }, 480);
+    });
+  }, [items, category, activeSort]);
 
   function selectSort(sortKey: string) {
     const sp = new URLSearchParams();
@@ -51,6 +204,11 @@ export function RankingsTableClient({
     });
     sp.set("sort", sortKey);
     router.push(`/rankings?${sp.toString()}`);
+  }
+
+  function setRowRef(id: string, node: HTMLTableRowElement | null) {
+    if (node) rowRefs.current.set(id, node);
+    else rowRefs.current.delete(id);
   }
 
   const metricForBar = (r: RankingRowItem) => {
@@ -114,7 +272,40 @@ export function RankingsTableClient({
         })}
       </div>
 
-      <div className="overflow-x-auto">
+      <div ref={tableWrapRef} className="relative overflow-x-auto">
+        {exitingRows.length > 0 && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 overflow-hidden min-w-[900px]"
+          >
+            {exitingRows.map((ex) => (
+              <div
+                key={ex.key}
+                className="irei-row-exit absolute inset-x-0 flex items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--white)]/92 px-4 text-sm"
+                style={{ top: `${ex.topInWrap}px`, height: `${ex.height}px` }}
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className="font-mono text-xs font-bold text-[var(--blue)] shrink-0">
+                    {ex.rank !== null ? `#${ex.rank}` : "—"}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-medium text-[var(--text)] truncate">
+                      {ex.item.full_name}
+                    </div>
+                    <div className="text-[11px] text-[var(--text2)] truncate">
+                      {ex.item.institution_name} · {ex.item.primary_field}
+                    </div>
+                  </div>
+                </div>
+                <span className="font-mono text-xs text-[var(--amber)] shrink-0">
+                  {ex.item.preliminary_score !== null
+                    ? ex.item.preliminary_score.toFixed(1)
+                    : "n<3"}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
         <table className="irei-table w-full min-w-[900px] text-left border-collapse">
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--bg-2)] mono-label text-[10.5px]">
@@ -154,6 +345,8 @@ export function RankingsTableClient({
                 return (
                   <tr
                     key={r.id}
+                    ref={(node) => setRowRef(r.id, node)}
+                    data-rank-row={r.id}
                     onClick={() => openResearcherSheet(r.slug)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {

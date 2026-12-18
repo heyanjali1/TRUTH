@@ -10,6 +10,7 @@ import {
   CountUp,
 } from "@/components/MotionPrimitives";
 import { PrototypeBanner } from "@/components/PrototypeBanner";
+import { LandscapePageSkeleton } from "@/components/Skeletons";
 import { LandscapeIndiaMap } from "@/components/LandscapeIndiaMap";
 import { LandscapeStateSyncProvider } from "@/components/LandscapeSyncContext";
 import {
@@ -282,13 +283,7 @@ async function LandscapeContent() {
 
 export default function LandscapePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-sm text-[var(--text2)]">
-          Loading landscape analytics...
-        </div>
-      }
-    >
+    <Suspense fallback={<LandscapePageSkeleton />}>
       <LandscapeContent />
     </Suspense>
   );

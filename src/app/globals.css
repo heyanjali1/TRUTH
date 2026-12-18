@@ -381,6 +381,35 @@ body {
   background: var(--blue-xl);
 }
 
+.irei-row-exit {
+  animation: irei-row-out 0.36s ease-in-out forwards;
+}
+
+@keyframes irei-row-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.irei-formula-seg {
+  opacity: 0;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition:
+    transform 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) var(--seg-delay, 0ms),
+    opacity 0.35s ease-out var(--seg-delay, 0ms);
+}
+
+.irei-formula-track.go .irei-formula-seg {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
 /* Slide-In Side Panel (#sheet) */
 .irei-sheet-backdrop {
   position: fixed;
@@ -409,12 +438,34 @@ body {
   padding: 26px;
   overflow-y: auto;
   transform: translateX(100%);
-  transition: transform 0.45s ease-in-out;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   z-index: 51;
 }
 
 .irei-sheet.open {
   transform: none;
+}
+
+.irei-sheet .irei-draw {
+  transition: stroke-dashoffset 0.55s ease-out;
+}
+
+.irei-sheet .irei-area {
+  transition: opacity 0.45s 0.1s ease-out;
+}
+
+.irei-skel {
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--bg-2) 0%, #eef2f6 50%, var(--bg-2) 100%);
+  border: 1px solid var(--border);
+  opacity: 0;
+  animation: irei-skel-in 0.25s ease-out forwards;
+}
+
+@keyframes irei-skel-in {
+  to {
+    opacity: 1;
+  }
 }
 
 /* 3D CSS Book Hero */
@@ -762,6 +813,18 @@ body {
   }
   .irei-seg {
     stroke-dasharray: var(--p, 0) 100 !important;
+  }
+  .irei-row-exit {
+    animation: none !important;
+  }
+  .irei-formula-seg {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .irei-skel {
+    opacity: 1 !important;
+    animation: none !important;
   }
   .irei-cols > div > i {
     height: var(--h, 0%) !important;

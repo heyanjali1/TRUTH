@@ -11,6 +11,7 @@ import React, {
   useState,
 } from "react";
 import { ArrowUpRight, Building2, ExternalLink, MapPin, X } from "lucide-react";
+import { ProfileSheetSkeleton } from "@/components/Skeletons";
 import type { Institution, Researcher } from "@/lib/types";
 import { formatCompactNumber, formatNumber } from "@/lib/utils";
 
@@ -26,25 +27,34 @@ export function CountUp({
   decimals = 0,
   suffix = "",
   className = "",
+  duration = 1100,
+  playOnce = false,
 }: {
   value: number;
   compact?: boolean;
   decimals?: number;
   suffix?: string;
   className?: string;
+  duration?: number;
+  playOnce?: boolean;
 }) {
   const [display, setDisplay] = useState<number>(value);
+  const playedRef = useRef(false);
 
   useEffect(() => {
+    if (playOnce && playedRef.current) {
+      return;
+    }
+    playedRef.current = true;
     if (prefersReducedMotion()) {
       const raf = requestAnimationFrame(() => setDisplay(value));
       return () => cancelAnimationFrame(raf);
     }
     let raf = 0;
     const start = performance.now();
-    const duration = 1100;
+    const safeDuration = Math.max(100, duration);
     const step = (now: number) => {
-      const p = Math.min((now - start) / duration, 1);
+      const p = Math.min((now - start) / safeDuration, 1);
       const eased = 1 - Math.pow(1 - p, 3);
       setDisplay(value * eased);
       if (p < 1) {
@@ -55,7 +65,7 @@ export function CountUp({
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [value]);
+  }, [value, duration, playOnce]);
 
   const formatted = compact
     ? formatCompactNumber(display)
@@ -524,11 +534,7 @@ export function ProfileSheetProvider({ children }: { children: React.ReactNode }
           )}
         </div>
 
-        {loading && (
-          <div className="py-12 text-sm text-[var(--text2)]">
-            Loading real profile metrics...
-          </div>
-        )}
+        {loading && <ProfileSheetSkeleton />}
 
         {!loading && error && (
           <div className="mt-6 rounded-xl border border-[var(--amber)]/30 bg-[var(--amber-l)] p-4 text-xs text-[var(--amber)]">
@@ -537,11 +543,28 @@ export function ProfileSheetProvider({ children }: { children: React.ReactNode }
         )}
 
         {!loading && payload?.type === "researcher" && (
-          <div className="mt-5 space-y-5">
+          <div key={payload.researcher.id} className="mt-5 space-y-5">
             <div>
-              <h2 className="text-2xl font-light tracking-tight text-[var(--text)]">
-                {payload.researcher.full_name}
-              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-2xl font-light tracking-tight text-[var(--text)]">
+                  {payload.researcher.full_name}
+                </h2>
+                {payload.researcher.field_rank !== null ? (
+                  <span
+                    data-sheet-field-rank
+                    className="inline-flex items-center rounded-full bg-[var(--blue-xl)] border border-[var(--blue-l)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--blue-d)] whitespace-nowrap"
+                  >
+                    Field rank #{payload.researcher.field_rank} of {payload.researcher.field_total}
+                  </span>
+                ) : (
+                  <span
+                    data-sheet-field-rank
+                    className="inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-2)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text2)] whitespace-nowrap"
+                  >
+                    Field rank n={payload.researcher.field_total}
+                  </span>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => openInstitutionSheet(payload.researcher.institution_slug)}
@@ -604,25 +627,25 @@ export function ProfileSheetProvider({ children }: { children: React.ReactNode }
               <div className="irei-card p-3.5">
                 <div className="mono-label">h-index</div>
                 <div className="mt-1 text-3xl font-light text-[var(--text)]">
-                  <CountUp value={payload.researcher.h_index} />
+                  <CountUp value={payload.researcher.h_index} duration={520} playOnce />
                 </div>
               </div>
               <div className="irei-card p-3.5">
                 <div className="mono-label">Citations</div>
                 <div className="mt-1 text-3xl font-light text-[var(--text)]">
-                  <CountUp value={payload.researcher.cited_by_count} />
+                  <CountUp value={payload.researcher.cited_by_count} duration={520} playOnce />
                 </div>
               </div>
               <div className="irei-card p-3.5">
                 <div className="mono-label">Works</div>
                 <div className="mt-1 text-3xl font-light text-[var(--text)]">
-                  <CountUp value={payload.researcher.works_count} />
+                  <CountUp value={payload.researcher.works_count} duration={520} playOnce />
                 </div>
               </div>
               <div className="irei-card p-3.5">
                 <div className="mono-label">i10-index</div>
                 <div className="mt-1 text-3xl font-light text-[var(--text)]">
-                  <CountUp value={payload.researcher.i10_index} />
+                  <CountUp value={payload.researcher.i10_index} duration={520} playOnce />
                 </div>
               </div>
             </div>

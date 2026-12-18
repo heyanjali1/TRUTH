@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getFieldsSummary } from "@/lib/data/repository";
 import { PrototypeBanner } from "@/components/PrototypeBanner";
 import { AnimatedBar, CountUp } from "@/components/MotionPrimitives";
+import { FieldsPageSkeleton } from "@/components/Skeletons";
 import { formatCompactNumber, formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -143,13 +144,7 @@ async function FieldsContent() {
 
 export default function FieldsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-sm text-[var(--text2)]">
-          Loading research fields...
-        </div>
-      }
-    >
+    <Suspense fallback={<FieldsPageSkeleton />}>
       <FieldsContent />
     </Suspense>
   );

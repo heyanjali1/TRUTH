@@ -9,6 +9,7 @@ import {
 import { InstitutionFilters } from "@/components/InstitutionFilters";
 import { InstitutionsTableClient } from "@/components/InstitutionsTableClient";
 import { PrototypeBanner } from "@/components/PrototypeBanner";
+import { TablePageSkeleton } from "@/components/Skeletons";
 import { formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -161,13 +162,7 @@ export default function InstitutionsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-sm text-[var(--text2)]">
-          Loading institutions...
-        </div>
-      }
-    >
+    <Suspense fallback={<TablePageSkeleton hasBanner={false} />}>
       <InstitutionsContent searchParams={searchParams} />
     </Suspense>
   );

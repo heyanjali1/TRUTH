@@ -13,6 +13,7 @@ import { getResearcherBySlugOrId } from "@/lib/data/repository";
 import { YearlyTrendChart } from "@/components/Charts";
 import { ResearcherWorksPanel } from "@/components/ResearcherWorksPanel";
 import { PrototypeBanner } from "@/components/PrototypeBanner";
+import { DetailProfileSkeleton } from "@/components/Skeletons";
 import {
   CountUp,
   ResearcherSheetButton,
@@ -527,13 +528,7 @@ export default function ResearcherProfilePage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-sm text-[var(--text2)]">
-          Loading researcher profile...
-        </div>
-      }
-    >
+    <Suspense fallback={<DetailProfileSkeleton />}>
       <ResearcherProfileContent params={params} />
     </Suspense>
   );

@@ -9,6 +9,7 @@ import {
   ProfileSheetProvider,
 } from "@/components/MotionPrimitives";
 import { getConfiguredDataSource } from "@/lib/data/repository";
+import { FooterSkeleton } from "@/components/Skeletons";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -55,13 +56,7 @@ export default function RootLayout({
             <DynamicNavbar />
           </Suspense>
           <PageMotionShell>{children}</PageMotionShell>
-          <Suspense
-            fallback={
-              <footer className="border-t border-[var(--border)] py-8 text-center text-xs text-[var(--text2)]">
-                Loading platform metadata...
-              </footer>
-            }
-          >
+          <Suspense fallback={<FooterSkeleton />}>
             <Footer />
           </Suspense>
         </ProfileSheetProvider>

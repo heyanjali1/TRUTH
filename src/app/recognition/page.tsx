@@ -7,6 +7,7 @@ import {
 } from "@/lib/data/repository";
 import { PrototypeBanner } from "@/components/PrototypeBanner";
 import { ResearcherSheetButton } from "@/components/MotionPrimitives";
+import { RecognitionPageSkeleton } from "@/components/Skeletons";
 
 export const metadata: Metadata = {
   title: "Recognition Programme",
@@ -203,13 +204,7 @@ async function RecognitionContent() {
 
 export default function RecognitionPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-sm text-[var(--text2)]">
-          Loading recognition programme...
-        </div>
-      }
-    >
+    <Suspense fallback={<RecognitionPageSkeleton />}>
       <RecognitionContent />
     </Suspense>
   );

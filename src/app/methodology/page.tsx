@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { AlertTriangle, CheckCircle2, Database, Scale } from "lucide-react";
 import { getSnapshotMeta } from "@/lib/data/repository";
 import { formatDate, formatNumber } from "@/lib/utils";
+import { MethodologyPageSkeleton } from "@/components/Skeletons";
 
 export const metadata: Metadata = {
   title: "Methodology & Standards",
@@ -331,13 +332,7 @@ async function MethodologyContent() {
 
 export default function MethodologyPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-sm text-[var(--text2)]">
-          Loading methodology...
-        </div>
-      }
-    >
+    <Suspense fallback={<MethodologyPageSkeleton />}>
       <MethodologyContent />
     </Suspense>
   );
