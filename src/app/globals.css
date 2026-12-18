@@ -1020,11 +1020,13 @@ body {
   cursor: pointer;
   outline: none;
   pointer-events: all;
+  transform-box: fill-box;
+  transform-origin: center;
   transition: opacity 0.3s ease, transform 0.22s ease;
 }
 
-.lmap-cluster-group:hover circle {
-  transform: scale(1.12);
+.lmap-cluster-group:hover .lmap-city-dot {
+  transform: scale(1.32);
 }
 
 .lmap-cluster-group circle {
