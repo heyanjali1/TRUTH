@@ -85,25 +85,53 @@ async function HomeContent() {
           citations: f.total_citations,
         }))}
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-2)] px-3 py-1 text-[11px] font-mono text-[var(--text2)]">
-          <Database className="h-3.5 w-3.5 text-[var(--blue)]" />
-          <span>
-            {meta.data_source} · Updated {formatDate(meta.last_updated)}
-          </span>
+        <div className="space-y-2.5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-2)] px-3 py-1 text-[11px] font-mono text-[var(--text2)]">
+            <Database className="h-3.5 w-3.5 text-[var(--blue)]" />
+            <span>
+              {meta.data_source} · Updated {formatDate(meta.last_updated)}
+            </span>
+          </div>
+          <div className="irei-truth-eyebrow">TRUTH</div>
         </div>
 
         <h1 className="text-[clamp(34px,4.6vw,60px)] font-light tracking-[-0.04em] leading-[1.06] text-[var(--text)]">
-          <span className="irei-ln">
-            <span style={{ "--l": 0 } as React.CSSProperties}>
-              Tracking Research
+          <span className="sr-only">
+            Tracking Research to Uphold Transparency &amp; Honesty
+          </span>
+          <span aria-hidden="true">
+            <span className="irei-ln">
+              <span style={{ "--l": 0 } as React.CSSProperties}>
+                <span className="irei-acro" style={{ "--ac": 0 } as React.CSSProperties}>
+                  T
+                </span>
+                racking{" "}
+                <span className="irei-acro" style={{ "--ac": 1 } as React.CSSProperties}>
+                  R
+                </span>
+                esearch
+              </span>
             </span>
-          </span>
-          <span className="irei-ln">
-            <span style={{ "--l": 1 } as React.CSSProperties}>to Uphold</span>
-          </span>
-          <span className="irei-ln">
-            <span style={{ "--l": 2 } as React.CSSProperties}>
-              Transparency &amp; Honesty
+            <span className="irei-ln">
+              <span style={{ "--l": 1 } as React.CSSProperties}>
+                to{" "}
+                <span className="irei-acro" style={{ "--ac": 2 } as React.CSSProperties}>
+                  U
+                </span>
+                phold
+              </span>
+            </span>
+            <span className="irei-ln">
+              <span style={{ "--l": 2 } as React.CSSProperties}>
+                <span className="irei-acro" style={{ "--ac": 3 } as React.CSSProperties}>
+                  T
+                </span>
+                ransparency &amp;{" "}
+                <span className="irei-acro" style={{ "--ac": 4 } as React.CSSProperties}>
+                  H
+                </span>
+                onesty
+              </span>
             </span>
           </span>
         </h1>

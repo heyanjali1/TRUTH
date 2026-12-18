@@ -447,6 +447,41 @@ body {
   }
 }
 
+.irei-acro {
+  font-weight: 500;
+  color: var(--text);
+  animation: irei-acro-in 0.38s ease forwards;
+  animation-delay: calc(1.45s + var(--ac, 0) * 0.15s);
+}
+
+@keyframes irei-acro-in {
+  from {
+    color: var(--text);
+  }
+  to {
+    color: var(--blue);
+  }
+}
+
+.irei-truth-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--blue);
+  opacity: 0;
+  transform: translateY(3px);
+  animation: irei-truth-in 0.45s 2.25s ease-out forwards;
+}
+
+@keyframes irei-truth-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .irei-stage {
   position: relative;
   height: 496px;
@@ -703,6 +738,15 @@ body {
   }
   .irei-ln > span {
     transform: none !important;
+  }
+  .irei-acro {
+    color: var(--blue) !important;
+    animation: none !important;
+  }
+  .irei-truth-eyebrow {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
   }
   .irei-gl {
     opacity: 1 !important;
