@@ -449,7 +449,7 @@ body {
 
 .irei-stage {
   position: relative;
-  height: 480px;
+  height: 496px;
   display: grid;
   place-items: center;
 }
@@ -953,18 +953,19 @@ body {
 
 .gb-bg-map-wrap {
   position: absolute;
-  inset: 0;
+  inset: 6px 10px 8px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   pointer-events: none;
   z-index: 0;
 }
 
 .gb-bg-map-svg {
-  width: 78%;
-  height: 86%;
-  opacity: 0.23;
+  width: 96%;
+  height: 96%;
+  opacity: 1;
+  transform: translateY(-2%);
 }
 
 .gb-book-layer {
@@ -1024,7 +1025,7 @@ body {
   width: 0;
   height: 0;
   transform-style: preserve-3d;
-  transform: translate3d(22px, 28px, 0) rotateX(calc(13deg + var(--my, 0) * -6deg))
+  transform: translate3d(34px, 32px, 0) rotateX(calc(13deg + var(--my, 0) * -6deg))
     rotateY(calc(-13deg + var(--mx, 0) * 10deg));
   transition: transform 0.3s ease-out;
 }
@@ -1034,17 +1035,17 @@ body {
 }
 
 .gb-closed .gb-tilt {
-  transform: translate3d(22px, 8px, 0) rotateX(calc(13deg + var(--my, 0) * -6deg))
+  transform: translate3d(34px, 12px, 0) rotateX(calc(13deg + var(--my, 0) * -6deg))
     rotateY(calc(-13deg + var(--mx, 0) * 10deg));
 }
 
 @keyframes gb-rise {
   from {
-    transform: translate3d(22px, 28px, 0) rotateX(calc(13deg + var(--my, 0) * -6deg))
+    transform: translate3d(34px, 32px, 0) rotateX(calc(13deg + var(--my, 0) * -6deg))
       rotateY(calc(-13deg + var(--mx, 0) * 10deg));
   }
   to {
-    transform: translate3d(22px, 8px, 0) rotateX(calc(13deg + var(--my, 0) * -6deg))
+    transform: translate3d(34px, 12px, 0) rotateX(calc(13deg + var(--my, 0) * -6deg))
       rotateY(calc(-13deg + var(--mx, 0) * 10deg));
   }
 }
@@ -1071,8 +1072,8 @@ body {
 }
 
 .gb-bk {
-  --w: 174px;
-  --h: 238px;
+  --w: 168px;
+  --h: 226px;
   position: absolute;
   left: 0;
   top: calc(var(--h) / -2);
@@ -1163,8 +1164,12 @@ body {
   -webkit-backface-visibility: hidden;
 }
 
+.gb-lf > .gb-f {
+  transform: rotateY(0deg) translateZ(1.5px);
+}
+
 .gb-lf > .gb-b {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1.5px);
 }
 
 /* Clipped refracted India dot-grid copy inside each glass leaf */
@@ -1187,15 +1192,15 @@ body {
   transition: transform 0.25s ease-out;
 }
 
-/* Glass Cover Slab */
+/* Glass Cover Slab (rich high-opacity frosted backing so interior leaves never show through) */
 .gb-cv {
   overflow: hidden;
   border-radius: 3px 9px 9px 3px;
   background: linear-gradient(
     142deg,
-    rgba(220, 235, 250, 0.22) 0%,
-    rgba(0, 103, 192, 0.28) 54%,
-    rgba(0, 44, 92, 0.56) 100%
+    rgba(16, 52, 98, 0.96) 0%,
+    rgba(8, 32, 68, 0.98) 54%,
+    rgba(4, 19, 44, 0.99) 100%
   );
   border: 1px solid rgba(255, 255, 255, 0.52);
   box-shadow:
@@ -1322,14 +1327,14 @@ body {
 .gb-cvb {
   overflow: hidden;
   border-radius: 9px 3px 3px 9px;
-  background: linear-gradient(155deg, rgba(10, 34, 68, 0.84), rgba(5, 20, 44, 0.92));
+  background: linear-gradient(155deg, rgba(10, 34, 68, 0.97), rgba(5, 20, 44, 0.99));
   border: 1px solid rgba(255, 255, 255, 0.26);
 }
 
-/* Frosted Glass Leaves */
+/* Frosted Glass Leaves (opaque dark glass backing prevents cross-page text bleed-through) */
 .gb-pg {
   overflow: hidden;
-  background: linear-gradient(155deg, rgba(10, 32, 64, 0.84), rgba(5, 20, 44, 0.92));
+  background: linear-gradient(155deg, rgba(10, 32, 64, 0.97), rgba(5, 20, 44, 0.99));
   border: 1px solid rgba(255, 255, 255, 0.26);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   color: var(--white);
@@ -1340,7 +1345,7 @@ body {
 }
 
 .gb-pg.l {
-  background: linear-gradient(205deg, rgba(10, 32, 64, 0.84), rgba(5, 20, 44, 0.92));
+  background: linear-gradient(205deg, rgba(10, 32, 64, 0.97), rgba(5, 20, 44, 0.99));
   border-radius: 7px 2px 2px 7px;
 }
 
@@ -1487,7 +1492,7 @@ body {
 }
 
 .gb-static .gb-tilt {
-  transform: translate3d(22px, 8px, 0) rotateX(13deg) rotateY(-13deg);
+  transform: translate3d(34px, 12px, 0) rotateX(13deg) rotateY(-13deg);
 }
 
 .gb-static .gb-bk {
@@ -1518,9 +1523,15 @@ body {
 }
 
 @media (max-width: 900px) {
+  .irei-stage {
+    height: 510px;
+  }
+  .gb-tilt {
+    transform: translate3d(24px, -6px, 0) rotateX(13deg) rotateY(-13deg);
+  }
   .gb-bk {
-    --w: 148px;
-    --h: 204px;
+    --w: 144px;
+    --h: 196px;
   }
   .gb-cv {
     padding: 14px;
@@ -1538,12 +1549,15 @@ body {
 }
 
 @media (max-width: 767px) {
+  .irei-stage {
+    height: 470px;
+  }
   .gb-bk {
-    --w: 136px;
-    --h: 190px;
+    --w: 122px;
+    --h: 170px;
   }
   .gb-tilt {
-    transform: translate3d(0, 6px, 0) rotateX(12deg) rotateY(-12deg) !important;
+    transform: translate3d(0, -10px, 0) rotateX(12deg) rotateY(-12deg) !important;
   }
   .gb-float,
   .gb-bk,

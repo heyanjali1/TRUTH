@@ -276,22 +276,22 @@ export function HeroBook({
 
         {/* Floating Glass Card 2: Total Citations + Real Works Sparkline */}
         <div
-          className="irei-gl hidden md:block top-2 left-0 w-[190px]"
-          style={{ "--k": -12 } as React.CSSProperties}
+          className="irei-gl hidden md:block top-0 left-0 w-[212px]"
+          style={{ "--k": -12, padding: "10px 13px" } as React.CSSProperties}
         >
           <div className="mono-label text-[10px]">Total citations</div>
-          <div className="text-2xl font-light tracking-tight text-[var(--text)] mb-1">
+          <div className="text-2xl font-light tracking-tight text-[var(--text)] mb-0.5">
             <CountUp value={totalCitations} />
           </div>
-          <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--text2)] mb-0.5">
-            Works / year ({firstYear}–{lastYear})
+          <div className="font-mono text-[8.5px] whitespace-nowrap tracking-normal text-[var(--text2)] mb-0.5">
+            Publications per year, {firstYear} to {lastYear}
           </div>
           <AnimatedLineChart
             points={yearlyWorks}
-            width={160}
-            height={38}
+            width={182}
+            height={32}
             valueUnit="works"
-            ariaLabel="Works per year sparkline"
+            ariaLabel={`Publications per year, ${firstYear} to ${lastYear}`}
           />
         </div>
 

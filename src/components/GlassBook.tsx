@@ -114,6 +114,26 @@ export function GlassBookStage({
           >
             <circle cx="2" cy="2" r="1.1" fill="rgba(145, 200, 248, 0.72)" />
           </pattern>
+          <pattern
+            id="gb-bg-dot-grid"
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle cx="2" cy="2" r="1.05" fill="rgba(150, 206, 252, 0.24)" />
+          </pattern>
+          <g id="gb-india-bg-shape">
+            {INDIA_MAP_GEOMETRY.regions.map((region) => (
+              <path
+                key={`bg-${region.code}`}
+                d={region.d}
+                fill="url(#gb-bg-dot-grid)"
+                stroke="rgba(176, 220, 255, 0.42)"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </g>
           <g id="gb-india-dot-shape">
             {INDIA_MAP_GEOMETRY.regions.map((region) => (
               <path
@@ -144,14 +164,14 @@ export function GlassBookStage({
     <div className={`gb-panel ${stageStateClass}`}>
       {sharedDefs}
 
-      {/* Single faint dot-grid India outline behind the book (15-25% opacity blue) */}
+      {/* Recognisable full India outline behind the book (1px line at ~42% opacity + 24% dot fill) */}
       <div className="gb-bg-map-wrap" aria-hidden="true">
         <svg
           viewBox={INDIA_MAP_GEOMETRY.viewBox}
           className="gb-bg-map-svg"
-          preserveAspectRatio="xMidYMid meet"
+          preserveAspectRatio="xMidYMin meet"
         >
-          <use href="#gb-india-dot-shape" />
+          <use href="#gb-india-bg-shape" />
         </svg>
       </div>
 
@@ -206,11 +226,11 @@ export function GlassBookStage({
                       ariaLabel="Publications per year"
                     />
                   </div>
-                  <div className="flex items-baseline justify-between gap-2 pt-1 border-t border-white/15">
-                    <span className="font-mono text-[10px] font-normal text-white/85">
+                  <div className="flex items-baseline justify-between gap-1 pt-1 border-t border-white/15">
+                    <span className="font-mono text-[8.5px] sm:text-[9.5px] font-normal text-white/85 whitespace-nowrap">
                       {firstYear}–{lastYear}
                     </span>
-                    <span className="font-mono text-[11px] font-medium text-[#cfe6fc]">
+                    <span className="font-mono text-[8.5px] sm:text-[10px] font-medium text-[#cfe6fc] whitespace-nowrap">
                       {contentReady || isStaticFallback ? (
                         <CountUp
                           key={`works-cu-${runKey}`}
@@ -239,7 +259,7 @@ export function GlassBookStage({
                   } as React.CSSProperties
                 }
               >
-                <div className="gb-cv">
+                <div className="gb-f gb-cv">
                   <div className="gb-refract-clip" aria-hidden="true">
                     <svg
                       viewBox={INDIA_MAP_GEOMETRY.viewBox}
@@ -251,7 +271,6 @@ export function GlassBookStage({
                   </div>
                   <div className="gb-spec" aria-hidden="true" />
                   <div className="gb-sweep" aria-hidden="true" />
-                  <div className="gb-slab-edge" aria-hidden="true" />
                   {ripples.map((r) => (
                     <span
                       key={r.id}
@@ -296,7 +315,7 @@ export function GlassBookStage({
                   } as React.CSSProperties
                 }
               >
-                <div className="gb-pg">
+                <div className="gb-f gb-pg">
                   <div className="gb-refract-clip" aria-hidden="true">
                     <svg
                       viewBox={INDIA_MAP_GEOMETRY.viewBox}
@@ -342,7 +361,7 @@ export function GlassBookStage({
                   } as React.CSSProperties
                 }
               >
-                <div className="gb-pg">
+                <div className="gb-f gb-pg">
                   <div className="gb-refract-clip" aria-hidden="true">
                     <svg
                       viewBox={INDIA_MAP_GEOMETRY.viewBox}
