@@ -146,8 +146,8 @@ const METRIC_LABELS: Record<MapMetric, string> = {
   citations: "Cohort citations",
 };
 
-// Light mode 5 distinct blue steps (>= 4.5:1 contrast with dark text on 0-2, white on 3-4)
-const LIGHT_STEPS = ["#cde3f8", "#94c5f0", "#5ba4e5", "#0067c0", "#003a6e"] as const;
+// Light mode 5 single-hue blue steps (~14-17% HSL lightness gap per step; >= 4.5:1 contrast with dark text on 0-2, white on 3-4)
+const LIGHT_STEPS = ["#bad8f5", "#7cb5ea", "#3b8cd6", "#0064bd", "#003a6e"] as const;
 // Night mode 5 distinct blue-to-cyan steps (higher = brighter, >= 4.5:1 contrast with white on 0-2, dark ink on 3-4)
 const NIGHT_STEPS = [
   "#0e3662",
@@ -406,6 +406,10 @@ function InteractiveResearchMap({
       setCountRunKey((k) => k + 1);
       return;
     }
+    setHoveredCityName(null);
+    setHoveredCluster(null);
+    setHoveredMapRegion(null);
+    setTooltipPos(null);
     setLoadPhase("idle");
     setStep4Ready(false);
     setReplayKey((k) => k + 1);
@@ -415,20 +419,27 @@ function InteractiveResearchMap({
         const t1 = window.setTimeout(() => {
           setStep4Ready(true);
           setCountRunKey((k) => k + 1);
-        }, 1250);
+        }, 4100);
         const t2 = window.setTimeout(() => {
           setLoadPhase("settled");
-        }, 2150);
+        }, 4500);
         loadTimersRef.current.push(t1, t2);
       });
       loadTimersRef.current.push(raf2 as unknown as number);
     });
     loadTimersRef.current.push(raf1 as unknown as number);
-  }, [clearLoadTimers, prefersReduced]);
+  }, [clearLoadTimers, prefersReduced, setHoveredMapRegion]);
+
+  function skipLoadSequence() {
+    clearLoadTimers();
+    setLoadPhase("settled");
+    setStep4Ready(true);
+    setCountRunKey((k) => k + 1);
+  }
 
   useEffect(() => clearLoadTimers, [clearLoadTimers]);
 
-  // IntersectionObserver: trigger load once + pause animations when offscreen
+  // IntersectionObserver: trigger 4.5s forming sequence once at ~30% visibility + pause offscreen
   useEffect(() => {
     const el = cardRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
@@ -446,16 +457,47 @@ function InteractiveResearchMap({
         const entry = entries[0];
         if (!entry) return;
         setIsOffscreen(!entry.isIntersecting);
-        if (entry.isIntersecting && !hasPlayedOnceRef.current) {
+        const visibleEnough =
+          entry.intersectionRatio >= 0.3 ||
+          (entry.isIntersecting &&
+            entry.boundingClientRect.height > window.innerHeight * 0.85 &&
+            entry.intersectionRatio >= 0.2);
+        if (visibleEnough && !hasPlayedOnceRef.current) {
           hasPlayedOnceRef.current = true;
           playLoadSequence();
         }
       },
-      { threshold: [0.05] }
+      { threshold: [0.05, 0.2, 0.3] }
     );
     obs.observe(el);
     return () => obs.disconnect();
   }, [playLoadSequence]);
+
+  // Radial forming wave metadata (center of India outwards, 60ms stagger, 30-60px drift)
+  const stateFormMeta = useMemo(() => {
+    const mapCenterX = 285;
+    const mapCenterY = 335;
+    const items = INDIA_MAP_GEOMETRY.regions.map((r) => {
+      const dx = r.cx - mapCenterX;
+      const dy = r.cy - mapCenterY;
+      const dist = Math.hypot(dx, dy);
+      return { name: r.name, dx, dy, dist };
+    });
+    const maxDist = Math.max(...items.map((it) => it.dist), 1);
+    const sorted = [...items].sort((a, b) => a.dist - b.dist);
+    const out = new Map<string, { delay: number; tx: number; ty: number }>();
+    sorted.forEach((it, rank) => {
+      const mag = 30 + (it.dist / maxDist) * 30;
+      const ux = it.dist > 1 ? it.dx / it.dist : 0;
+      const uy = it.dist > 1 ? it.dy / it.dist : 1;
+      out.set(it.name, {
+        delay: 0.8 + rank * 0.06,
+        tx: Math.round(ux * mag * 10) / 10,
+        ty: Math.round(uy * mag * 10) / 10,
+      });
+    });
+    return out;
+  }, []);
 
   // Filter records by broad field
   const filteredRecords = useMemo(() => {
@@ -1630,12 +1672,13 @@ function InteractiveResearchMap({
         ? "institutions"
         : "citations";
 
+  const isFormingLocked = loadPhase !== "settled";
   const stageAnimClass =
     loadPhase === "idle"
-      ? ""
+      ? "lmap-idle"
       : loadPhase === "go"
-        ? "map-go"
-        : "map-go irei-map-settled";
+        ? "lmap-forming"
+        : "lmap-settled";
 
   const txPct = (pan.x / LOGICAL_W) * 100;
   const tyPct = (pan.y / LOGICAL_H) * 100;
@@ -2129,23 +2172,41 @@ function InteractiveResearchMap({
               </svg>
             )}
 
-            {/* Top-left "Back to India" button when zoomed or state open */}
-            {(hasOpenState || selectedCityName || zoom > 1.05) && (
+            {/* Top-left Skip animation button (during 4.5s forming) OR "Back to India" button */}
+            {isFormingLocked ? (
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  resetToIndia();
+                  skipLoadSequence();
                 }}
-                className={`absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm cursor-pointer transition-colors ${
+                data-testid="map-skip-btn"
+                className={`absolute top-3 left-3 z-20 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-medium shadow-sm cursor-pointer transition-colors ${
                   nightMode
-                    ? "border-[#58c2f8]/50 bg-[#051a34]/95 text-white hover:bg-[#0b2a4f]"
-                    : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
+                    ? "border-[#58c2f8]/45 bg-[#051a34]/95 text-[#cfe6fc] hover:text-white"
+                    : "border-[var(--border-strong)] bg-[var(--white)]/95 text-[var(--text2)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
                 }`}
               >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to India
+                Skip
               </button>
+            ) : (
+              (hasOpenState || selectedCityName || zoom > 1.05) && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    resetToIndia();
+                  }}
+                  className={`absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm cursor-pointer transition-colors ${
+                    nightMode
+                      ? "border-[#58c2f8]/50 bg-[#051a34]/95 text-white hover:bg-[#0b2a4f]"
+                      : "border-[var(--border-strong)] bg-[var(--white)] text-[var(--text)] hover:border-[var(--blue)] hover:text-[var(--blue)]"
+                  }`}
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back to India
+                </button>
+              )
             )}
 
             {/* Top-right Zoom Controls (+, -, Reset) */}
@@ -2255,7 +2316,9 @@ function InteractiveResearchMap({
                   viewBox={INDIA_MAP_GEOMETRY.viewBox}
                   role="img"
                   aria-label={`Interactive choropleth map of India showing ${METRIC_LABELS[metric]} across Indian states and cities`}
-                  className="w-full h-full block"
+                  className={`w-full h-full block ${
+                    isFormingLocked ? "pointer-events-none" : ""
+                  }`}
                 >
                   <defs>
                     <pattern
@@ -2310,7 +2373,7 @@ function InteractiveResearchMap({
                   {!hasOpenState && (
                     <g
                       aria-hidden="true"
-                      className="pointer-events-none"
+                      className="pointer-events-none lmap-form-underlayer"
                       transform="translate(0, 4.5)"
                     >
                       {INDIA_MAP_GEOMETRY.regions.map((region) => (
@@ -2328,13 +2391,15 @@ function InteractiveResearchMap({
                     </g>
                   )}
 
-                  {/* Subtle Outer India Silhouette (--blue-darker low opacity) */}
+                  {/* Subtle Outer India Silhouette (--blue-darker low opacity; draws 0..1.0s on load) */}
                   <g className="pointer-events-none">
                     {INDIA_MAP_GEOMETRY.regions.map((region) => (
                       <path
                         key={`sil-${region.code}`}
                         d={region.d}
+                        pathLength={1}
                         fill="none"
+                        className="lmap-form-outline"
                         stroke={
                           nightMode
                             ? "rgba(88, 194, 248, 0.35)"
@@ -2370,7 +2435,7 @@ function InteractiveResearchMap({
 
                   {/* Filled State Polygons (non-selected drawn first, selected lifted last) */}
                   {[false, true].map((drawSelectedPass) =>
-                    INDIA_MAP_GEOMETRY.regions.map((region, idx) => {
+                    INDIA_MAP_GEOMETRY.regions.map((region) => {
                       const isSel = selectedStateSet.has(region.name);
                       if (isSel !== drawSelectedPass) return null;
 
@@ -2384,11 +2449,17 @@ function InteractiveResearchMap({
                         : "url(#lmap-no-data-hatch)";
 
                       const isHov =
+                        !isFormingLocked &&
                         hoveredMapRegion === region.name &&
                         !hoveredCityName &&
                         !hoveredCluster;
                       const fadedOut = hasOpenState && !isSel;
                       const stateElev = stateElevMap.get(region.name) ?? 0;
+                      const formMeta = stateFormMeta.get(region.name) ?? {
+                        delay: 0.8,
+                        tx: 0,
+                        ty: 30,
+                      };
 
                       const ariaDesc =
                         resCount === 0
@@ -2400,17 +2471,19 @@ function InteractiveResearchMap({
                       return (
                         <g
                           key={region.name}
-                          tabIndex={0}
+                          tabIndex={isFormingLocked ? -1 : 0}
                           role="button"
                           aria-label={ariaDesc}
                           aria-pressed={isSel}
                           onPointerEnter={(e) => {
+                            if (isFormingLocked) return;
                             setHoveredCityName(null);
                             setHoveredCluster(null);
                             setHoveredMapRegion(region.name);
                             updateTooltipFromPointer(e.clientX, e.clientY);
                           }}
                           onPointerMove={(e) => {
+                            if (isFormingLocked) return;
                             if (hoveredMapRegion !== region.name || hoveredCityName || hoveredCluster) {
                               setHoveredCityName(null);
                               setHoveredCluster(null);
@@ -2423,14 +2496,19 @@ function InteractiveResearchMap({
                               prev === region.name ? null : prev
                             );
                           }}
-                          onFocus={() => setHoveredMapRegion(region.name)}
+                          onFocus={() => {
+                            if (!isFormingLocked) setHoveredMapRegion(region.name);
+                          }}
                           onBlur={() =>
                             setHoveredMapRegion((prev) =>
                               prev === region.name ? null : prev
                             )
                           }
-                          onClick={(e) => handleStateClick(e, region.name)}
+                          onClick={(e) => {
+                            if (!isFormingLocked) handleStateClick(e, region.name);
+                          }}
                           onKeyDown={(e) => {
+                            if (isFormingLocked) return;
                             if (e.key === "Enter" || e.key === " ") {
                               e.preventDefault();
                               openSingleState(region.name);
@@ -2449,22 +2527,19 @@ function InteractiveResearchMap({
                           style={
                             {
                               "--state-elev": `${-stateElev}px`,
+                              "--form-delay": `${formMeta.delay.toFixed(3)}s`,
+                              "--form-tx": `${formMeta.tx}px`,
+                              "--form-ty": `${formMeta.ty}px`,
                               opacity: fadedOut ? 0.2 : 1,
                             } as React.CSSProperties
                           }
                         >
                           <path
                             d={region.d}
-                            pathLength={1}
                             strokeLinejoin="round"
-                            className="irei-map-path lmap-state-fill"
+                            className="lmap-state-fill"
                             style={
                               {
-                                "--draw-delay": `${(idx * 0.01).toFixed(3)}s`,
-                                "--fill-delay": `${(
-                                  0.35 +
-                                  (cls ? cls.index : 0) * 0.1
-                                ).toFixed(3)}s`,
                                 fill: fillColor,
                                 stroke: isSel
                                   ? "#c25410"
@@ -2521,12 +2596,13 @@ function InteractiveResearchMap({
                     </g>
                   )}
 
-                  {/* Merged Nearby-City Dots (plain dots with NO number inside; expand on zoom or click) */}
+                  {/* Merged Nearby-City Dots (plain --blue-darker with 1.5px white ring; size-only distinction) */}
                   {!hasOpenState && visibleClusters.length > 0 && (
                     <g>
-                      {visibleClusters.map((cl) => {
+                      {visibleClusters.map((cl, idx) => {
                         const elev = (cl.stateName ? stateElevMap.get(cl.stateName) : 0) ?? 0;
                         const r = cl.radius * invZ;
+                        const dotDelay = 3.8 + (idx % 12) * 0.025;
                         return (
                           <g
                             key={cl.id}
@@ -2534,15 +2610,19 @@ function InteractiveResearchMap({
                           >
                             <g
                               role="button"
-                              tabIndex={0}
+                              tabIndex={isFormingLocked ? -1 : 0}
                               aria-label={`${cl.totalInstitutions} institutions in ${cl.count} cities (${cl.cities
                                 .slice(0, 3)
                                 .map((c) => c.city)
                                 .join(", ")}). Click to zoom and split.`}
-                              className={`lmap-cluster-group ${
-                                loadPhase === "go" ? "lmap-city-pulse" : ""
-                              }`}
+                              className="lmap-cluster-group"
+                              style={
+                                {
+                                  "--dot-delay": `${dotDelay.toFixed(3)}s`,
+                                } as React.CSSProperties
+                              }
                               onPointerEnter={(e) => {
+                                if (isFormingLocked) return;
                                 e.stopPropagation();
                                 setHoveredCityName(null);
                                 setHoveredMapRegion(null);
@@ -2550,6 +2630,7 @@ function InteractiveResearchMap({
                                 updateTooltipFromPointer(e.clientX, e.clientY);
                               }}
                               onPointerMove={(e) => {
+                                if (isFormingLocked) return;
                                 e.stopPropagation();
                                 if (hoveredCluster?.id !== cl.id) {
                                   setHoveredCityName(null);
@@ -2563,8 +2644,11 @@ function InteractiveResearchMap({
                                   prev?.id === cl.id ? null : prev
                                 );
                               }}
-                              onClick={(e) => handleClusterClick(e, cl)}
+                              onClick={(e) => {
+                                if (!isFormingLocked) handleClusterClick(e, cl);
+                              }}
                               onKeyDown={(e) => {
+                                if (isFormingLocked) return;
                                 if (e.key === "Enter" || e.key === " ") {
                                   e.preventDefault();
                                   zoomAtPoint(
@@ -2585,22 +2669,11 @@ function InteractiveResearchMap({
                               <circle
                                 cx={0}
                                 cy={0}
-                                r={r * 1.75}
-                                className="pointer-events-none"
-                                fill={
-                                  nightMode
-                                    ? "rgba(143, 216, 255, 0.2)"
-                                    : "rgba(0, 103, 192, 0.14)"
-                                }
-                              />
-                              <circle
-                                cx={0}
-                                cy={0}
                                 r={r}
                                 className="lmap-city-dot"
-                                fill={nightMode ? "#7fd6ff" : "#004c8c"}
-                                stroke={nightMode ? "#041528" : "#ffffff"}
-                                strokeWidth={1.3 * invZ}
+                                fill="var(--blue-darker)"
+                                stroke="#ffffff"
+                                strokeWidth={1.5 * invZ}
                               />
                             </g>
                           </g>
@@ -2609,9 +2682,9 @@ function InteractiveResearchMap({
                     </g>
                   )}
 
-                  {/* City Nodes (12 largest at default zoom; progressive reveal when zoomed or state open) */}
+                  {/* City Nodes (solid --blue-darker with 1.5px white ring; one unified dot style) */}
                   <g>
-                    {visibleCityNodes.map((node) => {
+                    {visibleCityNodes.map((node, idx) => {
                       const inSelectedState =
                         node.stateName !== null && selectedStateSet.has(node.stateName);
                       const isCitySel = selectedCityName === node.city;
@@ -2623,6 +2696,7 @@ function InteractiveResearchMap({
 
                       const dotRadius =
                         node.radius * invZ * (isCitySel ? 1.25 : 1);
+                      const dotDelay = 3.84 + (idx % 12) * 0.025;
 
                       return (
                         <g
@@ -2631,9 +2705,10 @@ function InteractiveResearchMap({
                         >
                           <g
                             role="button"
-                            tabIndex={inSelectedState ? 0 : -1}
+                            tabIndex={!isFormingLocked && inSelectedState ? 0 : -1}
                             aria-label={`${node.city}: ${node.institutions.length} institutions, ${node.researchers} researchers`}
                             onPointerEnter={(e) => {
+                              if (isFormingLocked) return;
                               e.stopPropagation();
                               setHoveredCluster(null);
                               setHoveredCityName(node.city);
@@ -2641,6 +2716,7 @@ function InteractiveResearchMap({
                               updateTooltipFromPointer(e.clientX, e.clientY);
                             }}
                             onPointerMove={(e) => {
+                              if (isFormingLocked) return;
                               e.stopPropagation();
                               if (hoveredCityName !== node.city) {
                                 setHoveredCluster(null);
@@ -2654,23 +2730,28 @@ function InteractiveResearchMap({
                                 prev === node.city ? null : prev
                               );
                             }}
-                            onClick={(e) => handleCityClick(e, node)}
+                            onClick={(e) => {
+                              if (!isFormingLocked) handleCityClick(e, node);
+                            }}
                             className={`lmap-city-group ${
-                              hoveredCityName === node.city ? "is-hovered" : ""
+                              !isFormingLocked && hoveredCityName === node.city
+                                ? "is-hovered"
+                                : ""
                             } ${
                               hasOpenState && inSelectedState
                                 ? "lmap-city-open-in"
-                                : loadPhase === "go" && !hasOpenState
-                                  ? "lmap-city-pulse"
-                                  : ""
+                                : ""
                             }`}
-                            style={{
-                              opacity: dimmed ? 0.16 : 1,
-                              animationDelay:
-                                hasOpenState && inSelectedState
-                                  ? `${Math.min(node.staggerIdx, 20) * 60}ms`
-                                  : undefined,
-                            }}
+                            style={
+                              {
+                                opacity: dimmed ? 0.16 : 1,
+                                "--dot-delay": `${dotDelay.toFixed(3)}s`,
+                                animationDelay:
+                                  hasOpenState && inSelectedState
+                                    ? `${Math.min(node.staggerIdx, 20) * 60}ms`
+                                    : undefined,
+                              } as React.CSSProperties
+                            }
                           >
                             {/* Generous invisible hit area */}
                             <circle
@@ -2682,30 +2763,11 @@ function InteractiveResearchMap({
                             <circle
                               cx={0}
                               cy={0}
-                              r={dotRadius * 1.95}
-                              className="pointer-events-none"
-                              fill={
-                                isCitySel
-                                  ? "rgba(194, 84, 16, 0.28)"
-                                  : nightMode
-                                    ? "rgba(143, 216, 255, 0.24)"
-                                    : "rgba(0, 103, 192, 0.16)"
-                              }
-                            />
-                            <circle
-                              cx={0}
-                              cy={0}
                               r={dotRadius}
                               className="lmap-city-dot"
-                              fill={
-                                isCitySel
-                                  ? "#c25410"
-                                  : nightMode
-                                    ? "#8fd8ff"
-                                    : "#003a6e"
-                              }
-                              stroke={nightMode ? "#041528" : "#ffffff"}
-                              strokeWidth={1.3 * invZ}
+                              fill={isCitySel ? "#c25410" : "var(--blue-darker)"}
+                              stroke="#ffffff"
+                              strokeWidth={1.5 * invZ}
                             />
                           </g>
                         </g>
@@ -2816,9 +2878,9 @@ function InteractiveResearchMap({
                   <>
                     <div className="font-bold flex items-center gap-1.5">
                       <span
-                        className="h-2.5 w-2.5 rounded-full shrink-0"
+                        className="h-2.5 w-2.5 rounded-full border border-white shrink-0"
                         style={{
-                          backgroundColor: nightMode ? "#8fd8ff" : "#003a6e",
+                          backgroundColor: "var(--blue-darker)",
                         }}
                       />
                       {hoveredCity.city}
@@ -3020,7 +3082,7 @@ function InteractiveResearchMap({
                   <span
                     className="h-2.5 w-2.5 rounded-full border border-white ring-1 ring-black/15"
                     style={{
-                      backgroundColor: nightMode ? "#8fd8ff" : "#003a6e",
+                      backgroundColor: "var(--blue-darker)",
                     }}
                   />
                   City node (size = researchers)

@@ -1,0 +1,3802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRUTH — Tracking Research to Uphold Transparency &amp; Honesty | ICARE Academic Integrity Rankings 2026</title>
+<meta name="description" content="TRUTH (Tracking Research to Uphold Transparency &amp; Honesty) — ICARE academic integrity rankings for Indian research institutions.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:    #0067c0;
+  --blue-d:  #004c8c;
+  --blue-xl: #f1f7fd;
+  --blue-l:  #dcebfa;
+  --blue-darker: #003a6e;
+  --red:     #b8332a;
+  --red-l:   #fbeeec;
+  --orange:  #c25410;
+  --orange-l:#fdf4ec;
+  --amber:   #8f6906;
+  --amber-l: #fcf6e7;
+  --green:   #137333;
+  --green-l: #e2f1e4;
+  --text:    #1b1d1f;
+  --text2:   #555a60;
+  --text3:   #8b9099;
+  --border:  #e7e9ec;
+  --border-strong:#d8dbe0;
+  --bg:      #f6f7f9;
+  --bg-2:    #fafbfc;
+  --white:   #ffffff;
+  --font:    'Plus Jakarta Sans','Segoe UI','Inter',system-ui,-apple-system,sans-serif;
+  --mono:    'JetBrains Mono','Consolas','Courier New',monospace;
+  --max:     1180px;
+  --nav-h:   56px;
+  --shadow-sm: 0 1px 2px rgba(15,23,42,0.04), 0 1px 1px rgba(15,23,42,0.03);
+  --shadow-md: 0 4px 14px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.04);
+  --shadow-lg: 0 16px 40px rgba(15,23,42,0.10), 0 4px 12px rgba(15,23,42,0.06);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font);color:var(--text);background:var(--white);line-height:1.5;overflow-x:hidden;}
+
+/* ─── NAV ─────────────────────────────────── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:999;
+  height:var(--nav-h);
+  background:rgba(255,255,255,0.94);
+  backdrop-filter:saturate(180%) blur(12px);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{
+  max-width:var(--max);margin:0 auto;height:100%;
+  display:flex;align-items:center;padding:0 32px;gap:0;
+}
+.nav-logo{display:flex;align-items:center;gap:11px;text-decoration:none;margin-right:44px;flex-shrink:0;}
+.nav-logo-icon{
+  width:32px;height:32px;
+  background:linear-gradient(160deg,#1e83d9 0%,#0067c0 55%,#004c8c 100%);
+  border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;flex-shrink:0;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.25) inset,
+    0 -1px 0 rgba(0,0,0,0.08) inset,
+    0 1px 3px rgba(0,76,140,.35);
+  position:relative;
+}
+.nav-logo-icon svg{display:block;}
+.nav-logo-name{font-size:14px;font-weight:700;color:var(--text);line-height:1;letter-spacing:-.2px;}
+.nav-logo-sub{font-size:10px;color:var(--text3);font-weight:500;display:block;margin-top:2px;letter-spacing:.3px;}
+.nav-links{display:flex;gap:0;list-style:none;flex:1;}
+.nav-links a{
+  font-size:13px;font-weight:500;color:var(--text2);
+  text-decoration:none;padding:0 14px;height:var(--nav-h);
+  display:flex;align-items:center;border-bottom:2px solid transparent;
+  transition:color .12s,border-color .12s;white-space:nowrap;
+}
+.nav-links a:hover{color:var(--blue);}
+.nav-links a.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600;}
+.nav-end{display:flex;gap:8px;align-items:center;margin-left:auto;}
+.btn-nav-ghost{
+  font-family:var(--font);font-size:13px;font-weight:500;
+  padding:7px 16px;border:1px solid var(--border-strong);border-radius:4px;
+  background:transparent;color:var(--text2);cursor:pointer;text-decoration:none;
+  transition:all .12s;
+}
+.btn-nav-ghost:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-xl);}
+.btn-nav-blue{
+  font-family:var(--font);font-size:13px;font-weight:600;
+  padding:7px 16px;border:none;border-radius:4px;
+  background:var(--blue);color:#fff;cursor:pointer;text-decoration:none;
+  transition:background .12s,transform .12s;
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 1px 2px rgba(0,103,192,.25);
+}
+.btn-nav-blue:hover{background:var(--blue-d);}
+
+/* ─── HERO ────────────────────────────────── */
+.hero{
+  padding:calc(var(--nav-h) + 72px) 32px 72px;
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.hero-bg-glow{
+  position:absolute;pointer-events:none;
+  top:-100px;right:-80px;width:500px;height:500px;
+  background:radial-gradient(circle,rgba(0,120,212,0.06) 0%,transparent 65%);
+}
+.hero-bg-glow2{
+  position:absolute;pointer-events:none;
+  bottom:-60px;left:-60px;width:400px;height:400px;
+  background:radial-gradient(circle,rgba(0,120,212,0.04) 0%,transparent 65%);
+}
+.hero-inner{
+  max-width:var(--max);margin:0 auto;
+  display:grid;grid-template-columns:1fr 460px;gap:56px;
+  align-items:center;position:relative;z-index:1;
+}
+/* LEFT */
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:11px;font-weight:700;color:var(--blue);
+  letter-spacing:1.6px;text-transform:uppercase;margin-bottom:24px;
+  padding:5px 11px 5px 9px;background:var(--blue-xl);border:1px solid var(--blue-l);
+  border-radius:100px;
+}
+.hero-eyebrow-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 8px rgba(184,51,42,0.5);
+  animation:blink 2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 8px rgba(184,51,42,0.5);}50%{opacity:.35;box-shadow:none;}}
+.hero h1{
+  font-size:clamp(36px,4.6vw,56px);font-weight:800;line-height:1.05;
+  letter-spacing:-2.2px;color:var(--text);margin-bottom:22px;
+}
+.hero h1 .h1-dim{font-weight:300;color:var(--text3);letter-spacing:-1.5px;}
+.hero h1 .h1-red{color:var(--blue-d);font-weight:800;}
+.hero-crisis{
+  display:flex;align-items:flex-start;gap:12px;
+  background:linear-gradient(135deg,#fef7f6 0%,#fdf0ee 100%);
+  border:1px solid #f5d4ce;
+  border-left:3px solid var(--red);
+  border-radius:0 6px 6px 0;
+  padding:14px 18px;margin-bottom:32px;
+}
+.hero-crisis-icon{font-size:17px;flex-shrink:0;margin-top:1px;}
+.hero-crisis-text{font-size:13.5px;color:var(--text2);line-height:1.65;font-weight:400;}
+.hero-crisis-text strong{color:var(--text);font-weight:700;}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:48px;}
+.btn-primary{
+  font-family:var(--font);font-size:14px;font-weight:600;
+  padding:13px 28px;background:var(--blue);color:#fff;
+  border:none;border-radius:4px;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:background .12s,transform .12s,box-shadow .12s;
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 2px 6px rgba(0,103,192,.22);
+}
+.btn-primary:hover{background:var(--blue-d);transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 6px 14px rgba(0,103,192,.28);}
+.btn-primary .arr{transition:transform .15s;}
+.btn-primary:hover .arr{transform:translateX(3px);}
+.btn-secondary{
+  font-family:var(--font);font-size:14px;font-weight:500;
+  padding:13px 28px;background:transparent;color:var(--blue);
+  border:1px solid var(--border-strong);border-radius:4px;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:all .12s;
+}
+.btn-secondary:hover{background:var(--blue-xl);border-color:var(--blue);}
+/* hero stat row */
+.hero-stats{
+  display:flex;gap:0;
+  border-top:1px solid var(--border);
+  padding-top:26px;
+}
+.hstat{flex:1;padding-right:24px;border-right:1px solid var(--border);margin-right:24px;}
+.hstat:last-child{border-right:none;margin-right:0;padding-right:0;}
+.hstat-num{font-size:32px;font-weight:700;color:var(--blue);letter-spacing:-1.4px;line-height:1;margin-bottom:6px;font-feature-settings:'tnum';}
+.hstat-num.red{color:var(--red);}
+.hstat-lbl{font-size:11px;color:var(--text3);font-weight:500;line-height:1.45;letter-spacing:.15px;}
+
+/* RIGHT — TIMELINE CHART PANEL */
+.hero-right{align-self:stretch;display:flex;flex-direction:column;}
+.chart-panel{
+  background:#fff;border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;flex:1;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-md);
+}
+.cp-header{padding:18px 22px 14px;border-bottom:1px solid var(--border);}
+.cp-header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;gap:12px;}
+.cp-title{font-size:12.5px;font-weight:700;color:var(--text);letter-spacing:-.1px;}
+.cp-source{font-size:9px;color:var(--text3);font-weight:500;text-align:right;line-height:1.45;letter-spacing:.2px;text-transform:uppercase;}
+.cp-subtitle{font-size:11px;color:var(--text2);font-weight:400;line-height:1.55;}
+.cp-legend{display:flex;align-items:center;gap:20px;padding:9px 20px;border-bottom:1px solid var(--border);}
+.cp-leg-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text2);}
+.cp-leg-bar{width:12px;height:10px;border-radius:2px;}
+.cp-leg-line{width:20px;height:2px;border-radius:1px;position:relative;}
+.cp-leg-line::after{content:'';position:absolute;right:-1px;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:inherit;}
+/* chart body */
+.cp-body{padding:16px 20px 10px;flex:1;display:flex;flex-direction:column;min-height:220px;}
+.cp-chart-area{flex:1;position:relative;display:flex;}
+.cp-y-axis{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:22px;width:32px;flex-shrink:0;}
+.cp-y-lbl{font-size:9px;color:var(--text3);font-family:var(--mono);text-align:right;line-height:1;}
+.cp-plot{flex:1;position:relative;}
+/* grid */
+.cp-gridlines{position:absolute;inset:0;bottom:22px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;}
+.cp-gridline{width:100%;height:1px;background:#f0f0f0;}
+/* bars */
+.cp-bars{position:absolute;inset:0;bottom:22px;display:flex;align-items:flex-end;gap:3px;padding:0 1px;}
+.cp-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;overflow:visible;}
+.cp-bar{
+  width:100%;border-radius:2px 2px 0 0;
+  transform-origin:bottom;transform:scaleY(0);
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  cursor:pointer;
+}
+.cp-bar:hover{filter:brightness(1.12);}
+/* spike callout — sits above the 2022 bar */
+.cp-callout{
+  position:absolute;
+  bottom:calc(86.7% + 10px);
+  left:50%;transform:translateX(-50%);
+  background:var(--red);color:#fff;font-size:9px;font-weight:700;
+  padding:3px 8px;border-radius:3px;white-space:nowrap;
+  opacity:0;transition:opacity .4s ease;pointer-events:none;z-index:5;
+}
+.cp-callout::after{
+  content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);
+  border:5px solid transparent;border-top-color:var(--red);border-bottom:none;
+}
+/* SVG line */
+.cp-svg{position:absolute;inset:0;bottom:22px;pointer-events:none;overflow:visible;}
+/* x labels */
+.cp-xlabels{position:absolute;bottom:0;left:0;right:0;height:20px;display:flex;align-items:center;}
+.cp-xlbl{flex:1;text-align:center;font-size:8.5px;color:var(--text3);font-family:var(--mono);}
+/* tooltip */
+.cp-tip{
+  position:absolute;background:var(--text);color:#fff;font-size:10px;font-weight:600;
+  padding:4px 8px;border-radius:3px;pointer-events:none;opacity:0;
+  transition:opacity .12s;white-space:nowrap;z-index:10;
+  transform:translate(-50%,-100%);margin-top:-6px;
+}
+/* insight strip */
+.cp-insight{
+  display:flex;align-items:center;gap:8px;
+  background:var(--red-l);border-top:1px solid #fad4cf;
+  padding:10px 20px;flex-shrink:0;
+}
+.cp-insight-icon{font-size:13px;flex-shrink:0;}
+.cp-insight-text{font-size:10px;color:var(--red);font-weight:500;line-height:1.4;}
+.cp-insight-text strong{font-weight:700;}
+
+@media(max-width:1000px){
+  .hero-inner{grid-template-columns:1fr;gap:36px;}
+  .hero-right{display:flex;min-height:360px;}
+}
+@media(max-width:600px){
+  .hero-stats{flex-wrap:wrap;gap:16px;}
+  .hstat{flex:1 1 40%;border-right:none;margin-right:0;padding-right:0;}
+}
+
+/* ─── GENERIC ─────────────────────────────── */
+.sec{padding:88px 32px;}
+.sec.alt{background:var(--bg);}
+.sec.blue-strip{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-d) 100%);padding:52px 32px;}
+.wrap{max-width:var(--max);margin:0 auto;}
+.sec-eye{
+  font-size:11px;font-weight:700;color:var(--blue);
+  letter-spacing:1.4px;text-transform:uppercase;margin-bottom:14px;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.sec-eye::before{content:"";display:inline-block;width:18px;height:1.5px;background:var(--blue);}
+.sec-title{font-size:clamp(28px,3.5vw,40px);font-weight:700;letter-spacing:-1.1px;line-height:1.18;color:var(--text);margin-bottom:14px;}
+.sec-sub{font-size:16px;font-weight:400;color:var(--text2);line-height:1.7;max-width:640px;}
+.sec-header{margin-bottom:48px;}
+
+/* ─── ABOUT ──────────────────────────────── */
+.about{background:var(--white);}
+.about-header{
+  display:grid;grid-template-columns:1fr 1fr;gap:64px;
+  align-items:end;margin-bottom:56px;
+  padding-bottom:48px;border-bottom:1px solid var(--border);
+}
+.about-header .sec-title{
+  font-size:clamp(22px,2.8vw,32px);
+  letter-spacing:-.8px;line-height:1.25;margin-bottom:0;
+}
+.about-header-sub{
+  font-size:15px;font-weight:300;color:var(--text2);
+  line-height:1.8;
+}
+.about-split{display:grid;grid-template-columns:1fr 1px 1fr;gap:52px;align-items:start;}
+.about-divider{background:var(--border);width:1px;}
+.about-col-eye{
+  display:flex;align-items:center;gap:7px;
+  font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--text2);margin-bottom:14px;
+}
+.about-col-eye-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.about-col-title{font-size:20px;font-weight:700;letter-spacing:-.5px;color:var(--text);line-height:1.3;margin-bottom:12px;}
+.about-col-desc{font-size:14px;font-weight:300;color:var(--text2);line-height:1.7;margin-bottom:28px;}
+/* Problem stats grid */
+.problem-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  margin-bottom:28px;border:1px solid var(--border);border-radius:6px;overflow:hidden;
+}
+.pstat{padding:18px 20px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);}
+.pstat:nth-child(even){border-right:none;}
+.pstat:nth-child(3),.pstat:nth-child(4){border-bottom:none;}
+.pstat-num{font-size:28px;font-weight:800;color:var(--red);letter-spacing:-1px;line-height:1;margin-bottom:5px;font-family:var(--mono);}
+.pstat-lbl{font-size:11px;font-weight:300;color:var(--text2);line-height:1.5;}
+/* Pull quote */
+.problem-quote{display:flex;gap:14px;align-items:flex-start;}
+.pq-bar{width:3px;flex-shrink:0;background:var(--border);border-radius:2px;align-self:stretch;}
+.pq-text{font-size:14px;font-style:italic;color:var(--text2);line-height:1.65;font-weight:300;margin-bottom:5px;}
+.pq-source{font-size:11px;color:var(--text3);font-weight:500;}
+/* Solution pillars */
+.truth-pillars{display:flex;flex-direction:column;gap:0;}
+.truth-pillar{display:flex;gap:14px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--border);}
+.truth-pillar:last-child{border-bottom:none;}
+.tp-letter{
+  width:36px;height:36px;border-radius:4px;background:var(--blue);
+  color:#fff;font-size:17px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.tp-word{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.tp-def{font-size:12px;font-weight:300;color:var(--text2);line-height:1.6;}
+
+@media(max-width:900px){
+  .about-header{grid-template-columns:1fr;}
+  .about-split{grid-template-columns:1fr;gap:40px;}
+  .about-divider{display:none;}
+  .about-problem{padding-bottom:40px;border-bottom:1px solid var(--border);}
+}
+
+
+/* ─── FRAMEWORK TABLE ────────────────────── */
+.fw-outer{overflow-x:auto;margin-top:36px;}
+.fw-table{width:100%;border-collapse:collapse;font-size:13px;}
+.fw-table thead th{
+  background:var(--blue);color:rgba(255,255,255,.9);
+  padding:12px 16px;text-align:left;font-weight:600;font-size:12px;
+  letter-spacing:.3px;white-space:nowrap;
+}
+.fw-table tbody tr{border-bottom:1px solid var(--border);}
+.fw-table tbody tr:hover{background:var(--blue-xl);}
+.fw-table tbody td{padding:14px 16px;color:var(--text2);vertical-align:top;font-weight:300;}
+.fw-table tbody td.fw-name{font-weight:600;color:var(--text);}
+.code{font-family:var(--mono);font-size:11px;background:var(--blue-xl);color:var(--blue);padding:3px 8px;border-radius:2px;display:inline-block;font-weight:500;}
+.sev-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;font-size:12px;font-weight:300;}
+.sev-pts{font-family:var(--mono);font-weight:600;font-size:11px;color:var(--blue);background:var(--blue-xl);padding:2px 7px;border-radius:2px;white-space:nowrap;}
+.fw-max{font-family:var(--mono);font-weight:700;font-size:16px;color:var(--blue);}
+.fw-total-row{background:var(--blue-xl)!important;}
+.fw-total-row td{font-weight:600;color:var(--text);padding:14px 16px;}
+
+/* ─── RISK BANDS ─────────────────────────── */
+.risk-bands{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:36px;background:#fff;}
+.rband{padding:30px 26px;border-right:1px solid var(--border);cursor:pointer;background:#fff;position:relative;transition:background .15s,transform .15s;text-align:left;border-top:none;border-bottom:none;border-left:none;font-family:var(--font);}
+.rband:last-child{border-right:none;}
+.rband::after{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:transparent;transition:background .15s;}
+.rband:hover{background:var(--bg-2);}
+.rband-cta{
+  position:absolute;bottom:24px;right:24px;font-size:10px;font-weight:600;
+  color:var(--text3);display:inline-flex;align-items:center;gap:4px;
+  opacity:0;transform:translateX(-4px);transition:opacity .15s,transform .15s,color .15s;
+  letter-spacing:.3px;text-transform:uppercase;
+}
+.rband:hover .rband-cta{opacity:1;transform:translateX(0);}
+.rband-dot{width:10px;height:10px;border-radius:50%;margin-bottom:16px;}
+.rband-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+.rband-range{font-size:32px;font-weight:700;letter-spacing:-1.2px;margin-bottom:10px;line-height:1;font-feature-settings:'tnum';}
+.rband-desc{font-size:13px;color:var(--text2);font-weight:400;line-height:1.55;margin-bottom:14px;}
+.rband-count{font-size:12px;font-weight:600;}
+.rband.watchlist::after{background:var(--green);}
+.rband.watchlist .rband-dot{background:var(--green);}
+.rband.watchlist .rband-label,.rband.watchlist .rband-range,.rband.watchlist .rband-count{color:var(--green);}
+.rband.watchlist:hover .rband-cta{color:var(--green);}
+.rband.high::after{background:var(--amber);}
+.rband.high .rband-dot{background:var(--amber);}
+.rband.high .rband-label,.rband.high .rband-range,.rband.high .rband-count{color:var(--amber);}
+.rband.high:hover .rband-cta{color:var(--amber);}
+.rband.very-high::after{background:var(--orange);}
+.rband.very-high .rband-dot{background:var(--orange);}
+.rband.very-high .rband-label,.rband.very-high .rband-range,.rband.very-high .rband-count{color:var(--orange);}
+.rband.very-high:hover .rband-cta{color:var(--orange);}
+.rband.extreme::after{background:var(--red);}
+.rband.extreme .rband-dot{background:var(--red);}
+.rband.extreme .rband-label,.rband.extreme .rband-range,.rband.extreme .rband-count{color:var(--red);}
+.rband.extreme:hover .rband-cta{color:var(--red);}
+
+/* ─── STATS STRIP ────────────────────────── */
+.blue-strip .stats-row{display:grid;grid-template-columns:repeat(4,1fr);}
+.bs-stat{text-align:center;padding:0 20px;border-right:1px solid rgba(255,255,255,.18);}
+.bs-stat:last-child{border-right:none;}
+.bs-num{font-size:42px;font-weight:700;color:#fff;letter-spacing:-1.5px;line-height:1;margin-bottom:6px;}
+.bs-lbl{font-size:13px;color:rgba(255,255,255,.7);font-weight:300;}
+
+/* ─── RANKINGS TABLE ─────────────────────── */
+.rank-controls{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:20px;flex-wrap:wrap;
+}
+.search-box{
+  position:relative;flex:0 0 auto;
+}
+.search-box svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text3);pointer-events:none;}
+#rankSearch{
+  width:260px;padding:8px 10px 8px 32px;
+  border:1px solid var(--border);border-radius:2px;
+  font-family:var(--font);font-size:13px;color:var(--text);
+  background:var(--white);outline:none;
+}
+#rankSearch:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l);}
+.ctrl-sel{
+  padding:8px 12px;border:1px solid var(--border);border-radius:2px;
+  font-family:var(--font);font-size:13px;color:var(--text);
+  background:var(--white);cursor:pointer;outline:none;
+}
+.ctrl-sel:focus{border-color:var(--blue);}
+.rcount{margin-left:auto;font-size:12px;color:var(--text3);white-space:nowrap;}
+
+/* The table wrapper */
+.rank-wrap{border:1px solid var(--border);border-radius:6px;overflow:auto;background:#fff;box-shadow:var(--shadow-sm);}
+.rank-tbl{
+  width:100%;border-collapse:collapse;
+  table-layout:fixed;font-size:12px;
+}
+.rank-tbl col.c-cb{width:42px;}
+.rank-tbl col.c-rk{width:52px;}
+.rank-tbl col.c-inst{width:260px;}
+.rank-tbl col.c-sc{width:90px;}
+.rank-tbl col.c-tot{width:124px;}
+
+/* Table header */
+.rank-tbl thead tr{background:transparent;}
+.rank-tbl thead th{
+  padding:11px 10px;text-align:left;font-size:11px;font-weight:600;
+  color:rgba(255,255,255,.92);letter-spacing:.4px;white-space:nowrap;
+  border-right:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,var(--blue) 0%,var(--blue-d) 100%);
+}
+.rank-tbl thead th:last-child{border-right:none;}
+.th-center{text-align:center!important;}
+.th-right{text-align:right!important;}
+.th-score{text-align:center!important;}
+.th-sub{font-size:9px;color:rgba(255,255,255,.55);font-weight:500;display:block;margin-top:2px;letter-spacing:.2px;font-family:var(--mono);}
+
+/* Table body */
+.rank-tbl tbody tr{border-bottom:1px solid var(--border);transition:background .1s;cursor:pointer;}
+.rank-tbl tbody tr:last-child{border-bottom:none;}
+.rank-tbl tbody tr:hover{background:var(--blue-xl);}
+.rank-tbl tbody tr:nth-child(even){background:var(--bg-2);}
+.rank-tbl tbody tr:nth-child(even):hover{background:var(--blue-xl);}
+.rank-tbl tbody tr.is-checked{background:#e7f1fc!important;}
+.rank-tbl tbody tr.is-checked:hover{background:#dcebfa!important;}
+.rank-tbl tbody td{padding:0;border-right:1px solid var(--border);overflow:hidden;vertical-align:middle;}
+.rank-tbl tbody td:last-child{border-right:none;}
+
+/* Compare checkbox cell */
+.td-cb{padding:0;text-align:center;}
+.td-cb label{display:flex;align-items:center;justify-content:center;height:100%;padding:14px 0;cursor:pointer;}
+.td-cb input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1.5px solid var(--border-strong);border-radius:3px;background:#fff;cursor:pointer;position:relative;transition:all .12s;flex-shrink:0;}
+.td-cb input:hover{border-color:var(--blue);}
+.td-cb input:checked{background:var(--blue);border-color:var(--blue);}
+.td-cb input:checked::after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);}
+.td-cb input:disabled{opacity:.3;cursor:not-allowed;}
+
+/* Rank cell */
+.td-rk{padding:14px 8px;text-align:center;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text3);}
+.td-rk.t3{color:var(--blue);font-weight:700;}
+.td-rk.t1{color:var(--blue);font-size:14px;}
+
+/* Institution cell */
+.td-inst{padding:12px 16px;}
+.inst-nm{
+  font-size:12.5px;font-weight:600;color:var(--blue);
+  line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.inst-actions{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  max-height:0;overflow:hidden;
+  transition:max-height .15s ease;
+  margin-top:0;
+}
+.rank-tbl tbody tr:hover .inst-actions{max-height:24px;margin-top:4px;}
+.td-inst .open-ind{
+  font-size:10px;font-weight:500;color:var(--text3);
+  letter-spacing:.2px;white-space:nowrap;
+}
+.dl-btn{
+  display:inline-flex;align-items:center;gap:3px;
+  font-family:var(--font);font-size:10px;font-weight:600;
+  padding:3px 8px;border-radius:3px;cursor:pointer;
+  background:var(--blue-xl);color:var(--blue);
+  border:1px solid var(--blue-l);
+  transition:background .12s,border-color .12s;white-space:nowrap;
+}
+.dl-btn:hover{background:var(--blue-l);border-color:var(--blue);}
+.dl-btn svg{width:11px;height:11px;flex-shrink:0;}
+
+/* Score cell */
+.td-sc{padding:14px 10px;}
+.sc-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.sc-top{display:flex;align-items:baseline;gap:2px;justify-content:center;}
+.sc-n{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--text);line-height:1;}
+.sc-m{font-size:9px;color:var(--text3);font-weight:400;}
+.sc-bar-outer{width:64px;height:4px;background:#e8e8e8;border-radius:2px;overflow:hidden;}
+.sc-bar-fill{height:100%;border-radius:2px;display:block;}
+.f-trs{background:#0078d4;}
+.f-rrs{background:#ca5010;}
+.f-rss{background:#8764b8;}
+.f-ris{background:#038387;}
+.f-cps{background:#00b294;}
+.f-crf{background:#498205;}
+
+/* Total cell */
+.td-tot{padding:14px 16px;text-align:right;}
+.tot-n{font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:-.5px;display:block;line-height:1;margin-bottom:5px;}
+.tot-b{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:100px;letter-spacing:.5px;text-transform:uppercase;}
+.c-extreme{color:var(--red);}
+.c-very-high{color:var(--orange);}
+.c-high{color:var(--amber);}
+.c-watchlist{color:var(--green);}
+.b-extreme{background:var(--red-l);color:var(--red);}
+.b-very-high{background:var(--orange-l);color:var(--orange);}
+.b-high{background:var(--amber-l);color:var(--amber);}
+.b-watchlist{background:var(--green-l);color:var(--green);}
+
+.no-res{text-align:center;padding:48px;color:var(--text3);font-size:14px;font-weight:300;}
+
+/* ─── FEATURES TABS (Power Pages style) ──── */
+.features-tabs{
+  display:flex;gap:0;border-bottom:1px solid var(--border);
+  margin-bottom:48px;overflow-x:auto;position:relative;
+}
+.ftab{
+  font-size:13px;font-weight:500;color:var(--text2);
+  padding:11px 22px;cursor:pointer;white-space:nowrap;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:color .12s,border-color .12s;background:none;border-top:none;border-left:none;border-right:none;
+  font-family:var(--font);letter-spacing:-.1px;
+}
+.ftab:hover{color:var(--blue);}
+.ftab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600;}
+.fpanel{display:none;grid-template-columns:1fr 1fr;gap:64px;align-items:start;}
+.fpanel.active{display:grid;animation:fp-in .35s ease both;}
+@keyframes fp-in{
+  from{opacity:0;transform:translateY(8px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.fp-title{font-size:22px;font-weight:700;letter-spacing:-.5px;color:var(--text);margin-bottom:14px;}
+.fp-desc{font-size:15px;font-weight:300;color:var(--text2);line-height:1.7;margin-bottom:28px;}
+.fp-items{display:flex;flex-direction:column;gap:0;}
+.fp-item{padding:14px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:12px;}
+.fp-item:last-child{border-bottom:none;}
+.fp-item-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);margin-top:6px;flex-shrink:0;}
+.fp-item-text strong{font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:2px;}
+.fp-item-text span{font-size:12px;color:var(--text2);font-weight:300;line-height:1.5;}
+.fp-visual{
+  background:var(--bg);border-radius:4px;
+  padding:28px;min-height:340px;
+  display:flex;flex-direction:column;justify-content:center;
+}
+
+/* ─── METHODOLOGY ────────────────────────── */
+.method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px;}
+.mcard{border-top:2px solid var(--blue);padding-top:20px;}
+.mcard-icon{font-size:22px;margin-bottom:12px;}
+.mcard-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:8px;}
+.mcard-desc{font-size:13px;font-weight:300;color:var(--text2);line-height:1.65;}
+
+/* ─── PRESS & RESEARCH ───────────────────── */
+.press-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.press-card{
+  display:flex;flex-direction:column;
+  background:var(--white);border:1px solid var(--border);border-radius:8px;
+  padding:24px;text-decoration:none;color:inherit;
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.press-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--border-strong);}
+.press-card-pub{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.press-pub-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:100px;letter-spacing:.4px;white-space:nowrap;}
+.press-date{font-size:11px;color:var(--text3);font-weight:500;font-family:var(--mono);}
+.press-card-title{font-size:13.5px;font-weight:700;color:var(--text);line-height:1.45;margin-bottom:10px;letter-spacing:-.1px;}
+.press-card-desc{font-size:12.5px;font-weight:400;color:var(--text2);line-height:1.65;flex:1;margin-bottom:16px;}
+.press-card-footer{border-top:1px solid var(--border);padding-top:13px;margin-top:auto;}
+.press-read{font-size:12px;font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:4px;transition:gap .15s;}
+.press-card:hover .press-read{gap:8px;}
+@media(max-width:900px){.press-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:560px){.press-grid{grid-template-columns:1fr;}}
+
+/* ─── CTA ─────────────────────────────────── */
+.cta-sec{
+  background:
+    radial-gradient(ellipse at top left, rgba(255,255,255,.08) 0%, transparent 50%),
+    linear-gradient(135deg, var(--blue) 0%, var(--blue-d) 60%, var(--blue-darker) 100%);
+  padding:88px 32px;text-align:center;position:relative;overflow:hidden;
+}
+.cta-sec::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at 80% 120%, rgba(255,255,255,.06) 0%, transparent 40%);
+  pointer-events:none;
+}
+.cta-inner{max-width:680px;margin:0 auto;position:relative;}
+.cta-eye{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:10px;font-weight:700;color:rgba(255,255,255,.7);
+  letter-spacing:1.4px;text-transform:uppercase;margin-bottom:18px;
+}
+.cta-eye::before{content:"";width:18px;height:1.5px;background:rgba(255,255,255,.5);}
+.cta-title{font-size:clamp(30px,4vw,46px);font-weight:700;letter-spacing:-1.2px;color:#fff;margin-bottom:16px;line-height:1.15;}
+.cta-sub{font-size:16px;font-weight:400;color:rgba(255,255,255,.78);margin-bottom:36px;line-height:1.7;max-width:520px;margin-left:auto;margin-right:auto;}
+.cta-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+.btn-white{font-family:var(--font);font-size:14px;font-weight:600;padding:13px 28px;background:#fff;color:var(--blue);border:none;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .12s,box-shadow .12s;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+.btn-white:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.2);}
+.btn-white-out{font-family:var(--font);font-size:14px;font-weight:500;padding:13px 28px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:4px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .12s;}
+.btn-white-out:hover{border-color:#fff;background:rgba(255,255,255,.08);}
+
+/* ─── FOOTER ──────────────────────────────── */
+footer{background:var(--blue-darker);padding:56px 32px 28px;color:rgba(255,255,255,.55);}
+.ft-inner{max-width:var(--max);margin:0 auto;}
+.ft-top{display:grid;grid-template-columns:240px repeat(3,1fr);gap:48px;margin-bottom:44px;}
+.ft-brand-mark{width:32px;height:32px;background:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.15);}
+.ft-brand-name{font-size:13.5px;font-weight:700;color:#fff;margin-bottom:8px;letter-spacing:-.2px;}
+.ft-brand-desc{font-size:12.5px;color:rgba(255,255,255,.5);line-height:1.65;font-weight:400;}
+.ft-col-title{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:16px;}
+.ft-links{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.ft-links a{font-size:13px;color:rgba(255,255,255,.65);text-decoration:none;font-weight:400;transition:color .12s;}
+.ft-links a:hover{color:#fff;}
+.ft-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.ft-copy{font-size:11.5px;color:rgba(255,255,255,.4);}
+.ft-legal{display:flex;gap:20px;}
+.ft-legal a{font-size:11.5px;color:rgba(255,255,255,.4);text-decoration:none;transition:color .12s;}
+.ft-legal a:hover{color:rgba(255,255,255,.75);}
+
+/* ─── SCORECARD DRAWER ────────────────────── */
+.sc-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,0.45);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:998;
+}
+.sc-backdrop.is-open{opacity:1;pointer-events:auto;}
+.sc-drawer{
+  position:fixed;top:0;right:0;width:min(560px,100%);height:100vh;
+  background:#fff;z-index:1000;
+  box-shadow:-24px 0 60px rgba(15,23,42,.18);
+  transform:translateX(105%);transition:transform .35s cubic-bezier(.32,.72,0,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.sc-drawer.is-open{transform:translateX(0);}
+.sc-head{padding:24px 28px 18px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--bg-2) 0%,#fff 100%);flex-shrink:0;}
+.sc-head-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px;}
+.sc-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:10px;font-weight:700;color:var(--blue);
+  letter-spacing:1.2px;text-transform:uppercase;
+}
+.sc-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);}
+.sc-close{
+  background:transparent;border:1px solid var(--border-strong);border-radius:6px;
+  width:32px;height:32px;cursor:pointer;color:var(--text2);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;flex-shrink:0;
+}
+.sc-close:hover{border-color:var(--text2);color:var(--text);background:#fff;}
+.sc-rank-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.sc-rank{
+  font-family:var(--mono);font-size:13px;font-weight:700;
+  color:var(--text3);padding:3px 9px;background:var(--bg);border-radius:4px;
+  letter-spacing:.3px;
+}
+.sc-tier-pill{
+  font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;
+  letter-spacing:.5px;text-transform:uppercase;
+}
+.sc-name{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.5px;line-height:1.25;}
+.sc-body{flex:1;overflow-y:auto;padding:24px 28px 28px;}
+.sc-hero{display:grid;grid-template-columns:1fr 200px;gap:20px;padding:22px 24px;background:linear-gradient(135deg,var(--blue-xl) 0%,#fff 100%);border:1px solid var(--blue-l);border-radius:8px;margin-bottom:28px;align-items:center;}
+.sc-hero-lbl{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;}
+.sc-hero-num{font-size:54px;font-weight:800;letter-spacing:-2.5px;line-height:1;color:var(--text);font-feature-settings:'tnum';}
+.sc-hero-num.t-extreme{color:var(--red);}
+.sc-hero-num.t-very-high{color:var(--orange);}
+.sc-hero-num.t-high{color:var(--amber);}
+.sc-hero-num.t-watchlist{color:var(--green);}
+.sc-hero-of{font-size:18px;font-weight:500;color:var(--text3);letter-spacing:-.8px;margin-left:6px;}
+.sc-hero-range{font-size:11px;color:var(--text2);font-weight:500;margin-top:8px;font-family:var(--mono);}
+.sc-hero-right{display:flex;justify-content:center;align-items:center;}
+.sc-radar{width:200px;height:200px;}
+
+.sc-section-lbl{
+  font-size:10px;font-weight:700;color:var(--text3);
+  letter-spacing:1.2px;text-transform:uppercase;
+  margin:0 0 14px;padding-top:4px;
+  display:flex;align-items:center;gap:10px;
+}
+.sc-section-lbl::after{content:"";flex:1;height:1px;background:var(--border);}
+
+.sc-metrics{display:flex;flex-direction:column;gap:0;margin-bottom:28px;border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.sc-metric{
+  display:grid;grid-template-columns:36px 1fr 70px;align-items:center;gap:14px;
+  padding:13px 14px;border-bottom:1px solid var(--border);background:#fff;
+}
+.sc-metric:last-child{border-bottom:none;}
+.sc-metric:nth-child(even){background:var(--bg-2);}
+.sc-metric-code{
+  font-family:var(--mono);font-size:10px;font-weight:700;color:#fff;
+  text-align:center;padding:5px 0;border-radius:4px;letter-spacing:.4px;
+}
+.sc-metric-mid{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.sc-metric-name{font-size:12.5px;font-weight:600;color:var(--text);}
+.sc-metric-bar{height:5px;border-radius:3px;background:var(--bg);overflow:hidden;}
+.sc-metric-bar span{display:block;height:100%;border-radius:3px;transform-origin:left;transform:scaleX(0);transition:transform .8s cubic-bezier(.4,0,.2,1);}
+.sc-drawer.is-open .sc-metric-bar span{transform:scaleX(1);}
+.sc-metric-val{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text);text-align:right;}
+.sc-metric-val small{font-size:10px;color:var(--text3);font-weight:500;margin-left:2px;}
+
+.sc-insights{list-style:none;margin-bottom:28px;border:1px solid var(--border);border-radius:6px;background:#fff;overflow:hidden;}
+.sc-insights li{
+  padding:12px 14px 12px 38px;border-bottom:1px solid var(--border);
+  font-size:13px;color:var(--text2);line-height:1.55;position:relative;
+}
+.sc-insights li:last-child{border-bottom:none;}
+.sc-insights li::before{
+  content:"";position:absolute;left:16px;top:18px;width:8px;height:8px;
+  border-radius:50%;background:var(--blue);
+}
+.sc-insights li.warn::before{background:var(--red);}
+.sc-insights li.warn2::before{background:var(--orange);}
+.sc-insights li.warn3::before{background:var(--amber);}
+.sc-insights li.ok::before{background:var(--green);}
+
+.sc-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.sc-actions .btn-primary,.sc-actions .btn-secondary{flex:1;justify-content:center;min-width:0;padding:11px 18px;font-size:13px;}
+
+/* ─── COMPARE BAR ─────────────────────────── */
+.cmp-bar{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120%);
+  background:#fff;border:1px solid var(--border-strong);border-radius:10px;
+  box-shadow:var(--shadow-lg);
+  z-index:900;
+  transition:transform .35s cubic-bezier(.32,.72,0,1);
+  width:min(640px,calc(100% - 40px));
+}
+.cmp-bar.is-open{transform:translateX(-50%) translateY(0);}
+.cmp-bar-inner{display:flex;align-items:center;gap:16px;padding:12px 14px 12px 18px;flex-wrap:wrap;}
+.cmp-bar-info{display:flex;align-items:center;gap:10px;flex:1;min-width:0;flex-wrap:wrap;}
+.cmp-bar-count{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--blue);color:#fff;font-size:13px;font-weight:700;
+  width:24px;height:24px;border-radius:50%;font-family:var(--mono);
+}
+.cmp-bar-lbl{font-size:12.5px;font-weight:500;color:var(--text2);white-space:nowrap;}
+.cmp-bar-pills{display:flex;gap:5px;flex-wrap:wrap;}
+.cmp-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 4px 3px 9px;background:var(--bg);
+  border:1px solid var(--border);border-radius:100px;
+  font-size:11px;font-weight:500;color:var(--text2);
+}
+.cmp-pill button{
+  background:transparent;border:none;cursor:pointer;
+  width:16px;height:16px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text3);padding:0;transition:all .12s;
+}
+.cmp-pill button:hover{background:#fdf0ee;color:var(--red);}
+.cmp-bar-actions{display:flex;gap:8px;align-items:center;}
+.cmp-clear{padding:8px 14px!important;font-size:12px!important;}
+.cmp-go{padding:9px 16px!important;font-size:12.5px!important;}
+
+/* ─── COMPARE OVERLAY ─────────────────────── */
+.cmp-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,0.55);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  z-index:1001;display:flex;align-items:center;justify-content:center;padding:40px 24px;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.cmp-overlay.is-open{opacity:1;pointer-events:auto;}
+.cmp-modal{
+  background:#fff;border-radius:12px;max-width:1100px;width:100%;
+  max-height:calc(100vh - 80px);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-lg);
+  transform:scale(.96);transition:transform .25s;
+}
+.cmp-overlay.is-open .cmp-modal{transform:scale(1);}
+.cmp-modal-head{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  padding:22px 28px 18px;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,var(--bg-2) 0%,#fff 100%);
+}
+.cmp-modal-eye{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:700;color:var(--blue);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;}
+.cmp-modal-title{font-size:22px;font-weight:700;letter-spacing:-.5px;color:var(--text);}
+.cmp-modal-body{flex:1;overflow:auto;padding:24px 28px 28px;}
+.cmp-grid{
+  display:grid;gap:14px;
+}
+.cmp-card{
+  border:1px solid var(--border);border-radius:8px;overflow:hidden;
+  background:#fff;display:flex;flex-direction:column;
+}
+.cmp-card-head{padding:16px;border-bottom:1px solid var(--border);background:var(--bg-2);}
+.cmp-card-rank{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text3);margin-bottom:4px;}
+.cmp-card-name{font-size:13px;font-weight:700;color:var(--text);line-height:1.35;letter-spacing:-.1px;margin-bottom:10px;}
+.cmp-card-score{
+  display:flex;align-items:baseline;gap:6px;
+}
+.cmp-card-num{font-size:32px;font-weight:800;letter-spacing:-1.2px;line-height:1;font-feature-settings:'tnum';}
+.cmp-card-of{font-size:11px;color:var(--text3);font-family:var(--mono);}
+.cmp-card-tier{font-size:9.5px;font-weight:700;padding:3px 9px;border-radius:100px;letter-spacing:.4px;text-transform:uppercase;margin-top:10px;display:inline-block;}
+.cmp-card-body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:11px;}
+.cmp-card-metric{display:grid;grid-template-columns:40px 1fr 56px;align-items:center;gap:10px;}
+.cmp-card-mcode{font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--text3);letter-spacing:.4px;}
+.cmp-card-mbar{height:5px;border-radius:3px;background:var(--bg);overflow:hidden;}
+.cmp-card-mbar span{display:block;height:100%;border-radius:3px;}
+.cmp-card-mval{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--text);text-align:right;}
+.cmp-card-mval small{font-size:9px;color:var(--text3);}
+.cmp-best-row{
+  display:flex;align-items:center;gap:6px;padding:6px 16px;
+  background:var(--green-l);font-size:10px;font-weight:600;color:var(--green);
+  border-top:1px solid #c8e4cb;
+}
+.cmp-worst-row{
+  display:flex;align-items:center;gap:6px;padding:6px 16px;
+  background:#fbeeec;font-size:10px;font-weight:600;color:var(--red);
+  border-top:1px solid #f5d4ce;
+}
+.cmp-empty{padding:60px 20px;text-align:center;color:var(--text3);font-size:14px;}
+
+/* ─── RANKINGS GUIDE STRIP ───────────────── */
+.rank-guide{
+  display:flex;align-items:center;gap:0;
+  margin:24px 0 28px;
+  background:var(--white);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.rg-step{
+  flex:1;display:flex;align-items:flex-start;gap:14px;
+  padding:18px 20px;
+}
+.rg-divider{
+  display:flex;align-items:center;justify-content:center;
+  width:32px;flex-shrink:0;color:var(--border-strong);
+}
+.rg-icon{
+  width:40px;height:40px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.rg-label{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.rg-desc{font-size:12px;font-weight:400;color:var(--text2);line-height:1.55;}
+.rg-desc strong{color:var(--text);font-weight:600;}
+.btn-analysis{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--font);font-size:13px;font-weight:600;
+  padding:11px 18px;border-radius:4px;cursor:pointer;
+  background:linear-gradient(135deg,var(--blue) 0%,var(--blue-d) 100%);
+  color:#fff;border:none;transition:opacity .15s,transform .15s;
+  box-shadow:0 2px 8px rgba(0,120,212,.25);
+}
+.btn-analysis:hover{opacity:.9;transform:translateY(-1px);}
+
+.anl-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,0.6);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  z-index:1100;display:flex;align-items:center;justify-content:center;
+  padding:32px 20px;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.anl-overlay.is-open{opacity:1;pointer-events:auto;}
+.anl-modal{
+  background:#fff;border-radius:14px;
+  width:min(1060px,100%);height:calc(100vh - 64px);
+  overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 32px 80px rgba(15,23,42,.22);
+  transform:scale(.96) translateY(12px);transition:transform .28s cubic-bezier(.32,.72,0,1);
+}
+.anl-overlay.is-open .anl-modal{transform:scale(1) translateY(0);}
+.anl-head{
+  padding:22px 28px 16px;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,var(--bg-2) 0%,#fff 100%);
+  flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;
+}
+.anl-eye{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:700;color:var(--blue);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;}
+.anl-title{font-size:20px;font-weight:700;color:var(--text);letter-spacing:-.5px;line-height:1.2;}
+.anl-sub{font-size:12px;color:var(--text3);margin-top:3px;}
+
+/* Tabs */
+.anl-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 28px;flex-shrink:0;background:#fff;}
+.anl-tab{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--font);font-size:13px;font-weight:500;
+  color:var(--text2);padding:12px 18px;cursor:pointer;background:none;
+  border:none;border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:color .15s,border-color .15s;white-space:nowrap;
+}
+.anl-tab:hover{color:var(--blue);}
+.anl-tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600;}
+
+/* Panel — takes all remaining height and scrolls */
+.anl-body{flex:1;overflow:hidden;min-height:0;display:flex;flex-direction:column;}
+.anl-panel{display:none;flex:1;overflow-y:auto;padding:24px 28px 28px;-webkit-overflow-scrolling:touch;}
+.anl-panel.active{display:flex;flex-direction:column;}
+
+/* ── SIMULATOR ── */
+.sim-layout{display:grid;grid-template-columns:1fr 320px;gap:28px;}
+.sim-intro{margin-bottom:20px;}
+.sim-intro-text{font-size:13px;color:var(--text2);line-height:1.6;}
+.sim-sliders{display:flex;flex-direction:column;gap:18px;}
+.sim-slider-row{display:flex;flex-direction:column;gap:6px;}
+.sim-slider-head{display:flex;justify-content:space-between;align-items:center;}
+.sim-slider-name{font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:7px;}
+.sim-slider-code{font-size:10px;font-weight:700;color:#fff;padding:2px 6px;border-radius:3px;font-family:var(--mono);}
+.sim-slider-vals{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;}
+.sim-slider-cur{font-weight:700;color:var(--blue);}
+.sim-slider-orig{color:var(--text3);font-size:11px;}
+input[type=range].sim-range{
+  width:100%;height:4px;border-radius:2px;
+  -webkit-appearance:none;appearance:none;
+  background:var(--border);cursor:pointer;outline:none;
+  transition:background .2s;
+}
+input[type=range].sim-range::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--blue);cursor:pointer;border:2px solid #fff;
+  box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .1s;
+}
+input[type=range].sim-range::-webkit-slider-thumb:hover{transform:scale(1.2);}
+input[type=range].sim-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--blue);cursor:pointer;border:2px solid #fff;}
+.sim-reset{
+  margin-top:18px;font-family:var(--font);font-size:12px;font-weight:600;
+  color:var(--text3);background:none;border:1px solid var(--border);border-radius:4px;
+  padding:7px 14px;cursor:pointer;transition:all .12s;
+}
+.sim-reset:hover{color:var(--blue);border-color:var(--blue);}
+
+/* Simulator right panel */
+.sim-right{display:flex;flex-direction:column;gap:12px;}
+.sim-score-card{
+  background:var(--blue-xl);border:1px solid var(--blue-l);border-radius:8px;
+  padding:18px;display:flex;align-items:center;gap:12px;justify-content:center;text-align:center;
+}
+.sim-score-label{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px;}
+.sim-score-actual{font-size:28px;font-weight:800;color:var(--text2);font-family:var(--mono);letter-spacing:-1px;}
+.sim-arrow{font-size:20px;color:var(--border-strong);}
+.sim-score-live{font-size:36px;font-weight:800;color:var(--blue);font-family:var(--mono);letter-spacing:-1px;transition:color .3s;}
+.sim-tier-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px;}
+.sim-tier-label{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px;}
+.sim-tier-val{font-size:18px;font-weight:700;margin-bottom:6px;transition:color .3s;}
+.sim-tier-desc{font-size:12px;color:var(--text2);line-height:1.5;}
+.sim-delta-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px;}
+.sim-delta-label{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px;}
+.sim-delta-val{font-size:22px;font-weight:800;font-family:var(--mono);transition:color .3s;}
+.sim-what-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px;flex:1;}
+.sim-what-label{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;}
+.sim-what-list{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.sim-what-list li{font-size:11.5px;color:var(--text2);padding-left:14px;position:relative;line-height:1.5;}
+.sim-what-list li::before{content:"";position:absolute;left:0;top:6px;width:6px;height:6px;border-radius:50%;background:var(--blue);}
+.sim-what-list li.achieved{color:var(--green);}
+.sim-what-list li.achieved::before{background:var(--green);}
+.sim-target-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px;}
+.sim-target-label{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;}
+.sim-targets{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.sim-target{
+  border:1.5px solid;border-radius:5px;padding:7px 9px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.sim-target-band{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;}
+.sim-target-score{font-size:12px;font-weight:600;font-family:var(--mono);}
+.sim-target.active-tier{box-shadow:0 0 0 2px currentColor;}
+
+/* ── BENCHMARK ── */
+.bench-search-row{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;}
+.bench-search-wrap{position:relative;width:320px;}
+.bench-search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text3);}
+#benchSearch{
+  width:100%;padding:9px 12px 9px 32px;border:1px solid var(--border-strong);
+  border-radius:4px;font-family:var(--font);font-size:13px;color:var(--text);
+  background:#fff;outline:none;
+}
+#benchSearch:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l);}
+.bench-hint{font-size:12px;color:var(--text3);}
+.bench-suggestions{
+  background:#fff;border:1px solid var(--border);border-radius:6px;
+  overflow:hidden;margin-bottom:16px;
+  display:none;max-height:200px;overflow-y:auto;
+}
+.bench-suggestions.show{display:block;}
+.bench-sug-item{
+  padding:10px 14px;cursor:pointer;font-size:13px;color:var(--text);
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--border);transition:background .1s;
+}
+.bench-sug-item:last-child{border-bottom:none;}
+.bench-sug-item:hover{background:var(--blue-xl);}
+.bench-sug-rank{font-size:11px;font-family:var(--mono);color:var(--text3);}
+.bench-sug-score{font-size:11px;font-family:var(--mono);font-weight:700;color:var(--blue);}
+.bench-selected-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;min-height:0;}
+.bench-sel-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 8px 5px 12px;background:var(--blue-xl);
+  border:1px solid var(--blue-l);border-radius:100px;
+  font-size:12px;font-weight:500;color:var(--blue);
+}
+.bench-sel-pill button{
+  background:none;border:none;cursor:pointer;color:var(--text3);
+  width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  transition:all .12s;padding:0;
+}
+.bench-sel-pill button:hover{background:var(--red-l);color:var(--red);}
+.bench-table-wrap{overflow-x:auto;}
+.bench-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.bench-table th{
+  padding:10px 12px;text-align:left;font-size:10.5px;font-weight:700;
+  color:rgba(255,255,255,.85);letter-spacing:.4px;
+  background:linear-gradient(180deg,var(--blue) 0%,var(--blue-d) 100%);
+  white-space:nowrap;
+}
+.bench-table th:first-child{border-radius:6px 0 0 0;}
+.bench-table th:last-child{border-radius:0 6px 0 0;}
+.bench-table td{padding:12px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.bench-table tr:last-child td{border-bottom:none;}
+.bench-table tr:hover td{background:var(--blue-xl);}
+.bench-table tr.bench-base td{background:var(--blue-xl);font-weight:600;}
+.bench-metric-bar-wrap{display:flex;flex-direction:column;gap:4px;}
+.bench-val{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text);}
+.bench-bar-track{height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:80px;}
+.bench-bar-fill{height:100%;border-radius:2px;}
+.bench-winner{color:var(--green);font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.bench-worst{color:var(--red);font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.bench-total{font-family:var(--mono);font-size:17px;font-weight:800;letter-spacing:-.5px;}
+.bench-badge{font-size:8.5px;font-weight:700;padding:2px 7px;border-radius:100px;letter-spacing:.4px;text-transform:uppercase;display:block;margin-top:4px;width:fit-content;}
+
+/* ── PEER GROUP ── */
+.peers-intro{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6;padding:14px;background:var(--blue-xl);border-radius:6px;border:1px solid var(--blue-l);}
+.peers-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;}
+.peer-card{
+  border:1px solid var(--border);border-radius:8px;overflow:hidden;
+  background:#fff;display:flex;flex-direction:column;
+  transition:transform .15s,box-shadow .15s;cursor:pointer;
+}
+.peer-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.peer-card.is-base{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l);}
+.peer-card-head{padding:12px;border-bottom:1px solid var(--border);background:var(--bg-2);}
+.peer-card-rank{font-family:var(--mono);font-size:10px;color:var(--text3);font-weight:600;margin-bottom:4px;}
+.peer-card-name{font-size:11.5px;font-weight:600;color:var(--text);line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.peer-card-body{padding:12px;}
+.peer-score{font-family:var(--mono);font-size:22px;font-weight:800;letter-spacing:-1px;line-height:1;margin-bottom:4px;}
+.peer-badge{font-size:8px;font-weight:700;padding:2px 7px;border-radius:100px;letter-spacing:.4px;text-transform:uppercase;display:inline-block;}
+.peer-dist{font-size:10px;color:var(--text3);margin-top:8px;font-family:var(--mono);}
+.peer-bars{margin-top:10px;display:flex;flex-direction:column;gap:4px;}
+.peer-bar-row{display:flex;align-items:center;gap:5px;}
+.peer-bar-lbl{font-size:9px;font-family:var(--mono);color:var(--text3);width:24px;}
+.peer-bar-track{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.peer-bar-fill{height:100%;border-radius:2px;}
+.peers-insight{
+  background:#fff;border:1px solid var(--border);border-radius:8px;padding:18px;
+}
+.peers-insight-title{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.peers-insight-list{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.peers-insight-list li{font-size:13px;color:var(--text2);padding-left:18px;position:relative;line-height:1.5;}
+.peers-insight-list li::before{content:"";position:absolute;left:0;top:6px;width:8px;height:8px;border-radius:50%;background:var(--blue);}
+.peers-insight-list li.warn::before{background:var(--red);}
+.peers-insight-list li.ok::before{background:var(--green);}
+
+/* ─── RESPONSIVE ──────────────────────────── */
+@media(max-width:1000px){
+  .about-grid,.fpanel.active{grid-template-columns:1fr;}
+  .fp-visual{min-height:200px;}
+  .rank-tbl col.c-inst{width:180px;}
+  .rank-tbl col.c-sc{width:88px;}
+}
+@media(max-width:800px){
+  .hero-stats{flex-wrap:wrap;}
+  .hstat{flex:1 1 40%;border-right:none;border-bottom:1px solid var(--border);padding:16px;}
+  .risk-bands{grid-template-columns:1fr 1fr;}
+  .method-grid{grid-template-columns:1fr 1fr;}
+  .blue-strip .stats-row{grid-template-columns:1fr 1fr;gap:24px;}
+  .bs-stat{border-right:none;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:16px;}
+  .ft-top{grid-template-columns:1fr 1fr;}
+  .nav-links{display:none;}
+  .about-grid{gap:32px;}
+}
+@media(max-width:560px){
+  .risk-bands,.method-grid{grid-template-columns:1fr;}
+  .ft-top{grid-template-columns:1fr;}
+  #rankSearch{width:180px;}
+}
+
+/* ─── VISUAL ANALYTICS SECTION ────────────── */
+.an-head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:32px;}
+.an-replay{
+  font-family:var(--font);font-size:12px;font-weight:600;color:var(--blue);
+  background:var(--white);border:1px solid var(--border-strong);border-radius:100px;
+  padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:all .15s;
+}
+.an-replay:hover{border-color:var(--blue);background:var(--blue-xl);}
+.an-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.an-card{
+  background:var(--white);border:1px solid var(--border);border-radius:10px;
+  padding:24px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:18px;
+}
+.an-card.wide{grid-column:1 / -1;}
+.an-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+.an-card-title{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.2px;}
+.an-card-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+.an-badge{
+  font-family:var(--mono);font-size:10px;font-weight:600;color:var(--blue);
+  background:var(--blue-xl);border:1px solid var(--blue-l);padding:3px 9px;border-radius:100px;white-space:nowrap;
+}
+
+/* Donut */
+.donut-wrap{display:flex;align-items:center;gap:28px;flex-wrap:wrap;}
+.donut-svg-box{position:relative;width:168px;height:168px;flex-shrink:0;}
+.donut-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
+}
+.donut-total{font-family:var(--mono);font-size:30px;font-weight:800;color:var(--text);line-height:1;}
+.donut-cap{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin-top:4px;}
+.an-seg{
+  fill:none;stroke-width:4.8;stroke-dasharray:0 100;
+  transition:stroke-dasharray 1s cubic-bezier(.22,1,.36,1),opacity .2s;
+  cursor:pointer;
+}
+.an-seg:hover{opacity:.82;}
+.donut-leg{flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px;}
+.donut-leg-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg-2);
+  cursor:pointer;transition:border-color .15s,background .15s,transform .15s;
+}
+.donut-leg-item:hover{border-color:var(--blue);background:var(--blue-xl);transform:translateX(2px);}
+.donut-leg-left{display:flex;align-items:center;gap:9px;min-width:0;}
+.donut-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.donut-lbl{font-size:12.5px;font-weight:600;color:var(--text);}
+.donut-rng{font-family:var(--mono);font-size:10px;color:var(--text3);margin-left:4px;}
+.donut-val{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;}
+
+/* Histogram */
+.hist-wrap{position:relative;padding-top:18px;}
+.hist-cols{
+  height:186px;display:flex;align-items:flex-end;gap:10px;
+  border-bottom:1px solid var(--border);padding-bottom:2px;
+}
+.hist-col{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;cursor:pointer;}
+.hist-count{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text2);opacity:0;transition:opacity .4s ease;}
+.an-go .hist-count{opacity:1;}
+.hist-bar{
+  width:100%;border-radius:4px 4px 0 0;transform-origin:bottom;transform:scaleY(0);
+  transition:transform .7s cubic-bezier(.22,1,.36,1),filter .15s;
+}
+.an-go .hist-bar{transform:scaleY(1);}
+.hist-col:hover .hist-bar{filter:brightness(1.12);}
+.hist-x{display:flex;gap:10px;margin-top:8px;}
+.hist-xlbl{flex:1;text-align:center;font-family:var(--mono);font-size:10px;color:var(--text3);}
+
+/* Stacked Top-12 Bar Chart */
+.stk-leg{display:flex;flex-wrap:wrap;gap:12px;}
+.stk-leg-item{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text2);}
+.stk-leg-swatch{width:10px;height:10px;border-radius:2px;}
+.stk-rows{display:flex;flex-direction:column;gap:9px;}
+.stk-row{
+  display:grid;grid-template-columns:28px minmax(160px,260px) 1fr 56px;align-items:center;gap:12px;
+  padding:5px 8px;border-radius:6px;cursor:pointer;transition:background .15s;
+}
+.stk-row:hover{background:var(--blue-xl);}
+.stk-rk{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--text3);text-align:center;}
+.stk-name{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk-track{
+  height:14px;background:var(--bg);border-radius:4px;overflow:hidden;display:flex;
+  transform-origin:left;transform:scaleX(0);transition:transform .75s cubic-bezier(.22,1,.36,1);
+}
+.an-go .stk-track{transform:scaleX(1);}
+.stk-seg{height:100%;transition:opacity .15s;}
+.stk-row:hover .stk-seg{opacity:.9;}
+.stk-score{font-family:var(--mono);font-size:12.5px;font-weight:700;text-align:right;}
+
+/* Metric Profile by Tier */
+.tier-pills{display:flex;gap:6px;flex-wrap:wrap;}
+.tier-pill{
+  font-family:var(--font);font-size:11.5px;font-weight:600;
+  padding:5px 11px;border-radius:100px;border:1px solid var(--border-strong);
+  background:var(--white);color:var(--text2);cursor:pointer;transition:all .15s;
+}
+.tier-pill:hover{border-color:var(--blue);color:var(--blue);}
+.tier-pill.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+.mprof-rows{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 28px;}
+.mprof-row{display:flex;flex-direction:column;gap:6px;}
+.mprof-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;}
+.mprof-left{display:flex;align-items:center;gap:7px;font-weight:600;color:var(--text);}
+.mprof-code{font-family:var(--mono);font-size:9.5px;font-weight:700;color:#fff;padding:2px 6px;border-radius:3px;}
+.mprof-val{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text);}
+.mprof-track{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;}
+.mprof-fill{
+  height:100%;border-radius:99px;width:0;
+  transition:width .7s cubic-bezier(.22,1,.36,1);
+}
+
+@media(max-width:900px){
+  .an-grid,.mprof-rows{grid-template-columns:1fr;}
+  .stk-row{grid-template-columns:26px 130px 1fr 48px;gap:8px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .hist-bar,.stk-track,.cp-bar{transform:none !important;transition:none !important;}
+  .hist-count,.an-seg,.mprof-fill{opacity:1 !important;transition:none !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="#" data-comment-anchor="logo">
+      <div class="nav-logo-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <!-- index tick marks on left edge -->
+          <rect x="3" y="5" width="1.4" height="1.4" rx=".3" fill="rgba(255,255,255,.55)"/>
+          <rect x="3" y="9.3" width="1.4" height="1.4" rx=".3" fill="rgba(255,255,255,.55)"/>
+          <rect x="3" y="13.6" width="1.4" height="1.4" rx=".3" fill="rgba(255,255,255,.55)"/>
+          <!-- T glyph: crossbar + stem -->
+          <rect x="6.5" y="5" width="10.5" height="2.4" rx=".5" fill="#fff"/>
+          <rect x="10.7" y="5" width="2.1" height="11" rx=".5" fill="#fff"/>
+          <!-- accent verification dot on stem foot -->
+          <circle cx="11.75" cy="15" r="1" fill="#7fc7ff"/>
+        </svg>
+      </div>
+      <div>
+        <span class="nav-logo-name">TRUTH Index</span>
+        <span class="nav-logo-sub">by ICARE · 2026</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#framework">Framework</a></li>
+      <li><a href="#rankings" class="active">Rankings 2026</a></li>
+      <li><a href="#methodology">Methodology</a></li>
+      <li><a href="#">Research</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+    <div class="nav-end">
+      <a class="btn-nav-ghost" href="#">Download Report</a>
+      <a class="btn-nav-blue" href="#rankings">View Rankings</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-glow"></div>
+  <div class="hero-bg-glow2"></div>
+  <div class="hero-inner">
+
+    <!-- LEFT -->
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <div class="hero-eyebrow-dot"></div>
+        ICARE · India Edition 2026
+      </div>
+      <h1>
+        <span class="h1-dim">Tracking Research</span><br>
+        to Uphold<br>
+        <span class="h1-red">Transparency &amp; Honesty</span>
+      </h1>
+      <div class="hero-crisis">
+        <div class="hero-crisis-icon">⚠️</div>
+        <div class="hero-crisis-text">
+          Indian institutions account for <strong>over 5,800 retractions</strong> in the last decade — driven by fraud, plagiarism, and fake peer review. The TRUTH Index is the first system that tracks, scores, and ranks this crisis.
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#rankings">
+          Explore Rankings
+          <svg class="arr" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+        <a class="btn-secondary" href="#framework">View Framework</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat">
+          <div class="hstat-num" id="stat-institutions">0</div>
+          <div class="hstat-lbl">Institutions<br>evaluated</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-num" id="stat-metrics">0</div>
+          <div class="hstat-lbl">Integrity<br>metrics</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-num" id="stat-high">0</div>
+          <div class="hstat-lbl">Extremely High<br>Risk institutions</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-num" id="stat-top">0</div>
+          <div class="hstat-lbl">Highest TRUTH<br>score recorded</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT — RETRACTION TIMELINE -->
+    <div class="hero-right">
+      <div class="chart-panel">
+        <div class="cp-header">
+          <div class="cp-header-top">
+            <div>
+              <div class="cp-title">Indian Research Retractions, 2015–2025</div>
+              <div class="cp-subtitle">Annual retracted papers vs global average (per 10,000 publications)</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div class="cp-source">Source: Retraction Watch<br>Database · 2026</div>
+              <button type="button" class="an-replay" id="heroChartReplay" title="Replay animation" style="padding:4px 9px;font-size:10px;">↻ Replay</button>
+            </div>
+          </div>
+        </div>
+        <div class="cp-legend">
+          <div class="cp-leg-item">
+            <div class="cp-leg-bar" style="background:#0078d4;"></div>
+            India retractions
+          </div>
+          <div class="cp-leg-item">
+            <div class="cp-leg-line" style="background:#ca5010;"></div>
+            Global avg (per 10k papers)
+          </div>
+        </div>
+        <div class="cp-body">
+          <div class="cp-chart-area">
+            <div class="cp-y-axis" id="cp-y-axis"></div>
+            <div class="cp-plot" id="cp-plot">
+              <div class="cp-gridlines" id="cp-gridlines"></div>
+              <div class="cp-bars" id="cp-bars"></div>
+              <svg class="cp-svg" id="cp-svg"></svg>
+              <div class="cp-xlabels" id="cp-xlabels"></div>
+              <div class="cp-tip" id="cp-tip"></div>
+            </div>
+          </div>
+        </div>
+        <div class="cp-insight">
+          <span class="cp-insight-icon">⚠️</span>
+          <span class="cp-insight-text">
+            <strong>2022 spike:</strong> India retractions surged <strong>288%</strong> in a single year — driven by mass fake peer-review exposures at Springer journals.
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /hero-inner -->
+</section>
+
+<!-- BLUE STRIP -->
+<div class="sec blue-strip">
+  <div class="wrap">
+    <div class="stats-row">
+      <div class="bs-stat"><div class="bs-num">6</div><div class="bs-lbl">Extremely High Risk institutions (&gt; 80)</div></div>
+      <div class="bs-stat"><div class="bs-num">18</div><div class="bs-lbl">Very High Risk institutions (60–80)</div></div>
+      <div class="bs-stat"><div class="bs-num">22</div><div class="bs-lbl">High Risk institutions (40–60)</div></div>
+      <div class="bs-stat"><div class="bs-num">24</div><div class="bs-lbl">Watchlist institutions (&lt; 40)</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="sec" id="about">
+  <div class="wrap">
+
+    <!-- Section header -->
+    <div class="about-header">
+      <div>
+        <p class="sec-eye">About the Index</p>
+        <h2 class="sec-title">India has a research integrity crisis.<br><span style="color:var(--blue);font-weight:400;">TRUTH Index measures it.</span></h2>
+      </div>
+      <p class="about-header-sub">The TRUTH Index, developed by ICARE, is the first data-driven framework that scores, ranks, and tracks academic integrity across Indian institutions — built on six rigorous metrics derived from retraction analysis.</p>
+    </div>
+
+    <!-- Two column split -->
+    <div class="about-split">
+
+      <!-- LEFT — The Problem -->
+      <div class="about-problem">
+        <div class="about-col-eye">
+          <div class="about-col-eye-dot" style="background:var(--red);"></div>
+          The Problem
+        </div>
+        <h3 class="about-col-title">India publishes more retractions than almost any nation on earth</h3>
+        <p class="about-col-desc">India trails only China and the United States in total retracted papers — driven by fraud, plagiarism, and systematic abuse of the peer-review process. The crisis is not slowing down.</p>
+
+        <div class="problem-stats">
+          <div class="pstat">
+            <div class="pstat-num">#3</div>
+            <div class="pstat-lbl">Globally in life science retractions, behind only China and the US</div>
+          </div>
+          <div class="pstat">
+            <div class="pstat-num">288%</div>
+            <div class="pstat-lbl">Surge in retractions in a single year — 2021 to 2022</div>
+          </div>
+          <div class="pstat">
+            <div class="pstat-num">5,800+</div>
+            <div class="pstat-lbl">Retractions from Indian institutions in the last decade</div>
+          </div>
+          <div class="pstat">
+            <div class="pstat-num">64%</div>
+            <div class="pstat-lbl">Of retractions caused by peer review manipulation alone</div>
+          </div>
+        </div>
+
+        <div class="problem-quote">
+          <div class="pq-bar"></div>
+          <div class="pq-text">"The pressure to publish has created a system where fraud is not just possible — it is incentivised."</div>
+          <div class="pq-source">— Nature India, August 2025</div>
+        </div>
+      </div>
+
+      <!-- DIVIDER -->
+      <div class="about-divider"></div>
+
+      <!-- RIGHT — The Solution -->
+      <div class="about-solution">
+        <div class="about-col-eye">
+          <div class="about-col-eye-dot" style="background:var(--blue);"></div>
+          The Solution
+        </div>
+        <h3 class="about-col-title">TRUTH Index — what each letter stands for</h3>
+        <p class="about-col-desc">Every dimension of the index maps to a core principle of academic integrity. Together they form a composite picture no single metric can provide.</p>
+
+        <div class="truth-pillars">
+          <div class="truth-pillar">
+            <div class="tp-letter">T</div>
+            <div class="tp-content">
+              <div class="tp-word">Transparency</div>
+              <div class="tp-def">Open disclosure of research data, processes, and outcomes — institutions are scored on how openly they engage with the retraction process.</div>
+            </div>
+          </div>
+          <div class="truth-pillar">
+            <div class="tp-letter">R</div>
+            <div class="tp-content">
+              <div class="tp-word">Responsibility</div>
+              <div class="tp-def">Accountability in authorship, retraction acknowledgement, and corrective action — not just counting errors, but measuring response to them.</div>
+            </div>
+          </div>
+          <div class="truth-pillar">
+            <div class="tp-letter">U</div>
+            <div class="tp-content">
+              <div class="tp-word">Understanding</div>
+              <div class="tp-def">Awareness of ethical norms and publication standards — reflected in the severity and frequency of misconduct types observed.</div>
+            </div>
+          </div>
+          <div class="truth-pillar">
+            <div class="tp-letter">T</div>
+            <div class="tp-content">
+              <div class="tp-word">Trust</div>
+              <div class="tp-def">Confidence in an institution's output, built over time through consistent ethical publishing behaviour — measured via impact and citation quality.</div>
+            </div>
+          </div>
+          <div class="truth-pillar">
+            <div class="tp-letter">H</div>
+            <div class="tp-content">
+              <div class="tp-word">Honesty</div>
+              <div class="tp-def">Integrity in data reporting and scholarly communication — the foundation that all other pillars depend on.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FRAMEWORK -->
+<section class="sec alt" id="framework">
+  <div class="wrap">
+    <p class="sec-eye">Metrics Framework</p>
+    <h2 class="sec-title">Six-metric scoring model</h2>
+    <p class="sec-sub">Each metric is independently scored and combined into a composite TRUTH score out of 100.</p>
+    <div class="fw-outer">
+      <table class="fw-table">
+        <thead>
+          <tr>
+            <th style="width:32px;">#</th>
+            <th>Metric</th>
+            <th style="width:60px;">Code</th>
+            <th>Formula / Criteria</th>
+            <th style="text-align:right;width:72px;">Max</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--text3);font-weight:600;">1</td>
+            <td class="fw-name">Total Retractions Score</td>
+            <td><span class="code">TRS</span></td>
+            <td><span class="code">Σ Retracted Papers</span></td>
+            <td style="text-align:right;"><span class="fw-max">20</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--text3);font-weight:600;">2</td>
+            <td class="fw-name">Retraction Rate Score</td>
+            <td><span class="code">RRS</span></td>
+            <td><span class="code">Σ % of Retracted Papers</span></td>
+            <td style="text-align:right;"><span class="fw-max">10</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--text3);font-weight:600;">3</td>
+            <td class="fw-name">Retraction Severity Score</td>
+            <td><span class="code">RSS</span></td>
+            <td>
+              <div class="sev-line"><span>Fraud / Data Fabrication</span><span class="sev-pts">10</span></div>
+              <div class="sev-line"><span>Plagiarism / Duplication</span><span class="sev-pts">9</span></div>
+              <div class="sev-line"><span>Fake Peer Review / Manipulation</span><span class="sev-pts">8</span></div>
+              <div class="sev-line"><span>Major Error / Irreproducibility</span><span class="sev-pts">7</span></div>
+              <div class="sev-line"><span>Ethical Violation</span><span class="sev-pts">5</span></div>
+              <div class="sev-line"><span>Technical Error</span><span class="sev-pts">2</span></div>
+              <div class="sev-line"><span>Administrative / Authorship Issues</span><span class="sev-pts">1</span></div>
+            </td>
+            <td style="text-align:right;vertical-align:top;padding-top:16px;"><span class="fw-max">15</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--text3);font-weight:600;">4</td>
+            <td class="fw-name">Retraction Impact Score</td>
+            <td><span class="code">RIS</span></td>
+            <td><span class="code">Σ (Impact Weight × JIF)</span></td>
+            <td style="text-align:right;"><span class="fw-max">15</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--text3);font-weight:600;">5</td>
+            <td class="fw-name">Citation per Paper Score</td>
+            <td><span class="code">CPS</span></td>
+            <td><span class="code">Σ Citations per Paper</span></td>
+            <td style="text-align:right;"><span class="fw-max">20</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--text3);font-weight:600;">6</td>
+            <td class="fw-name">Collaboration Risk Score</td>
+            <td><span class="code">CRF</span></td>
+            <td><span class="code">Σ % Papers with Intl. Collaborations</span></td>
+            <td style="text-align:right;"><span class="fw-max">20</span></td>
+          </tr>
+          <tr class="fw-total-row">
+            <td colspan="4" style="font-weight:700;color:var(--text);">Total Composite TRUTH Score</td>
+            <td style="text-align:right;"><span class="fw-max" style="font-size:20px;">100</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- RISK BANDS -->
+<section class="sec" id="risk">
+  <div class="wrap">
+    <p class="sec-eye">Risk Classification</p>
+    <h2 class="sec-title">Integrity risk categories</h2>
+    <p class="sec-sub">Institutions are classified into four risk tiers based on their composite TRUTH score.</p>
+    <div class="risk-bands">
+      <button class="rband watchlist" data-band="watchlist">
+        <div class="rband-dot"></div>
+        <div class="rband-label">Watchlist</div>
+        <div class="rband-range">&lt; 40</div>
+        <div class="rband-desc">Minimal observed retraction activity. Continued monitoring recommended.</div>
+        <div class="rband-count">24 institutions</div>
+        <span class="rband-cta">View list →</span>
+      </button>
+      <button class="rband high" data-band="high">
+        <div class="rband-dot"></div>
+        <div class="rband-label">High Risk</div>
+        <div class="rband-range">40–60</div>
+        <div class="rband-desc">Elevated retraction indicators. Institutional integrity review advised.</div>
+        <div class="rband-count">22 institutions</div>
+        <span class="rband-cta">View list →</span>
+      </button>
+      <button class="rband very-high" data-band="very-high">
+        <div class="rband-dot"></div>
+        <div class="rband-label">Very High Risk</div>
+        <div class="rband-range">60–80</div>
+        <div class="rband-desc">Significant retraction patterns. Immediate policy intervention required.</div>
+        <div class="rband-count">18 institutions</div>
+        <span class="rband-cta">View list →</span>
+      </button>
+      <button class="rband extreme" data-band="extreme">
+        <div class="rband-dot"></div>
+        <div class="rband-label">Extremely High Risk</div>
+        <div class="rband-range">&gt; 80</div>
+        <div class="rband-desc">Critical integrity concerns demanding urgent corrective action.</div>
+        <div class="rband-count">6 institutions</div>
+        <span class="rband-cta">View list →</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- VISUAL ANALYTICS -->
+<section class="sec alt" id="analytics" style="border-top:1px solid var(--border);">
+  <div class="wrap">
+    <div class="an-head-row">
+      <div>
+        <p class="sec-eye">Integrity Visualisations</p>
+        <h2 class="sec-title" style="margin-bottom:6px;">Cohort Analytics &amp; Score Graphs</h2>
+        <p class="sec-sub">Interactive charts computed from all 70 evaluated Indian institutions in the 2026 TRUTH Index.</p>
+      </div>
+      <button type="button" class="an-replay" id="anReplay">↻ Replay charts</button>
+    </div>
+
+    <div class="an-grid" id="anGrid">
+      <!-- Graph 1: Donut -->
+      <div class="an-card">
+        <div class="an-card-top">
+          <div>
+            <div class="an-card-title">Risk Tier Composition</div>
+            <div class="an-card-sub">Click any tier to filter the 2026 rankings table below</div>
+          </div>
+          <span class="an-badge">70 Institutions</span>
+        </div>
+        <div class="donut-wrap">
+          <div class="donut-svg-box">
+            <svg viewBox="0 0 36 36" width="168" height="168" id="anDonutSvg" role="img" aria-label="Risk tier composition donut chart"></svg>
+            <div class="donut-center">
+              <div class="donut-total" id="anDonutCenter">70</div>
+              <div class="donut-cap">Indexed</div>
+            </div>
+          </div>
+          <div class="donut-leg" id="anDonutLeg"></div>
+        </div>
+      </div>
+
+      <!-- Graph 2: Histogram -->
+      <div class="an-card">
+        <div class="an-card-top">
+          <div>
+            <div class="an-card-title">TRUTH Score Distribution</div>
+            <div class="an-card-sub">Institution counts across 10-point score intervals (0–100)</div>
+          </div>
+          <span class="an-badge">Mean: <span id="anMeanScore">—</span></span>
+        </div>
+        <div class="hist-wrap">
+          <div class="hist-cols" id="anHistCols"></div>
+          <div class="hist-x" id="anHistX"></div>
+        </div>
+      </div>
+
+      <!-- Graph 3: Top 12 Stacked Horizontal Bars -->
+      <div class="an-card wide">
+        <div class="an-card-top">
+          <div>
+            <div class="an-card-title">Top 12 Highest-Risk Institutions — 6-Metric Contribution</div>
+            <div class="an-card-sub">Click any institution bar to open its full radar scorecard and Analysis Centre</div>
+          </div>
+          <div class="stk-leg" id="anStkLeg"></div>
+        </div>
+        <div class="stk-rows" id="anStkRows"></div>
+      </div>
+
+      <!-- Graph 4: Average Six-Metric Profile by Risk Tier -->
+      <div class="an-card wide">
+        <div class="an-card-top">
+          <div>
+            <div class="an-card-title">Average Score Share by Integrity Metric</div>
+            <div class="an-card-sub">Compare average score (% of maximum possible points) across risk tiers</div>
+          </div>
+          <div class="tier-pills" id="anTierPills">
+            <button type="button" class="tier-pill active" data-tier="all">All (70)</button>
+            <button type="button" class="tier-pill" data-tier="extreme">Extreme (&gt;80)</button>
+            <button type="button" class="tier-pill" data-tier="very-high">Very High (60–80)</button>
+            <button type="button" class="tier-pill" data-tier="high">High (40–60)</button>
+            <button type="button" class="tier-pill" data-tier="watchlist">Watchlist (&lt;40)</button>
+          </div>
+        </div>
+        <div class="mprof-rows" id="anMprofRows"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RANKINGS TABLE -->
+<section class="sec alt" id="rankings">
+  <div class="wrap">
+    <p class="sec-eye">2026 Rankings</p>
+    <h2 class="sec-title">TRUTH Index Rankings 2026</h2>
+    <p class="sec-sub">Ranked by composite TRUTH score across 70 Indian institutions. Higher score = greater integrity risk.</p>
+
+    <!-- How-to guide strip -->
+    <div class="rank-guide">
+      <div class="rg-step">
+        <div class="rg-icon" style="background:var(--blue-xl);color:var(--blue);">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+        </div>
+        <div class="rg-text">
+          <div class="rg-label">Select 1 institution</div>
+          <div class="rg-desc">Click any row or use the checkbox → opens full scorecard with insights + <strong>Analysis Centre</strong></div>
+        </div>
+      </div>
+      <div class="rg-divider">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4l4 4-4 4"/></svg>
+      </div>
+      <div class="rg-step">
+        <div class="rg-icon" style="background:#f0e8ff;color:#7b35d4;">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        </div>
+        <div class="rg-text">
+          <div class="rg-label">Select 2–4 institutions</div>
+          <div class="rg-desc">Check multiple rows → bar appears at bottom → <strong>Compare side by side</strong> across all 6 metrics</div>
+        </div>
+      </div>
+      <div class="rg-divider">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4l4 4-4 4"/></svg>
+      </div>
+      <div class="rg-step">
+        <div class="rg-icon" style="background:var(--green-l);color:var(--green);">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2v8M5 7l3 3 3-3"/><path d="M3 13h10"/></svg>
+        </div>
+        <div class="rg-text">
+          <div class="rg-label">Download scorecard</div>
+          <div class="rg-desc">Hover any row → click <strong>↓ PDF</strong> — or open scorecard drawer and hit <strong>Download PDF report</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rank-controls">
+      <div class="search-box">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4.5"/><path d="m10 10 3 3"/></svg>
+        <input type="text" id="rankSearch" placeholder="Search institution…">
+      </div>
+      <select class="ctrl-sel" id="filterRisk">
+        <option value="">All Risk Categories</option>
+        <option value="extreme">Extremely High Risk (&gt; 80)</option>
+        <option value="very-high">Very High Risk (60–80)</option>
+        <option value="high">High Risk (40–60)</option>
+        <option value="watchlist">Watchlist (&lt; 40)</option>
+      </select>
+      <select class="ctrl-sel" id="sortCol">
+        <option value="total">Sort: Total Score</option>
+        <option value="trs">Sort: TRS</option>
+        <option value="rrs">Sort: RRS</option>
+        <option value="rss">Sort: RSS</option>
+        <option value="ris">Sort: RIS</option>
+        <option value="cps">Sort: CPS</option>
+        <option value="crf">Sort: CRF</option>
+      </select>
+      <span class="rcount" id="rankCount">Showing 70 institutions</span>
+    </div>
+
+    <div class="rank-wrap">
+      <table class="rank-tbl">
+        <colgroup>
+          <col class="c-cb"><col class="c-rk"><col class="c-inst">
+          <col class="c-sc"><col class="c-sc"><col class="c-sc">
+          <col class="c-sc"><col class="c-sc"><col class="c-sc">
+          <col class="c-tot">
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="th-center" title="Select to compare"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/><path d="M3.5 6l2 2 3-4"/></svg></th>
+            <th class="th-center">Rank</th>
+            <th>Institution</th>
+            <th class="th-score">TRS<span class="th-sub">Max 20</span></th>
+            <th class="th-score">RRS<span class="th-sub">Max 10</span></th>
+            <th class="th-score">RSS<span class="th-sub">Max 15</span></th>
+            <th class="th-score">RIS<span class="th-sub">Max 15</span></th>
+            <th class="th-score">CPS<span class="th-sub">Max 20</span></th>
+            <th class="th-score">CRF<span class="th-sub">Max 20</span></th>
+            <th class="th-right">TRUTH Score<span class="th-sub">Max 100</span></th>
+          </tr>
+        </thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- METHODOLOGY — Power Pages tab style -->
+<section class="sec" id="methodology">
+  <div class="wrap">
+    <p class="sec-eye">Methodology</p>
+    <h2 class="sec-title">How we build the Index</h2>
+    <p class="sec-sub" style="margin-bottom:40px;">A rigorous, reproducible process combining data science, bibliometrics, and academic integrity research.</p>
+
+    <div class="features-tabs">
+      <button class="ftab active" data-tab="0">Data Collection</button>
+      <button class="ftab" data-tab="1">Severity Rating</button>
+      <button class="ftab" data-tab="2">Normalisation</button>
+      <button class="ftab" data-tab="3">Impact Weighting</button>
+      <button class="ftab" data-tab="4">Expert Review</button>
+    </div>
+
+    <div class="fpanel active" id="ftab-0">
+      <div>
+        <div class="fp-title">Retraction data collection</div>
+        <div class="fp-desc">Retraction records are sourced from multiple authoritative databases covering 10+ years of publication history per institution.</div>
+        <div class="fp-items">
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Retraction Watch</strong><span>The world's largest retraction database, monitored continuously for new additions and corrections.</span></div></div>
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>PubMed & CrossRef</strong><span>Cross-validated against official retraction notices from publishers and indexing bodies.</span></div></div>
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Institutional repositories</strong><span>Direct checks against institutional publication lists for completeness and accuracy.</span></div></div>
+        </div>
+      </div>
+      <div class="fp-visual">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#fff;border:1px solid var(--border);border-radius:3px;padding:14px;">
+            <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px;">Data Sources Verified</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11px;font-weight:600;background:var(--blue-xl);color:var(--blue);padding:3px 10px;border-radius:2px;">Retraction Watch</span>
+              <span style="font-size:11px;font-weight:600;background:var(--blue-xl);color:var(--blue);padding:3px 10px;border-radius:2px;">PubMed</span>
+              <span style="font-size:11px;font-weight:600;background:var(--blue-xl);color:var(--blue);padding:3px 10px;border-radius:2px;">CrossRef</span>
+              <span style="font-size:11px;font-weight:600;background:var(--blue-xl);color:var(--blue);padding:3px 10px;border-radius:2px;">Scopus</span>
+            </div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:3px;padding:14px;">
+            <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;">Coverage</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:12px;color:var(--text2);">Years of data</span><span style="font-size:13px;font-weight:700;color:var(--text);font-family:var(--mono);">10+</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:12px;color:var(--text2);">Institutions covered</span><span style="font-size:13px;font-weight:700;color:var(--text);font-family:var(--mono);">70</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:var(--text2);">Records cross-validated</span><span style="font-size:13px;font-weight:700;color:var(--green);font-family:var(--mono);">100%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fpanel" id="ftab-1">
+      <div>
+        <div class="fp-title">Severity classification</div>
+        <div class="fp-desc">Each retraction is manually reviewed and classified across 7 severity tiers by domain experts — from minor administrative issues to serious fraud.</div>
+        <div class="fp-items">
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Expert panel review</strong><span>Domain specialists review each case for accurate tier placement.</span></div></div>
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>7-tier classification</strong><span>From fraud (10 pts) to administrative issues (1 pt), reflecting real-world harm severity.</span></div></div>
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Dispute resolution</strong><span>Contested classifications escalated to senior advisory board for final ruling.</span></div></div>
+        </div>
+      </div>
+      <div class="fp-visual">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px;">Severity Tiers</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#fff;border-left:3px solid var(--red);border-radius:0 3px 3px 0;"><span style="font-size:12px;color:var(--text2);">Fraud / Data Fabrication</span><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--red);">10 pts</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#fff;border-left:3px solid var(--orange);border-radius:0 3px 3px 0;"><span style="font-size:12px;color:var(--text2);">Plagiarism / Duplication</span><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--orange);">9 pts</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#fff;border-left:3px solid var(--amber);border-radius:0 3px 3px 0;"><span style="font-size:12px;color:var(--text2);">Fake Peer Review</span><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--amber);">8 pts</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#fff;border-left:3px solid var(--blue);border-radius:0 3px 3px 0;"><span style="font-size:12px;color:var(--text2);">Major Error / Irreproducibility</span><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--blue);">7 pts</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#fff;border-left:3px solid var(--text3);border-radius:0 3px 3px 0;"><span style="font-size:12px;color:var(--text2);">Administrative / Authorship</span><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text3);">1 pt</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fpanel" id="ftab-2">
+      <div>
+        <div class="fp-title">Normalised scoring</div>
+        <div class="fp-desc">All raw counts are normalised against publication volume and institution size to ensure fair comparison across large universities and small colleges.</div>
+        <div class="fp-items">
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Volume-adjusted rates</strong><span>TRS and RRS account for total publication output to prevent size bias.</span></div></div>
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Percentile banding</strong><span>Institutions compared within percentile bands for equitable risk classification.</span></div></div>
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Time-weighted recency</strong><span>Recent retractions carry higher weight than older ones to reflect current practices.</span></div></div>
+        </div>
+      </div>
+      <div class="fp-visual" style="justify-content:flex-start;">
+        <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:16px;">Score Distribution Across 70 Institutions</div>
+        <div style="display:flex;align-items:flex-end;gap:4px;height:100px;">
+          <div style="width:14px;background:var(--green);border-radius:2px 2px 0 0;height:30%;"></div>
+          <div style="width:14px;background:var(--green);border-radius:2px 2px 0 0;height:50%;"></div>
+          <div style="width:14px;background:var(--amber);border-radius:2px 2px 0 0;height:70%;"></div>
+          <div style="width:14px;background:var(--amber);border-radius:2px 2px 0 0;height:85%;"></div>
+          <div style="width:14px;background:var(--orange);border-radius:2px 2px 0 0;height:100%;"></div>
+          <div style="width:14px;background:var(--orange);border-radius:2px 2px 0 0;height:90%;"></div>
+          <div style="width:14px;background:var(--red);border-radius:2px 2px 0 0;height:75%;"></div>
+          <div style="width:14px;background:var(--red);border-radius:2px 2px 0 0;height:60%;"></div>
+          <div style="width:14px;background:var(--red);border-radius:2px 2px 0 0;height:45%;"></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;">
+          <span style="font-size:11px;color:var(--green);font-weight:600;">■ Watchlist</span>
+          <span style="font-size:11px;color:var(--amber);font-weight:600;">■ High Risk</span>
+          <span style="font-size:11px;color:var(--orange);font-weight:600;">■ Very High</span>
+          <span style="font-size:11px;color:var(--red);font-weight:600;">■ Extreme</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="fpanel" id="ftab-3">
+      <div>
+        <div class="fp-title">Journal impact weighting</div>
+        <div class="fp-desc">The Retraction Impact Score weights retractions in high-JIF journals more heavily, recognising that high-visibility retractions cause greater scientific harm.</div>
+        <div class="fp-items">
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Journal Impact Factor (JIF)</strong><span>Retractions in high-JIF journals receive proportionally higher RIS scores.</span></div></div>
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Citation damage tracking</strong><span>Papers that had cited the retracted work are counted as part of downstream harm assessment.</span></div></div>
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Field normalisation</strong><span>JIF values are normalised per research field to account for citation culture differences.</span></div></div>
+        </div>
+      </div>
+      <div class="fp-visual">
+        <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:16px;">RIS Formula</div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:3px;padding:18px;font-family:var(--mono);font-size:13px;color:var(--blue);line-height:1.8;">
+          RIS = Σ (Impact Weight × JIF)<br>
+          <span style="color:var(--text3);font-size:11px;">where Impact Weight = f(severity tier, field)</span>
+        </div>
+        <div style="margin-top:16px;font-size:12px;color:var(--text2);font-weight:300;line-height:1.6;">High-JIF journals are read and cited by far more researchers, meaning a retraction in Nature carries exponentially more risk than one in an obscure journal.</div>
+      </div>
+    </div>
+
+    <div class="fpanel" id="ftab-4">
+      <div>
+        <div class="fp-title">Expert advisory review</div>
+        <div class="fp-desc">Final rankings are reviewed by ICARE's Advisory Board before publication, ensuring methodological rigour and contextual fairness.</div>
+        <div class="fp-items">
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Bibliometricians</strong><span>Specialists in scientometrics review the scoring models and normalisation methods.</span></div></div>
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Academic integrity researchers</strong><span>Domain experts verify severity classifications and flag edge cases.</span></div></div>
+          <div class="fp-item"><div class="fp-item-dot"></div><div class="fp-item-text"><strong>Higher education policy experts</strong><span>Policy context is applied to ensure rankings are actionable for institutional reform.</span></div></div>
+        </div>
+      </div>
+      <div class="fp-visual">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="background:#fff;border:1px solid var(--border);border-radius:3px;padding:14px;display:flex;align-items:center;gap:12px;">
+            <div style="width:36px;height:36px;background:var(--blue-xl);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--blue);flex-shrink:0;">B</div>
+            <div><div style="font-size:13px;font-weight:600;color:var(--text);">Bibliometrics Panel</div><div style="font-size:11px;color:var(--text3);">5 senior researchers · IIT, IISc</div></div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:3px;padding:14px;display:flex;align-items:center;gap:12px;">
+            <div style="width:36px;height:36px;background:var(--blue-xl);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--blue);flex-shrink:0;">I</div>
+            <div><div style="font-size:13px;font-weight:600;color:var(--text);">Integrity Research Panel</div><div style="font-size:11px;color:var(--text3);">8 domain experts · Global</div></div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:3px;padding:14px;display:flex;align-items:center;gap:12px;">
+            <div style="width:36px;height:36px;background:var(--blue-xl);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--blue);flex-shrink:0;">P</div>
+            <div><div style="font-size:13px;font-weight:600;color:var(--text);">Policy Advisory Board</div><div style="font-size:11px;color:var(--text3);">6 HE policy experts · UGC, NAAC</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRESS & RESEARCH -->
+<section class="sec alt" id="press">
+  <div class="wrap">
+    <p class="sec-eye">Press & Research</p>
+    <h2 class="sec-title">The crisis, covered</h2>
+    <p class="sec-sub" style="margin-bottom:40px;">Leading publications, research journals and watchdogs covering India's retraction crisis — the same crisis TRUTH Index was built to measure.</p>
+
+    <div class="press-grid">
+
+      <a class="press-card" href="https://www.nature.com/articles/d41586-025-03839-2" target="_blank" rel="noopener">
+        <div class="press-card-pub">
+          <span class="press-pub-badge" style="background:#e8f2ff;color:#0078d4;">Nature</span>
+          <span class="press-date">Dec 2025</span>
+        </div>
+        <div class="press-card-title">"This science sleuth revealed a retraction crisis at Indian universities"</div>
+        <div class="press-card-desc">Achal Agrawal named in Nature's 10 — the annual list of people who shaped science — for exposing systemic research misconduct across Indian institutions.</div>
+        <div class="press-card-footer"><span class="press-read">Read article →</span></div>
+      </a>
+
+      <a class="press-card" href="https://www.nature.com/articles/d44151-025-00141-y" target="_blank" rel="noopener">
+        <div class="press-card-pub">
+          <span class="press-pub-badge" style="background:#e8f2ff;color:#0078d4;">Nature India</span>
+          <span class="press-date">Aug 2025</span>
+        </div>
+        <div class="press-card-title">India's research retraction surge sparks call for reform</div>
+        <div class="press-card-desc">India ranks third globally in life science retractions. A new national policy will now penalise universities with frequent withdrawals.</div>
+        <div class="press-card-footer"><span class="press-read">Read article →</span></div>
+      </a>
+
+      <a class="press-card" href="https://theprint.in/ground-reports/indias-research-crime-is-getting-worse-scientists-are-gaming-peer-review-system/2261884/" target="_blank" rel="noopener">
+        <div class="press-card-pub">
+          <span class="press-pub-badge" style="background:#f0f0f0;color:#505050;">The Print</span>
+          <span class="press-date">Mar 2025</span>
+        </div>
+        <div class="press-card-title">India's research crime is getting worse. Scientists are gaming peer review system</div>
+        <div class="press-card-desc">Retractions from India jumped 2.5× between 2020–2022. With 2,737 retractions in 2023, India trails only China and the US globally.</div>
+        <div class="press-card-footer"><span class="press-read">Read article →</span></div>
+      </a>
+
+      <a class="press-card" href="https://retractionwatch.com/2025/02/10/as-springer-nature-journal-clears-ai-papers-one-universitys-retractions-rise-drastically/" target="_blank" rel="noopener">
+        <div class="press-card-pub">
+          <span class="press-pub-badge" style="background:#fff0f0;color:#c0392b;">Retraction Watch</span>
+          <span class="press-date">Feb 2025</span>
+        </div>
+        <div class="press-card-title">Saveetha University retractions rise drastically as Springer Nature clears AI papers</div>
+        <div class="press-card-desc">Saveetha's 2025 retraction total hit 90 within six weeks — flagged for aggressive self-citation, AI-generated manuscripts, and citation stacking.</div>
+        <div class="press-card-footer"><span class="press-read">Read article →</span></div>
+      </a>
+
+      <a class="press-card" href="https://doaj.org/article/7a201e8dacbf492386da46619acb01a3" target="_blank" rel="noopener">
+        <div class="press-card-pub">
+          <span class="press-pub-badge" style="background:#f0e8ff;color:#6b35a8;">Springer · Scientometrics</span>
+          <span class="press-date">Nov 2024</span>
+        </div>
+        <div class="press-card-title">Analysis of Retracted Open Access Publications by Indian Authors</div>
+        <div class="press-card-desc">2022 had the highest retractions (778, 66% of total). Peer review manipulation caused 64% of retractions. Springer Nature issued 61% of all notices.</div>
+        <div class="press-card-footer"><span class="press-read">Read paper →</span></div>
+      </a>
+
+      <a class="press-card" href="https://medium.com/@achal.agrawal.1987/2023-the-year-research-realized-its-in-a-crisis-b7fa0b77c895" target="_blank" rel="noopener">
+        <div class="press-card-pub">
+          <span class="press-pub-badge" style="background:#f0f0f0;color:#505050;">India Research Watchdog</span>
+          <span class="press-date">Dec 2023</span>
+        </div>
+        <div class="press-card-title">2023 — The Year Research Realized it's in a Crisis</div>
+        <div class="press-card-desc">The world crossed 10,000 retractions in a single year. India and Pakistan are battling for second place in retraction counts after Saudi Arabia.</div>
+        <div class="press-card-footer"><span class="press-read">Read article →</span></div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-sec">
+  <div class="cta-inner">
+    <div class="cta-eye">The full 2026 report</div>
+    <h2 class="cta-title">Access the full TRUTH Report</h2>
+    <p class="cta-sub">Download the complete 2026 methodology, institution profiles, and policy recommendations for improving academic integrity across India.</p>
+    <div class="cta-actions">
+      <a class="btn-white" href="#">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2v8M5 7l3 3 3-3"/><path d="M3 13h10"/></svg>
+        Download full report
+      </a>
+      <a class="btn-white-out" href="#">Request institution profile</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-inner">
+    <div class="ft-top">
+      <div>
+        <div class="ft-brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="3" y="5" width="1.4" height="1.4" rx=".3" fill="rgba(0,103,192,.4)"/>
+            <rect x="3" y="9.3" width="1.4" height="1.4" rx=".3" fill="rgba(0,103,192,.4)"/>
+            <rect x="3" y="13.6" width="1.4" height="1.4" rx=".3" fill="rgba(0,103,192,.4)"/>
+            <rect x="6.5" y="5" width="10.5" height="2.4" rx=".5" fill="#0067c0"/>
+            <rect x="10.7" y="5" width="2.1" height="11" rx=".5" fill="#0067c0"/>
+            <circle cx="11.75" cy="15" r="1" fill="#1e83d9"/>
+          </svg>
+        </div>
+        <div class="ft-brand-name">TRUTH Index · ICARE</div>
+        <div class="ft-brand-desc">Tracking Research to Uphold Transparency &amp; Honesty — India's first academic integrity ranking framework.</div>
+      </div>
+      <div>
+        <div class="ft-col-title">Rankings</div>
+        <ul class="ft-links">
+          <li><a href="#">2026 Rankings</a></li>
+          <li><a href="#">By Risk Category</a></li>
+          <li><a href="#">Institution Profiles</a></li>
+          <li><a href="#">Historical Trends</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="ft-col-title">Research</div>
+        <ul class="ft-links">
+          <li><a href="#">Methodology</a></li>
+          <li><a href="#">TRUTH Framework</a></li>
+          <li><a href="#">Working Papers</a></li>
+          <li><a href="#">Data Sources</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="ft-col-title">ICARE</div>
+        <ul class="ft-links">
+          <li><a href="#">About ICARE</a></li>
+          <li><a href="#">Advisory Board</a></li>
+          <li><a href="#">Media & Press</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <div class="ft-copy">© 2026 ICARE. TRUTH Index is a registered framework of ICARE. All rights reserved.</div>
+      <div class="ft-legal">
+        <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Data Disclaimer</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ─── SCORECARD DRAWER ───────────────────── -->
+<div class="sc-backdrop" id="scBackdrop"></div>
+<aside class="sc-drawer" id="scDrawer" aria-hidden="true">
+  <div class="sc-head">
+    <div class="sc-head-top">
+      <div class="sc-eyebrow"><span class="sc-eyebrow-dot"></span>Institution Scorecard · TRUTH Index 2026</div>
+      <button class="sc-close" id="scClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <div class="sc-rank-row">
+      <span class="sc-rank" id="scRank">#1</span>
+      <span class="sc-tier-pill" id="scTierPill">Extremely High Risk</span>
+    </div>
+    <h2 class="sc-name" id="scName">—</h2>
+  </div>
+
+  <div class="sc-body" id="scBody">
+    <!-- Hero score block -->
+    <div class="sc-hero">
+      <div class="sc-hero-left">
+        <div class="sc-hero-lbl">Composite TRUTH score</div>
+        <div class="sc-hero-num"><span id="scTotal">0</span><span class="sc-hero-of">/ 100</span></div>
+        <div class="sc-hero-range" id="scRange">Score &gt; 80</div>
+      </div>
+      <div class="sc-hero-right">
+        <svg class="sc-radar" id="scRadar" viewBox="0 0 220 220" aria-hidden="true"></svg>
+      </div>
+    </div>
+
+    <!-- Metric breakdown -->
+    <div class="sc-section-lbl">Metric breakdown</div>
+    <div class="sc-metrics" id="scMetrics"></div>
+
+    <!-- Insights -->
+    <div class="sc-section-lbl">Scorecard insights</div>
+    <ul class="sc-insights" id="scInsights"></ul>
+
+    <!-- Actions -->
+    <div class="sc-actions">
+      <button class="btn-primary" id="scPdf">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2v8M5 7l3 3 3-3"/><path d="M3 13h10"/></svg>
+        Download PDF report
+      </button>
+      <button class="btn-secondary" id="scCompareAdd">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        Add to compare
+      </button>
+    </div>
+    <div style="margin-top:10px;">
+      <button class="btn-analysis" id="scAnalysis" onclick="openAnalysis(currentScorecardRank)">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+        Open Analysis Centre
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- ─── COMPARE ACTION BAR ─────────────────── -->
+<div class="cmp-bar" id="cmpBar" aria-hidden="true">
+  <div class="cmp-bar-inner">
+    <div class="cmp-bar-info">
+      <span class="cmp-bar-count" id="cmpCount">0</span>
+      <span class="cmp-bar-lbl" id="cmpBarLbl">institution selected</span>
+      <div class="cmp-bar-pills" id="cmpPills"></div>
+    </div>
+    <div class="cmp-bar-actions">
+      <button class="btn-secondary cmp-clear" id="cmpClear">Clear</button>
+      <button class="btn-primary cmp-go" id="cmpGoAnalysis" style="display:none;" onclick="openAnalysis([...window.__compareSet][0])">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+        Open Analysis Centre
+      </button>
+      <button class="btn-primary cmp-go" id="cmpGoCompare" style="display:none;" onclick="openCompareOverlay()">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        Compare side by side →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── COMPARE OVERLAY ────────────────────── -->
+<div class="cmp-overlay" id="cmpOverlay" aria-hidden="true">
+  <div class="cmp-modal">
+    <header class="cmp-modal-head">
+      <div>
+        <div class="cmp-modal-eye"><span class="sc-eyebrow-dot"></span>Side-by-side comparison · TRUTH Index 2026</div>
+        <h2 class="cmp-modal-title">Institution comparison</h2>
+      </div>
+      <button class="sc-close" id="cmpClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </header>
+    <div class="cmp-modal-body" id="cmpBody"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- ─── ANALYSIS CENTRE ──────────────────── -->
+<div class="anl-overlay" id="anlOverlay" aria-hidden="true">
+  <div class="anl-modal">
+
+    <!-- Header -->
+    <header class="anl-head">
+      <div>
+        <div class="anl-eye"><span class="sc-eyebrow-dot"></span>Analysis Centre · TRUTH Index 2026</div>
+        <h2 class="anl-title" id="anlTitle">—</h2>
+        <div class="anl-sub" id="anlSub">Select a mode below</div>
+      </div>
+      <button class="sc-close" id="anlClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </header>
+
+    <!-- Tabs -->
+    <div class="anl-tabs">
+      <button class="anl-tab active" data-tab="simulator">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 14l3-3m0 0l2-5 3 3 3-6"/><circle cx="5" cy="11" r="1" fill="currentColor"/></svg>
+        Integrity Simulator
+      </button>
+      <button class="anl-tab" data-tab="benchmark">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="8" width="3" height="6" rx="1"/><rect x="6.5" y="5" width="3" height="9" rx="1"/><rect x="11" y="2" width="3" height="12" rx="1"/></svg>
+        Benchmark
+      </button>
+      <button class="anl-tab" data-tab="peers">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="5" r="2.5"/><path d="M3 13c0-2.76 2.24-5 5-5s5 2.24 5 5"/><circle cx="13" cy="4" r="1.5"/><path d="M13 8c1.1.5 2 1.6 2 3"/></svg>
+        Peer Group
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="anl-body">
+
+      <!-- ── TAB 1: SIMULATOR ── -->
+      <div class="anl-panel active" id="tab-simulator">
+        <div class="sim-layout">
+          <div class="sim-left">
+            <div class="sim-intro">
+              <p class="sim-intro-text">Adjust each metric slider to simulate reforms. See how your TRUTH score and risk tier change in real time.</p>
+            </div>
+            <div class="sim-sliders" id="simSliders"></div>
+            <button class="sim-reset" id="simReset">↺ Reset to actual scores</button>
+          </div>
+          <div class="sim-right">
+            <div class="sim-score-card">
+              <div class="sim-score-label">Current Score</div>
+              <div class="sim-score-actual" id="simActual">—</div>
+              <div class="sim-arrow">→</div>
+              <div>
+                <div class="sim-score-label">Simulated Score</div>
+                <div class="sim-score-live" id="simLive">—</div>
+              </div>
+            </div>
+            <div class="sim-tier-card" id="simTierCard">
+              <div class="sim-tier-label">Simulated Risk Tier</div>
+              <div class="sim-tier-val" id="simTierVal">—</div>
+              <div class="sim-tier-desc" id="simTierDesc">—</div>
+            </div>
+            <div class="sim-delta-card" id="simDeltaCard">
+              <div class="sim-delta-label">Score change</div>
+              <div class="sim-delta-val" id="simDeltaVal">—</div>
+            </div>
+            <div class="sim-what-card" id="simWhatCard">
+              <div class="sim-what-label">What needs to happen</div>
+              <ul class="sim-what-list" id="simWhatList"></ul>
+            </div>
+            <div class="sim-target-card">
+              <div class="sim-target-label">Target thresholds</div>
+              <div class="sim-targets">
+                <div class="sim-target" style="border-color:#137333;color:#137333;">
+                  <span class="sim-target-band">Watchlist</span><span class="sim-target-score">&lt; 40</span>
+                </div>
+                <div class="sim-target" style="border-color:#8f6906;color:#8f6906;">
+                  <span class="sim-target-band">High Risk</span><span class="sim-target-score">40–60</span>
+                </div>
+                <div class="sim-target" style="border-color:#c25410;color:#c25410;">
+                  <span class="sim-target-band">Very High</span><span class="sim-target-score">60–80</span>
+                </div>
+                <div class="sim-target" style="border-color:#b8332a;color:#b8332a;">
+                  <span class="sim-target-band">Extreme</span><span class="sim-target-score">&gt; 80</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB 2: BENCHMARK ── -->
+      <div class="anl-panel" id="tab-benchmark">
+        <div class="bench-search-row">
+          <div class="bench-search-wrap">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4.5"/><path d="m10 10 3 3"/></svg>
+            <input type="text" id="benchSearch" placeholder="Search institutions to compare…" autocomplete="off">
+          </div>
+          <span class="bench-hint">Select up to 3 institutions to compare against <span id="benchBaseName">—</span></span>
+        </div>
+        <div class="bench-suggestions" id="benchSuggestions"></div>
+        <div class="bench-selected-row" id="benchSelectedRow"></div>
+        <div class="bench-table-wrap" id="benchTableWrap"></div>
+      </div>
+
+      <!-- ── TAB 3: PEER GROUP ── -->
+      <div class="anl-panel" id="tab-peers">
+        <div class="peers-intro">Showing the 5 nearest institutions by total TRUTH score — ranked by how closely they mirror <strong id="peerBaseName">—</strong></div>
+        <div class="peers-grid" id="peersGrid"></div>
+        <div class="peers-insight" id="peersInsight"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script>
+/* ── DATA ── */
+const DATA=[
+  {rank:1,  name:"Saveetha Institute of Medical and Technical Sciences (Deemed to be University)", trs:20,    rrs:9.16, rss:15,    ris:14,    cps:10.26, crf:19,    total:87.42},
+  {rank:2,  name:"Anna University",                                                                 trs:19.44, rrs:8.19, rss:14.16, ris:9.99,  cps:12.5,  crf:19.44, total:83.72},
+  {rank:3,  name:"Vellore Institute of Technology",                                                 trs:19.16, rrs:4.72, rss:14.79, ris:10,    cps:16.1,  crf:18,    total:82.77},
+  {rank:4,  name:"SRM Institute of Science and Technology",                                         trs:18.88, rrs:5.55, rss:13.95, ris:11.66, cps:13.32, crf:19.16, total:82.52},
+  {rank:5,  name:"Annamalai University",                                                            trs:16.66, rrs:7.08, rss:13.74, ris:7.7,   cps:18.04, crf:18.32, total:81.54},
+  {rank:6,  name:"CSIR - National Institute for Interdisciplinary Science and Technology",          trs:13.32, rrs:9.44, rss:14.58, ris:9.17,  cps:20,    crf:14.16, total:80.67},
+  {rank:7,  name:"University of Petroleum and Energy Studies",                                      trs:15.82, rrs:6.66, rss:13.13, ris:14.16, cps:15.26, crf:12.76, total:77.79},
+  {rank:8,  name:"SASTRA",                                                                          trs:14.16, rrs:5.83, rss:13.53, ris:10.62, cps:17.5,  crf:16.1,  total:77.74},
+  {rank:9,  name:"Karpagam Academy of Higher Education",                                            trs:12.5,  rrs:8.05, rss:12.71, ris:13.13, cps:18.04, crf:12.22, total:76.65},
+  {rank:10, name:"Chandigarh University",                                                           trs:16.1,  rrs:4.86, rss:12.92, ris:14.37, cps:14.72, crf:13.6,  total:76.57},
+  {rank:11, name:"Sathyabama Institute of Science and Technology",                                  trs:18.04, rrs:7.36, rss:13.32, ris:6.87,  cps:11.1,  crf:18.04, total:74.73},
+  {rank:12, name:"Jawaharlal Nehru Technological University Hyderabad",                             trs:19.72, rrs:6.52, rss:14.37, ris:7.7,   cps:6.38,  crf:20,    total:74.69},
+  {rank:13, name:"Vel Tech University",                                                             trs:15.54, rrs:6.8,  rss:12.5,  ris:10.2,  cps:12.76, crf:16.38, total:74.18},
+  {rank:14, name:"Jawaharlal Nehru Technological University Anantapur",                             trs:17.76, rrs:7.63, rss:10.41, ris:11.66, cps:6.66,  crf:17.76, total:71.88},
+  {rank:15, name:"Lovely Professional University",                                                  trs:16.38, rrs:3.61, rss:11.87, ris:10.2,  cps:11.66, crf:17.22, total:70.94},
+  {rank:16, name:"Periyar University",                                                              trs:13.32, rrs:7.77, rss:11.25, ris:6.66,  cps:15.54, crf:15.82, total:70.36},
+  {rank:17, name:"Koneru Lakshmaiah Education Foundation",                                          trs:18.04, rrs:5.41, rss:11.04, ris:9.78,  cps:7.5,   crf:17.5,  total:69.27},
+  {rank:18, name:"Amity University, Noida",                                                         trs:10.54, rrs:1.11, rss:11.45, ris:13.32, cps:18.6,  crf:13.04, total:68.06},
+  {rank:19, name:"Karunya University",                                                              trs:9.44,  rrs:5.27, rss:9.99,  ris:12.92, cps:17.22, crf:11.66, total:66.5},
+  {rank:20, name:"Guru Gobind Singh Indraprastha University",                                       trs:10,    rrs:4.3,  rss:10.2,  ris:14.58, cps:16.66, crf:10,    total:65.74},
+  {rank:21, name:"Bharathiar University",                                                           trs:13.32, rrs:3.05, rss:12.08, ris:5.21,  cps:16.38, crf:15.54, total:65.58},
+  {rank:22, name:"Graphic Era",                                                                     trs:17.22, rrs:7.22, rss:12.29, ris:12.71, cps:11.38, crf:3.88,  total:64.7},
+  {rank:23, name:"Dr. A.P.J. Abdul Kalam Technical University",                                     trs:15,    rrs:4.02, rss:8.96,  ris:13.53, cps:7.76,  crf:15,    total:64.27},
+  {rank:24, name:"Visvesvaraya Technological University",                                           trs:18.6,  rrs:2.36, rss:10.83, ris:8.75,  cps:4.44,  crf:18.6,  total:63.58},
+  {rank:25, name:"Panimalar Engineering College",                                                   trs:11.66, rrs:8.88, rss:9.17,  ris:13.74, cps:12.22, crf:6.94,  total:62.61},
+  {rank:26, name:"Kalasalingam University",                                                         trs:10.54, rrs:6.11, rss:10.62, ris:8.12,  cps:16.94, crf:8.6,   total:60.93},
+  {rank:27, name:"GLA University",                                                                  trs:14.44, rrs:6.25, rss:9.38,  ris:11.25, cps:9.72,  crf:5.82,  total:56.86},
+  {rank:28, name:"Sri Sivasubramaniya Nadar College of Engineering, Chennai",                       trs:7.5,   rrs:5.13, rss:9.78,  ris:11.25, cps:18.6,  crf:4.44,  total:56.7},
+  {rank:29, name:"Gandhi Institute of Technology and Management",                                   trs:17.5,  rrs:7.91, rss:8.33,  ris:2.07,  cps:3.6,   crf:16.94, total:56.35},
+  {rank:30, name:"Institute of Aeronautical Engineering, Hyderabad",                                trs:5.82,  rrs:8.47, rss:7.91,  ris:15,    cps:15.82, crf:3.04,  total:56.06},
+  {rank:31, name:"University of Pune",                                                              trs:15,    rrs:1.8,  rss:8.54,  ris:6.87,  cps:6.94,  crf:16.66, total:55.81},
+  {rank:32, name:"Indian Institute of Technology, Dhanbad",                                         trs:11.66, rrs:2.63, rss:9.57,  ris:6.24,  cps:13.6,  crf:11.66, total:55.36},
+  {rank:33, name:"Chitkara University",                                                             trs:12.5,  rrs:3.19, rss:7.5,   ris:8.12,  cps:8.04,  crf:13.32, total:52.67},
+  {rank:34, name:"Academy of Scientific and Innovative Research",                                   trs:7.5,   rrs:0.55, rss:11.66, ris:4.37,  cps:19.72, crf:8.6,   total:52.4},
+  {rank:35, name:"Kalinga Institute of Industrial Technology",                                      trs:14.44, rrs:4.58, rss:6.87,  ris:4.16,  cps:5.54,  crf:15.26, total:50.85},
+  {rank:36, name:"Galgotias University",                                                            trs:1.1,   rrs:4.44, rss:8.12,  ris:13.95, cps:19.16, crf:3.04,  total:49.81},
+  {rank:37, name:"Osmania University",                                                              trs:8.6,   rrs:2.77, rss:6.24,  ris:9.57,  cps:10.54, crf:10,    total:47.72},
+  {rank:38, name:"Mahatma Jyotiba Phule Rohilkhand University",                                     trs:6.66,  rrs:9.72, rss:6.66,  ris:11.66, cps:12.76, crf:0,     total:47.46},
+  {rank:39, name:"Bharathidasan University",                                                        trs:5.82,  rrs:2.08, rss:6.87,  ris:7.29,  cps:14.16, crf:10.54, total:46.76},
+  {rank:40, name:"Christ University, Bangalore",                                                    trs:0,     rrs:1.52, rss:8.75,  ris:14.79, cps:19.44, crf:2.22,  total:46.72},
+  {rank:41, name:"University of Madras",                                                            trs:11.1,  rrs:2.91, rss:7.29,  ris:5,     cps:9.16,  crf:11.1,  total:46.56},
+  {rank:42, name:"Amrita Vishwa Vidyapeetham",                                                      trs:8.6,   rrs:0.69, rss:5.82,  ris:8.12,  cps:8.6,   crf:13.88, total:45.71},
+  {rank:43, name:"Banaras Hindu University",                                                        trs:1.1,   rrs:0.41, rss:7.7,   ris:10.62, cps:17.76, crf:7.22,  total:44.81},
+  {rank:44, name:"Thiruvalluvar University",                                                        trs:7.5,   rrs:7.5,  rss:5.42,  ris:12.29, cps:10,    crf:1.38,  total:44.09},
+  {rank:45, name:"Andhra University",                                                               trs:13.04, rrs:6.38, rss:4.37,  ris:2.28,  cps:3.04,  crf:14.44, total:43.55},
+  {rank:46, name:"Uttaranchal University",                                                          trs:16.66, rrs:9.3,  rss:3.95,  ris:0.62,  cps:0.54,  crf:11.1,  total:42.17},
+  {rank:47, name:"Birla Institute of Technology, Mesra",                                            trs:8.32,  rrs:3.88, rss:3.54,  ris:11.04, cps:5,     crf:9.16,  total:40.94},
+  {rank:48, name:"Bharath Institute of Higher Education and Research",                              trs:9.72,  rrs:5,    rss:5.21,  ris:7.5,   cps:6.94,  crf:5.26,  total:39.63},
+  {rank:49, name:"Indian Institute of Technology Roorkee",                                          trs:4.72,  rrs:0.27, rss:6.45,  ris:3.12,  cps:15,    crf:9.72,  total:39.28},
+  {rank:50, name:"Indian Institute of Technology Banaras Hindu University",                         trs:1.1,   rrs:1.38, rss:5.63,  ris:6.45,  cps:13.88, crf:10.54, total:38.98},
+  {rank:51, name:"Siksha 'O' Anusandhan University",                                                trs:11.1,  rrs:3.33, rss:2.07,  ris:4.37,  cps:1.1,   crf:14.72, total:36.69},
+  {rank:52, name:"University of Calcutta",                                                          trs:3.6,   rrs:0.83, rss:5,     ris:3.33,  cps:10.82, crf:12.22, total:35.8},
+  {rank:53, name:"Indian Institute of Science Bangalore",                                           trs:1.1,   rrs:0.13, rss:6.03,  ris:9.17,  cps:14.44, crf:4.44,  total:35.31},
+  {rank:54, name:"Bannari Amman Institute of Technology",                                           trs:8.6,   rrs:6.94, rss:3.75,  ris:2.91,  cps:4.72,  crf:7.5,   total:34.42},
+  {rank:55, name:"Madurai Kamaraj University",                                                      trs:4.72,  rrs:3.75, rss:4.58,  ris:5.21,  cps:9.44,  crf:5.82,  total:33.52},
+  {rank:56, name:"VIT Bhopal University",                                                           trs:1.1,   rrs:8.61, rss:4.79,  ris:5.82,  cps:11.94, crf:0.82,  total:33.08},
+  {rank:57, name:"Aditya University",                                                               trs:6.66,  rrs:9.58, rss:3.33,  ris:5.63,  cps:5.26,  crf:1.94,  total:32.4},
+  {rank:58, name:"University of Delhi",                                                             trs:4.72,  rrs:0,    rss:4.16,  ris:5.82,  cps:8.88,  crf:7.5,   total:31.08},
+  {rank:59, name:"Biju Patnaik University of Technology",                                           trs:5.82,  rrs:3.47, rss:2.49,  ris:3.75,  cps:3.32,  crf:9.16,  total:28.01},
+  {rank:60, name:"GMR Institute of Technology",                                                     trs:4.72,  rrs:8.75, rss:1.46,  ris:4.79,  cps:1.94,  crf:4.44,  total:26.1},
+  {rank:61, name:"Aligarh Muslim University",                                                       trs:3.6,   rrs:0.97, rss:2.91,  ris:2.28,  cps:6.1,   crf:7.5,   total:23.36},
+  {rank:62, name:"Pondicherry University",                                                          trs:3.6,   rrs:1.66, rss:2.7,   ris:2.28,  cps:5.82,  crf:5.82,  total:21.88},
+  {rank:63, name:"Datta Meghe Institute of Medical Sciences",                                       trs:12.22, rrs:8.33, rss:0.2,   ris:0,     cps:0.26,  crf:0.26,  total:21.27},
+  {rank:64, name:"Mahatma Gandhi Institute of Medical Sciences",                                    trs:10,    rrs:10,   rss:0,     ris:0.41,  cps:0,     crf:0.54,  total:20.95},
+  {rank:65, name:"APJ Abdul Kalam Technological University",                                        trs:0,     rrs:2.5,  rss:3.12,  ris:3.95,  cps:8.04,  crf:1.66,  total:19.27},
+  {rank:66, name:"National Institute of Technology, Durgapur",                                      trs:6.66,  rrs:4.16, rss:2.28,  ris:1.88,  cps:2.76,  crf:1.1,   total:18.84},
+  {rank:67, name:"B.V. Raju Institute of Technology",                                               trs:0,     rrs:9.02, rss:1.67,  ris:1.46,  cps:3.6,   crf:2.22,  total:17.97},
+  {rank:68, name:"Vignan's Foundation for Science, Technology & Research",                          trs:1.1,   rrs:5.69, rss:1.88,  ris:1.46,  cps:4.16,  crf:2.76,  total:17.05},
+  {rank:69, name:"Jyothi Engineering College",                                                      trs:0,     rrs:9.86, rss:0.62,  ris:0.2,   cps:1.94,  crf:3.88,  total:16.5},
+  {rank:70, name:"National Institute of Technology Agartala",                                       trs:1.1,   rrs:5.97, rss:0.83,  ris:0.83,  cps:1.66,  crf:5.82,  total:16.21},
+];
+
+function rc(t){return t>80?'extreme':t>60?'very-high':t>40?'high':'watchlist';}
+function rl(t){return t>80?'Extremely High Risk':t>60?'Very High Risk':t>40?'High Risk':'Watchlist';}
+
+function scTd(v,max,cls){
+  const pct=Math.min(100,(v/max)*100).toFixed(1);
+  return `<td class="td-sc">
+    <div class="sc-wrap">
+      <div class="sc-top"><span class="sc-n">${v.toFixed(2)}</span><span class="sc-m"> /${max}</span></div>
+      <div class="sc-bar-outer"><span class="sc-bar-fill ${cls}" style="width:${pct}%"></span></div>
+    </div>
+  </td>`;
+}
+
+let sortKey='total';
+
+function getRows(){
+  const q=document.getElementById('rankSearch').value.toLowerCase();
+  const rf=document.getElementById('filterRisk').value;
+  return DATA
+    .filter(d=>!q||d.name.toLowerCase().includes(q))
+    .filter(d=>!rf||rc(d.total)===rf)
+    .sort((a,b)=>b[sortKey]-a[sortKey]);
+}
+
+function render(){
+  const rows=getRows();
+  const tbody=document.getElementById('rankBody');
+  document.getElementById('rankCount').textContent=`Showing ${rows.length} institution${rows.length!==1?'s':''}`;
+  if(!rows.length){
+    tbody.innerHTML=`<tr><td colspan="10" class="no-res">No institutions match your search.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML=rows.map(d=>{
+    const r=rc(d.total),l=rl(d.total);
+    const rkCls=d.rank===1?'td-rk t3 t1':d.rank<=3?'td-rk t3':'td-rk';
+    const isChecked = window.__compareSet && window.__compareSet.has(d.rank);
+    const disabled = !isChecked && window.__compareSet && window.__compareSet.size >= 4;
+    return `<tr data-rank="${d.rank}" class="${isChecked?'is-checked':''}">
+      <td class="td-cb"><label onclick="event.stopPropagation();"><input type="checkbox" data-cmp="${d.rank}" ${isChecked?'checked':''} ${disabled?'disabled':''}></label></td>
+      <td class="${rkCls}">${d.rank}</td>
+      <td class="td-inst">
+        <span class="inst-nm">${d.name}</span>
+        <div class="inst-actions">
+          <span class="open-ind">View scorecard →</span>
+          <button class="dl-btn" onclick="event.stopPropagation();downloadScorecard(${d.rank})">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2v8M5 7l3 3 3-3"/><path d="M3 13h10"/></svg>
+            PDF
+          </button>
+        </div>
+      </td>
+      ${scTd(d.trs,20,'f-trs')}${scTd(d.rrs,10,'f-rrs')}${scTd(d.rss,15,'f-rss')}
+      ${scTd(d.ris,15,'f-ris')}${scTd(d.cps,20,'f-cps')}${scTd(d.crf,20,'f-crf')}
+      <td class="td-tot">
+        <span class="tot-n c-${r}">${d.total.toFixed(2)}</span>
+        <span class="tot-b b-${r}">${l}</span>
+      </td>
+    </tr>`;
+  }).join('');
+
+  /* Wire row click → open scorecard drawer */
+  tbody.querySelectorAll('tr[data-rank]').forEach(tr=>{
+    tr.addEventListener('click', e=>{
+      if(e.target.closest('button') || e.target.closest('input')) return;
+      const rank = +tr.dataset.rank;
+      openScorecard(rank);
+    });
+  });
+
+  /* Wire compare checkboxes */
+  tbody.querySelectorAll('input[data-cmp]').forEach(cb=>{
+    cb.addEventListener('change', e=>{
+      const rank = +cb.dataset.cmp;
+      toggleCompare(rank, cb.checked);
+    });
+  });
+}
+
+document.getElementById('rankSearch').addEventListener('input',render);
+document.getElementById('filterRisk').addEventListener('change',render);
+document.getElementById('sortCol').addEventListener('change',function(){sortKey=this.value;render();});
+render();
+
+/* ── SCORECARD PDF GENERATOR ─────────────── */
+function downloadScorecard(rank){
+  const d = DATA.find(x=>x.rank===rank);
+  if(!d) return;
+
+  const JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+  if(!JsPDF){ alert('PDF library not loaded. Please try again.'); return; }
+  const doc = new JsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+
+  const W=210, H=297;
+  const blue=[0,120,212];
+  const navy=[13,33,55];
+  const white=[255,255,255];
+  const light=[239,246,252];
+  const border=[228,232,237];
+  const textDark=[28,32,38];
+  const textMid=[97,105,115];
+  const textLight=[148,156,168];
+
+  const riskC  = d.total>80?[192,57,43]:d.total>60?[202,80,16]:d.total>40?[155,122,11]:[16,124,16];
+  const riskBg = d.total>80?[253,240,238]:d.total>60?[253,244,236]:d.total>40?[254,249,240]:[223,246,221];
+  const riskLbl= d.total>80?'Extremely High Risk':d.total>60?'Very High Risk':d.total>40?'High Risk':'Watchlist';
+
+  const MCOLS=[[0,120,212],[202,80,16],[135,100,184],[3,131,135],[0,178,148],[73,130,5]];
+  const MDATA=[
+    {code:'TRS',name:'Total Retractions Score',   v:d.trs,max:20},
+    {code:'RRS',name:'Retraction Rate Score',      v:d.rrs,max:10},
+    {code:'RSS',name:'Retraction Severity Score',  v:d.rss,max:15},
+    {code:'RIS',name:'Retraction Impact Score',    v:d.ris,max:15},
+    {code:'CPS',name:'Citation per Paper Score',   v:d.cps,max:20},
+    {code:'CRF',name:'Collaboration Risk Score',   v:d.crf,max:20},
+  ];
+
+  /* ── SMART INSIGHTS ── */
+  const insights = [];
+  const pct = m => m.v/m.max;
+
+  /* TRS */
+  if(d.trs/20 >= 0.9) insights.push('Extremely high volume of retractions — among the worst in the index.');
+  else if(d.trs/20 >= 0.6) insights.push('High retraction volume relative to peers.');
+  else insights.push('Retraction volume is moderate or low.');
+
+  /* RRS */
+  if(d.rrs/10 >= 0.8) insights.push('Retraction rate is critically high — a large share of publications have been retracted.');
+  else if(d.rrs/10 >= 0.5) insights.push('Retraction rate is elevated — more papers retracted than the national average.');
+  else insights.push('Retraction rate is relatively low — a small share of total output affected.');
+
+  /* RSS */
+  if(d.rss/15 >= 0.85) insights.push('Severity is critical — majority of retractions involve fraud or fabrication.');
+  else if(d.rss/15 >= 0.6) insights.push('Severity is high — significant misconduct types (plagiarism, fake peer review) detected.');
+  else insights.push('Retraction severity is low — mostly technical or administrative causes.');
+
+  /* RIS */
+  if(d.ris/15 >= 0.85) insights.push('Retractions occurred in high-impact journals — causing widespread scientific harm.');
+  else if(d.ris/15 >= 0.5) insights.push('Several retractions in mid-to-high impact journals — notable downstream citation damage.');
+  else insights.push('Most retractions in lower-impact journals — limited citation damage.');
+
+  /* CPS */
+  if(d.cps/20 >= 0.8) insights.push('High citations per retracted paper — erroneous findings may have already influenced many downstream studies.');
+  else if(d.cps/20 >= 0.4) insights.push('Moderate citation impact — some retracted work has been cited by other researchers.');
+  else insights.push('Low citation impact — retracted papers had limited downstream influence.');
+
+  /* CRF */
+  if(d.crf/20 >= 0.85) insights.push('Very high international collaboration in retracted papers — suggests possible paper mill networks.');
+  else if(d.crf/20 >= 0.5) insights.push('Notable international co-authorship in retractions — warrants scrutiny of collaboration sources.');
+  else insights.push('Low international collaboration risk — most retractions are domestic in origin.');
+
+  /* Overall */
+  const dominated = MDATA.filter(m=>m.v/m.max>=0.85).map(m=>m.code);
+  if(dominated.length>=4) insights.push(`Dominant concern: scores above 85% in ${dominated.join(', ')} — systemic integrity failure across multiple dimensions.`);
+
+  /* ── 1. HEADER ── */
+  doc.setFillColor(...blue);
+  doc.rect(0,0,W,28,'F');
+
+  doc.setFillColor(...white);
+  doc.roundedRect(12,8,12,12,2,2,'F');
+  doc.setTextColor(...blue);
+  doc.setFontSize(9);doc.setFont('helvetica','bold');
+  doc.text('T',18,16.5,{align:'center'});
+
+  doc.setTextColor(...white);
+  doc.setFontSize(13);doc.setFont('helvetica','bold');
+  doc.text('TRUTH Index',27,15);
+  doc.setFontSize(8);doc.setFont('helvetica','normal');
+  doc.text('by ICARE · 2026',27,20.5);
+
+  doc.setFontSize(8);doc.setFont('helvetica','normal');
+  doc.text('INSTITUTION SCORECARD',W-12,12,{align:'right'});
+  doc.text(new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),W-12,18,{align:'right'});
+
+  /* ── 2. INSTITUTION BLOCK ── */
+  doc.setFillColor(...light);
+  doc.rect(0,28,W,30,'F');
+
+  doc.setTextColor(...textLight);
+  doc.setFontSize(8);doc.setFont('helvetica','bold');
+  doc.text(`RANK #${d.rank}`,12,38);
+
+  doc.setTextColor(...navy);
+  doc.setFontSize(13);doc.setFont('helvetica','bold');
+  const nameLines = doc.splitTextToSize(d.name, W-72);
+  doc.text(nameLines,12,45);
+
+  doc.setFillColor(...riskC);
+  doc.roundedRect(W-60,32,48,10,2,2,'F');
+  doc.setTextColor(...white);
+  doc.setFontSize(7);doc.setFont('helvetica','bold');
+  doc.text(riskLbl.toUpperCase(),W-36,38.5,{align:'center'});
+
+  /* ── 3. SCORE HERO ── */
+  let y=66;
+  doc.setFillColor(...white);
+  doc.setDrawColor(...border);
+  doc.roundedRect(12,y,W-24,34,3,3,'FD');
+
+  /* Left: score */
+  doc.setTextColor(...textLight);
+  doc.setFontSize(7.5);doc.setFont('helvetica','bold');
+  doc.text('COMPOSITE TRUTH SCORE',20,y+10);
+  doc.setTextColor(...riskC);
+  doc.setFontSize(30);doc.setFont('helvetica','bold');
+  doc.text(d.total.toFixed(2),20,y+27);
+  doc.setTextColor(...textLight);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');
+  doc.text('/ 100',20+34,y+27);
+
+  /* Divider */
+  doc.setDrawColor(...border);
+  doc.setLineWidth(0.3);
+  doc.line(W/2,y+6,W/2,y+28);
+
+  /* Right: risk */
+  doc.setTextColor(...textLight);
+  doc.setFontSize(7.5);doc.setFont('helvetica','bold');
+  doc.text('RISK LEVEL',W/2+8,y+10);
+  doc.setTextColor(...riskC);
+  doc.setFontSize(13);doc.setFont('helvetica','bold');
+  doc.text(riskLbl,W/2+8,y+20);
+  doc.setTextColor(...textMid);
+  doc.setFontSize(7.5);doc.setFont('helvetica','normal');
+  const riskRange = d.total>80?'Score > 80':d.total>60?'Score 60–80':d.total>40?'Score 40–60':'Score < 40';
+  doc.text(riskRange,W/2+8,y+27);
+
+  /* ── 4. METRIC BREAKDOWN ── */
+  y=108;
+  doc.setTextColor(...textLight);
+  doc.setFontSize(8);doc.setFont('helvetica','bold');
+  doc.text('METRIC BREAKDOWN',12,y);
+  doc.setDrawColor(...border);doc.setLineWidth(0.3);
+  doc.line(12,y+2,W-12,y+2);
+  y+=8;
+
+  const ROW=19;
+  MDATA.forEach((m,i)=>{
+    const ry=y+i*ROW;
+    if(i%2===0){doc.setFillColor(248,250,252);doc.rect(0,ry,W,ROW,'F');}
+
+    /* badge */
+    doc.setFillColor(...MCOLS[i]);
+    doc.roundedRect(12,ry+4,11,9,1.5,1.5,'F');
+    doc.setTextColor(...white);
+    doc.setFontSize(6);doc.setFont('helvetica','bold');
+    doc.text(m.code,17.5,ry+10,{align:'center'});
+
+    /* name */
+    doc.setTextColor(...textDark);
+    doc.setFontSize(8.5);doc.setFont('helvetica','bold');
+    doc.text(m.name,26,ry+9.5);
+
+    /* bar track */
+    const bx=26, bw=W-90, by=ry+12.5;
+    doc.setFillColor(...border);
+    doc.roundedRect(bx,by,bw,2.5,1,1,'F');
+    doc.setFillColor(...MCOLS[i]);
+    doc.roundedRect(bx,by,bw*(m.v/m.max),2.5,1,1,'F');
+
+    /* score */
+    doc.setTextColor(...MCOLS[i]);
+    doc.setFontSize(11);doc.setFont('helvetica','bold');
+    doc.text(m.v.toFixed(2),W-28,ry+10,{align:'right'});
+    doc.setTextColor(...textLight);
+    doc.setFontSize(7.5);doc.setFont('helvetica','normal');
+    doc.text(`/ ${m.max}`,W-14,ry+10,{align:'right'});
+
+    /* pct */
+    doc.setTextColor(...textLight);
+    doc.setFontSize(6.5);
+    doc.text(`${(m.v/m.max*100).toFixed(0)}%`,W-14,ry+16,{align:'right'});
+  });
+
+  y+=MDATA.length*ROW+6;
+
+  /* ── 5. INSIGHTS ── */
+  doc.setDrawColor(...border);doc.setLineWidth(0.3);
+  doc.line(12,y,W-12,y);
+  y+=6;
+
+  doc.setTextColor(...textLight);
+  doc.setFontSize(8);doc.setFont('helvetica','bold');
+  doc.text('SCORECARD INSIGHTS',12,y);
+  y+=7;
+
+  insights.forEach((ins,i)=>{
+    /* bullet dot */
+    doc.setFillColor(...blue);
+    doc.circle(14.5,y-1.2,1,'F');
+    /* text */
+    doc.setTextColor(...textDark);
+    doc.setFontSize(8);doc.setFont('helvetica','normal');
+    const lines=doc.splitTextToSize(ins,W-36);
+    doc.text(lines,18,y);
+    y+=lines.length*4.5+2;
+  });
+
+  /* ── 6. RISK BOX ── */
+  y+=4;
+  doc.setFillColor(...riskBg);
+  doc.roundedRect(12,y,W-24,26,3,3,'F');
+  doc.setFillColor(...riskC);
+  doc.roundedRect(12,y,3,26,1.5,1.5,'F');
+  doc.setTextColor(...textLight);
+  doc.setFontSize(7);doc.setFont('helvetica','bold');
+  doc.text('RISK CLASSIFICATION',18,y+8);
+  doc.setTextColor(...riskC);
+  doc.setFontSize(10);doc.setFont('helvetica','bold');
+  doc.text(riskLbl,18,y+16);
+  doc.setTextColor(...textMid);
+  doc.setFontSize(7.5);doc.setFont('helvetica','normal');
+  const riskDesc=d.total>80
+    ?'Critical integrity concerns. Systemic issues demand urgent corrective action from institutional leadership.'
+    :d.total>60?'Significant retraction patterns. Immediate policy intervention and oversight required.'
+    :d.total>40?'Elevated retraction indicators. Institutional review of integrity protocols is advised.'
+    :'Minimal retraction activity. Continued monitoring recommended.';
+  doc.text(riskDesc,18,y+22,{maxWidth:W-36});
+
+  /* ── 7. FOOTER ── */
+  doc.setFillColor(...navy);
+  doc.rect(0,H-18,W,18,'F');
+  doc.setFillColor(...blue);
+  doc.rect(0,H-18,4,18,'F');
+  doc.setTextColor(...white);
+  doc.setFontSize(8);doc.setFont('helvetica','bold');
+  doc.text('TRUTH Index 2026 · Developed by ICARE · icare.org',12,H-10);
+  doc.setTextColor(148,156,168);
+  doc.setFontSize(7);doc.setFont('helvetica','normal');
+  doc.text('Source: Retraction Watch Database · For informational purposes only',W-12,H-10,{align:'right'});
+
+  const fn=`TRUTH_Scorecard_2026_Rank${d.rank}_${d.name.replace(/[^a-zA-Z0-9]/g,'_').substring(0,28)}.pdf`;
+  doc.save(fn);
+}
+
+/* Feature tabs */
+document.querySelectorAll('.ftab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const t=btn.dataset.tab;
+    document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.fpanel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('ftab-'+t).classList.add('active');
+  });
+});
+
+/* ── RETRACTION TIMELINE CHART ─────────────── */
+const CHART_DATA = [
+  {year:'2015', india:68,  global:4.2},
+  {year:'2016', india:161, global:4.6},
+  {year:'2017', india:125, global:5.1},
+  {year:'2018', india:197, global:5.8},
+  {year:'2019', india:190, global:6.3},
+  {year:'2020', india:221, global:7.1},
+  {year:'2021', india:313, global:9.4},
+  {year:'2022', india:1213,global:42.0},
+  {year:'2023', india:877, global:48.5},
+  {year:'2024', india:953, global:31.2},
+  {year:'2025', india:923, global:17.4},
+];
+
+function buildChart(){
+  const maxIndia = Math.max(...CHART_DATA.map(d=>d.india)); // 1213
+  const yMax = 1400;
+  const yTicks = [0, 350, 700, 1050, 1400];
+
+  /* Y axis labels */
+  const yAxis = document.getElementById('cp-y-axis');
+  if(!yAxis) return;
+  yAxis.innerHTML = [...yTicks].reverse().map(v=>
+    `<span class="cp-y-lbl">${v>=1000?(v/1000)+'k':v}</span>`
+  ).join('');
+
+  /* Grid lines */
+  const grid = document.getElementById('cp-gridlines');
+  grid.innerHTML = yTicks.slice(1).reverse().map(()=>`<div class="cp-gridline"></div>`).join('');
+
+  /* X labels */
+  const xlabels = document.getElementById('cp-xlabels');
+  xlabels.innerHTML = CHART_DATA.map(d=>`<span class="cp-xlbl">${d.year.slice(2)}</span>`).join('');
+
+  /* Bars */
+  const barsWrap = document.getElementById('cp-bars');
+  const tip = document.getElementById('cp-tip');
+  barsWrap.innerHTML = CHART_DATA.map((d,i)=>{
+    const pct = (d.india / yMax * 100).toFixed(2);
+    const isSpike = d.india === maxIndia;
+    const barColor = d.india > 800 ? '#c0392b' : d.india > 300 ? '#ca5010' : '#0078d4';
+    return `<div class="cp-col">
+      ${isSpike ? `<div class="cp-callout" id="spike-label">+288%</div>` : ''}
+      <div class="cp-bar"
+        style="height:${pct}%;background:${barColor};"
+        data-year="${d.year}" data-india="${d.india}" data-global="${d.global}">
+      </div>
+    </div>`;
+  }).join('');
+
+  /* Tooltip on hover */
+  barsWrap.querySelectorAll('.cp-bar').forEach(bar=>{
+    bar.addEventListener('mouseenter', e=>{
+      const rect = bar.getBoundingClientRect();
+      const plotRect = document.getElementById('cp-plot').getBoundingClientRect();
+      const x = rect.left + rect.width/2 - plotRect.left;
+      const y = rect.top - plotRect.top;
+      tip.style.left = x+'px';
+      tip.style.top = y+'px';
+      tip.textContent = `${bar.dataset.year}: ${Number(bar.dataset.india).toLocaleString()} India retractions · Global avg ${bar.dataset.global}/10k`;
+      tip.style.opacity = '1';
+    });
+    bar.addEventListener('mouseleave',()=>{ tip.style.opacity='0'; });
+  });
+
+  /* Animate bars in sequence */
+  setTimeout(()=>{
+    barsWrap.querySelectorAll('.cp-bar').forEach((bar,i)=>{
+      setTimeout(()=>{
+        bar.style.transform = 'scaleY(1)';
+      }, i * 80);
+    });
+    /* Show spike label after bars animate */
+    setTimeout(()=>{
+      const sl = document.getElementById('spike-label');
+      if(sl){ sl.style.transition='opacity .4s ease'; sl.style.opacity = '1'; }
+    }, 1100);
+  }, 400);
+
+  /* Draw global avg line after bars animate */
+  setTimeout(()=>{
+    drawLine();
+  }, 1400);
+}
+
+function drawLine(){
+  const svg = document.getElementById('cp-svg');
+  const plot = document.getElementById('cp-plot');
+  if(!svg || !plot) return;
+
+  const W = plot.offsetWidth;
+  const H = plot.offsetHeight - 22; /* subtract x-label height */
+  const yMax = 1400;
+  /* Map global avg (per 10k) to a secondary scale — max ~50 → 60% of chart height */
+  const gMax = 55;
+
+  const cols = plot.querySelectorAll('.cp-col');
+  if(!cols.length) return;
+
+  const colW = cols[0].offsetWidth;
+  const gap = 3;
+
+  const points = CHART_DATA.map((d,i)=>{
+    const x = (colW * i) + (gap * i) + colW/2 + 1;
+    const y = H - (d.global / gMax) * (H * 0.75);
+    return {x, y, d};
+  });
+
+  /* Build smooth path */
+  let path = `M ${points[0].x} ${points[0].y}`;
+  for(let i=1;i<points.length;i++){
+    const cp1x = (points[i-1].x + points[i].x)/2;
+    path += ` C ${cp1x} ${points[i-1].y}, ${cp1x} ${points[i].y}, ${points[i].x} ${points[i].y}`;
+  }
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+  svg.innerHTML = `
+    <defs>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="2" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <path d="${path}" fill="none" stroke="#ca5010" stroke-width="2"
+      stroke-dasharray="1000" stroke-dashoffset="1000"
+      stroke-linecap="round" stroke-linejoin="round"
+      style="transition:stroke-dashoffset 1.2s ease;">
+    </path>
+    ${points.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="#ca5010" opacity="0"
+      style="transition:opacity .3s ease;"></circle>`).join('')}
+  `;
+
+  /* Animate line draw */
+  requestAnimationFrame(()=>{
+    const pathEl = svg.querySelector('path');
+    if(pathEl){
+      pathEl.style.strokeDashoffset = '0';
+    }
+    setTimeout(()=>{
+      svg.querySelectorAll('circle').forEach((c,i)=>{
+        setTimeout(()=>{ c.style.opacity='1'; }, i*80);
+      });
+    }, 800);
+  });
+}
+
+/* Stat count-ups */
+function countUp(el, target, duration, decimals=0){
+  if(!el) return;
+  const start = performance.now();
+  function step(now){
+    const p = Math.min((now-start)/duration, 1);
+    const ease = 1-Math.pow(1-p,3);
+    const val = ease*target;
+    el.textContent = decimals ? val.toFixed(decimals) : Math.floor(val);
+    if(p<1) requestAnimationFrame(step);
+    else el.textContent = decimals ? target.toFixed(decimals) : target;
+  }
+  requestAnimationFrame(step);
+}
+
+function startHeroMotion(){
+  const barsWrap = document.getElementById('cp-bars');
+  if(barsWrap){
+    barsWrap.querySelectorAll('.cp-bar').forEach(b=>{ b.style.transform='scaleY(0)'; });
+  }
+  const sl = document.getElementById('spike-label');
+  if(sl){ sl.style.opacity='0'; }
+  buildChart();
+  setTimeout(()=>countUp(document.getElementById('stat-institutions'),70,900),150);
+  setTimeout(()=>countUp(document.getElementById('stat-metrics'),6,600),300);
+  setTimeout(()=>countUp(document.getElementById('stat-high'),6,700),450);
+  setTimeout(()=>countUp(document.getElementById('stat-top'),87.42,1200,2),600);
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', startHeroMotion);
+} else {
+  startHeroMotion();
+}
+
+const heroReplayBtn = document.getElementById('heroChartReplay');
+if(heroReplayBtn){
+  heroReplayBtn.addEventListener('click', ()=>{
+    buildChart();
+  });
+}
+
+let resizeChartTimer = null;
+window.addEventListener('resize', ()=>{
+  clearTimeout(resizeChartTimer);
+  resizeChartTimer = setTimeout(()=>{
+    const barsWrap = document.getElementById('cp-bars');
+    if(barsWrap && barsWrap.children.length){
+      drawLine();
+    }
+  }, 180);
+});
+
+/* ─── RISK BAND CLICK → FILTER & SCROLL ───── */
+document.querySelectorAll('.rband').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const band = btn.dataset.band;
+    const sel = document.getElementById('filterRisk');
+    sel.value = band;
+    render();
+    document.getElementById('rankings').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+
+/* ─── SCORECARD DRAWER ────────────────────── */
+const METRIC_COLORS = {trs:'#0067c0',rrs:'#c25410',rss:'#8764b8',ris:'#038387',cps:'#00b294',crf:'#498205'};
+const METRIC_DEFS = [
+  {key:'trs',code:'TRS',name:'Total Retractions Score',max:20},
+  {key:'rrs',code:'RRS',name:'Retraction Rate Score',max:10},
+  {key:'rss',code:'RSS',name:'Retraction Severity Score',max:15},
+  {key:'ris',code:'RIS',name:'Retraction Impact Score',max:15},
+  {key:'cps',code:'CPS',name:'Citation per Paper Score',max:20},
+  {key:'crf',code:'CRF',name:'Collaboration Risk Score',max:20},
+];
+let currentScorecardRank = null;
+
+function tierClass(t){return t>80?'extreme':t>60?'very-high':t>40?'high':'watchlist';}
+function tierLbl(t){return t>80?'Extremely High Risk':t>60?'Very High Risk':t>40?'High Risk':'Watchlist';}
+function tierRange(t){return t>80?'Score > 80':t>60?'Score 60–80':t>40?'Score 40–60':'Score < 40';}
+
+function buildInsights(d){
+  const items = [];
+  const push = (txt, cls)=>items.push({txt,cls});
+  if(d.trs/20 >= 0.9) push('Extremely high volume of retractions — among the worst in the index.','warn');
+  else if(d.trs/20 >= 0.6) push('High retraction volume relative to peers.','warn2');
+  else push('Retraction volume is moderate or low.','ok');
+  if(d.rrs/10 >= 0.8) push('Retraction rate is critically high — a large share of publications have been retracted.','warn');
+  else if(d.rrs/10 >= 0.5) push('Retraction rate is elevated, exceeding the national average.','warn3');
+  else push('Retraction rate is relatively low — a small share of total output affected.','ok');
+  if(d.rss/15 >= 0.85) push('Severity is critical — the majority of retractions involve fraud or fabrication.','warn');
+  else if(d.rss/15 >= 0.6) push('Severity is high — significant misconduct types detected (plagiarism, fake peer review).','warn2');
+  else push('Severity is low — mostly technical or administrative causes.','ok');
+  if(d.ris/15 >= 0.85) push('Retractions occurred in high-impact journals, causing widespread scientific harm.','warn');
+  else if(d.ris/15 >= 0.5) push('Several retractions in mid-to-high impact journals — notable downstream citation damage.','warn3');
+  else push('Most retractions in lower-impact journals — limited citation damage.','ok');
+  if(d.cps/20 >= 0.8) push('High citations per retracted paper — erroneous findings may have already influenced downstream studies.','warn2');
+  else if(d.cps/20 >= 0.4) push('Moderate citation impact — some retracted work has been cited by other researchers.','warn3');
+  else push('Low citation impact — retracted papers had limited downstream influence.','ok');
+  if(d.crf/20 >= 0.85) push('Very high international collaboration in retracted papers — suggests possible paper-mill networks.','warn');
+  else if(d.crf/20 >= 0.5) push('Notable international co-authorship in retractions — warrants scrutiny of collaboration sources.','warn3');
+  else push('Low international-collaboration risk — most retractions are domestic in origin.','ok');
+  return items;
+}
+
+function drawRadar(svg, d){
+  const cx=110, cy=110, R=78;
+  const N = METRIC_DEFS.length;
+  const angle = i => -Math.PI/2 + (i*2*Math.PI/N);
+  const pt = (i, r) => `${cx + Math.cos(angle(i))*r},${cy + Math.sin(angle(i))*r}`;
+  /* concentric rings */
+  let rings = '';
+  [0.25,0.5,0.75,1].forEach(f=>{
+    const pts = Array.from({length:N},(_,i)=>pt(i,R*f)).join(' ');
+    rings += `<polygon points="${pts}" fill="none" stroke="#e7e9ec" stroke-width="1"/>`;
+  });
+  /* spokes */
+  let spokes='';
+  for(let i=0;i<N;i++) spokes += `<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(angle(i))*R}" y2="${cy+Math.sin(angle(i))*R}" stroke="#e7e9ec" stroke-width="1"/>`;
+  /* data polygon */
+  const dataPts = METRIC_DEFS.map((m,i)=>{
+    const ratio = d[m.key]/m.max;
+    return pt(i, R*ratio);
+  }).join(' ');
+  /* labels */
+  let labels = '';
+  METRIC_DEFS.forEach((m,i)=>{
+    const lr = R + 14;
+    const x = cx + Math.cos(angle(i))*lr;
+    const y = cy + Math.sin(angle(i))*lr + 3;
+    labels += `<text x="${x}" y="${y}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono,monospace" fill="${METRIC_COLORS[m.key]}">${m.code}</text>`;
+  });
+  /* data dots */
+  let dots = '';
+  METRIC_DEFS.forEach((m,i)=>{
+    const ratio = d[m.key]/m.max;
+    const [x,y] = pt(i,R*ratio).split(',').map(Number);
+    dots += `<circle cx="${x}" cy="${y}" r="3" fill="${METRIC_COLORS[m.key]}"/>`;
+  });
+  const tcls = tierClass(d.total);
+  const fill = tcls==='extreme'?'rgba(184,51,42,.18)':tcls==='very-high'?'rgba(194,84,16,.18)':tcls==='high'?'rgba(143,105,6,.18)':'rgba(19,115,51,.18)';
+  const stroke = tcls==='extreme'?'#b8332a':tcls==='very-high'?'#c25410':tcls==='high'?'#8f6906':'#137333';
+  svg.innerHTML = `${rings}${spokes}<polygon points="${dataPts}" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>${dots}${labels}`;
+}
+
+function openScorecard(rank){
+  const d = DATA.find(x=>x.rank===rank);
+  if(!d) return;
+  currentScorecardRank = rank;
+  const tcls = tierClass(d.total);
+  const tlbl = tierLbl(d.total);
+
+  document.getElementById('scRank').textContent = `Rank #${d.rank}`;
+  const pill = document.getElementById('scTierPill');
+  pill.textContent = tlbl;
+  pill.className = `sc-tier-pill b-${tcls}`;
+  document.getElementById('scName').textContent = d.name;
+
+  const totalEl = document.getElementById('scTotal');
+  const totalParent = totalEl.parentElement;
+  totalParent.className = `sc-hero-num t-${tcls}`;
+  totalEl.textContent = '0.00';
+  document.getElementById('scRange').textContent = tierRange(d.total);
+
+  /* Animate total count */
+  const start = performance.now();
+  function tick(now){
+    const p = Math.min((now-start)/900, 1);
+    const v = (1-Math.pow(1-p,3)) * d.total;
+    totalEl.textContent = v.toFixed(2);
+    if(p<1) requestAnimationFrame(tick);
+    else totalEl.textContent = d.total.toFixed(2);
+  }
+  requestAnimationFrame(tick);
+
+  /* Radar */
+  drawRadar(document.getElementById('scRadar'), d);
+
+  /* Metrics */
+  const mEl = document.getElementById('scMetrics');
+  mEl.innerHTML = METRIC_DEFS.map(m=>{
+    const v = d[m.key];
+    const pct = (v/m.max*100).toFixed(0);
+    const c = METRIC_COLORS[m.key];
+    return `<div class="sc-metric">
+      <div class="sc-metric-code" style="background:${c}">${m.code}</div>
+      <div class="sc-metric-mid">
+        <div class="sc-metric-name">${m.name}</div>
+        <div class="sc-metric-bar"><span style="background:${c};width:${pct}%"></span></div>
+      </div>
+      <div class="sc-metric-val">${v.toFixed(2)}<small>/${m.max}</small></div>
+    </div>`;
+  }).join('');
+
+  /* Insights */
+  const ins = buildInsights(d);
+  document.getElementById('scInsights').innerHTML = ins.map(i=>`<li class="${i.cls}">${i.txt}</li>`).join('');
+
+  /* Update compare button label */
+  const cmpBtn = document.getElementById('scCompareAdd');
+  const inSet = window.__compareSet && window.__compareSet.has(rank);
+  cmpBtn.innerHTML = inSet
+    ? `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8l3.5 3.5L13 4"/></svg> Added to compare`
+    : `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg> Add to compare`;
+  cmpBtn.style.color = inSet ? 'var(--green)' : '';
+  cmpBtn.style.borderColor = inSet ? 'var(--green)' : '';
+
+  /* Open */
+  document.getElementById('scBackdrop').classList.add('is-open');
+  document.getElementById('scDrawer').classList.add('is-open');
+  document.getElementById('scDrawer').setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeScorecard(){
+  document.getElementById('scBackdrop').classList.remove('is-open');
+  document.getElementById('scDrawer').classList.remove('is-open');
+  document.getElementById('scDrawer').setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+  currentScorecardRank = null;
+}
+
+document.getElementById('scClose').addEventListener('click', closeScorecard);
+document.getElementById('scBackdrop').addEventListener('click', closeScorecard);
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    if(document.getElementById('cmpOverlay').classList.contains('is-open')) closeCompareOverlay();
+    else if(document.getElementById('scDrawer').classList.contains('is-open')) closeScorecard();
+  }
+});
+document.getElementById('scPdf').addEventListener('click', ()=>{
+  if(currentScorecardRank) downloadScorecard(currentScorecardRank);
+});
+document.getElementById('scCompareAdd').addEventListener('click', ()=>{
+  if(!currentScorecardRank) return;
+  const inSet = window.__compareSet.has(currentScorecardRank);
+  toggleCompare(currentScorecardRank, !inSet);
+  render();
+  /* update button label immediately */
+  const btn = document.getElementById('scCompareAdd');
+  const nowIn = window.__compareSet.has(currentScorecardRank);
+  btn.innerHTML = nowIn
+    ? `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8l3.5 3.5L13 4"/></svg> Added to compare`
+    : `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg> Add to compare`;
+  btn.style.color = nowIn ? 'var(--green)' : '';
+  btn.style.borderColor = nowIn ? 'var(--green)' : '';
+});
+
+/* ─── COMPARE BAR ─────────────────────────── */
+window.__compareSet = new Set();
+
+function toggleCompare(rank, on){
+  if(on){
+    if(window.__compareSet.size >= 4) return;
+    window.__compareSet.add(rank);
+  } else {
+    window.__compareSet.delete(rank);
+  }
+  updateCompareBar();
+  render();
+}
+
+function updateCompareBar(){
+  const bar = document.getElementById('cmpBar');
+  const count = window.__compareSet.size;
+  document.getElementById('cmpCount').textContent = count;
+  document.getElementById('cmpBarLbl').textContent = count===1?'institution selected':'institutions selected';
+
+  const pills = document.getElementById('cmpPills');
+  pills.innerHTML = [...window.__compareSet].map(r=>{
+    const d = DATA.find(x=>x.rank===r);
+    const shortName = d.name.length>22 ? d.name.slice(0,22)+'…' : d.name;
+    return `<span class="cmp-pill">#${r} ${shortName}<button onclick="toggleCompare(${r},false)" aria-label="Remove">×</button></span>`;
+  }).join('');
+
+  /* Show correct button */
+  const btnAnalysis = document.getElementById('cmpGoAnalysis');
+  const btnCompare  = document.getElementById('cmpGoCompare');
+  if(count===1){
+    btnAnalysis.style.display='inline-flex';
+    btnCompare.style.display='none';
+  } else if(count>=2){
+    btnAnalysis.style.display='none';
+    btnCompare.style.display='inline-flex';
+  } else {
+    btnAnalysis.style.display='none';
+    btnCompare.style.display='none';
+  }
+
+  /* Show bar from 1 selection */
+  if(count >= 1){
+    bar.classList.add('is-open');
+    bar.setAttribute('aria-hidden','false');
+  } else {
+    bar.classList.remove('is-open');
+    bar.setAttribute('aria-hidden','true');
+  }
+}
+
+document.getElementById('cmpClear').addEventListener('click', ()=>{
+  window.__compareSet.clear();
+  updateCompareBar();
+  render();
+});
+
+/* ─── COMPARE OVERLAY ─────────────────────── */
+function openCompareOverlay(){
+  const items = [...window.__compareSet].map(r=>DATA.find(x=>x.rank===r));
+  if(items.length < 2) return;
+  const N = items.length;
+  const body = document.getElementById('cmpBody');
+
+  /* compute best/worst per metric (lower = better since this is risk score) */
+  const bestRank = {};
+  const worstRank = {};
+  METRIC_DEFS.forEach(m=>{
+    let lo = Infinity, hi = -Infinity, loIdx = -1, hiIdx = -1;
+    items.forEach((it,idx)=>{
+      const v = it[m.key];
+      if(v < lo){lo=v;loIdx=idx;}
+      if(v > hi){hi=v;hiIdx=idx;}
+    });
+    bestRank[m.key] = loIdx;
+    worstRank[m.key] = hiIdx;
+  });
+
+  /* total best/worst */
+  let lo=Infinity,hi=-Infinity,loI=-1,hiI=-1;
+  items.forEach((it,idx)=>{
+    if(it.total<lo){lo=it.total;loI=idx;}
+    if(it.total>hi){hi=it.total;hiI=idx;}
+  });
+
+  body.innerHTML = `<div class="cmp-grid" style="grid-template-columns:repeat(${N},1fr);">
+    ${items.map((d,idx)=>{
+      const tcls = tierClass(d.total);
+      const tlbl = tierLbl(d.total);
+      const isBest = idx===loI, isWorst = idx===hiI;
+      return `<div class="cmp-card">
+        <div class="cmp-card-head">
+          <div class="cmp-card-rank">RANK #${d.rank}</div>
+          <div class="cmp-card-name">${d.name}</div>
+          <div class="cmp-card-score">
+            <span class="cmp-card-num c-${tcls}">${d.total.toFixed(2)}</span>
+            <span class="cmp-card-of">/ 100</span>
+          </div>
+          <span class="cmp-card-tier b-${tcls}">${tlbl}</span>
+        </div>
+        <div class="cmp-card-body">
+          ${METRIC_DEFS.map(m=>{
+            const v = d[m.key];
+            const pct = (v/m.max*100).toFixed(0);
+            const c = METRIC_COLORS[m.key];
+            const isBestM = bestRank[m.key]===idx;
+            const isWorstM = worstRank[m.key]===idx;
+            const indicator = isBestM ? '<span style="color:var(--green);font-size:9px;font-weight:700;margin-left:4px;">↓ best</span>' : isWorstM ? '<span style="color:var(--red);font-size:9px;font-weight:700;margin-left:4px;">↑ worst</span>' : '';
+            return `<div class="cmp-card-metric">
+              <div class="cmp-card-mcode" style="color:${c}">${m.code}</div>
+              <div>
+                <div class="cmp-card-mbar"><span style="background:${c};width:${pct}%"></span></div>
+              </div>
+              <div class="cmp-card-mval">${v.toFixed(2)}<small> /${m.max}</small>${indicator}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        ${isBest ? `<div class="cmp-best-row"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7l3 3 5-6"/></svg>Lowest composite — least risk among the ${N}</div>` : ''}
+        ${isWorst ? `<div class="cmp-worst-row"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2v5M6 9h.01" stroke-linecap="round"/></svg>Highest composite — most risk among the ${N}</div>` : ''}
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  document.getElementById('cmpOverlay').classList.add('is-open');
+  document.getElementById('cmpOverlay').setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCompareOverlay(){
+  document.getElementById('cmpOverlay').classList.remove('is-open');
+  document.getElementById('cmpOverlay').setAttribute('aria-hidden','true');
+  if(!document.getElementById('scDrawer').classList.contains('is-open')){
+    document.body.style.overflow = '';
+  }
+}
+
+document.getElementById('cmpClose').addEventListener('click', closeCompareOverlay);
+document.getElementById('cmpOverlay').addEventListener('click', e=>{
+  if(e.target.id==='cmpOverlay') closeCompareOverlay();
+});
+
+/* ═══════════════════════════════════════════
+   ANALYSIS CENTRE
+═══════════════════════════════════════════ */
+const MCOLS_HEX = ['#0067c0','#c25410','#8764b8','#038387','#00b294','#498205'];
+const MKEYS = ['trs','rrs','rss','ris','cps','crf'];
+const MMAXS = [20,10,15,15,20,20];
+const MNAMES = ['Total Retractions','Retraction Rate','Retraction Severity','Retraction Impact','Citation per Paper','Collaboration Risk'];
+
+let anlRank = null;
+let simVals = {};
+
+/* ── OPEN / CLOSE ── */
+function openAnalysis(rank){
+  if(!rank) return;
+  anlRank = rank;
+  const d = DATA.find(x=>x.rank===rank);
+  if(!d) return;
+
+  document.getElementById('anlTitle').textContent = d.name;
+  document.getElementById('anlSub').textContent = `Rank #${d.rank} · TRUTH Score ${d.total.toFixed(2)} · ${rl(d.total)}`;
+
+  /* init simulator */
+  initSimulator(d);
+  /* init benchmark */
+  initBenchmark(d);
+  /* init peers */
+  initPeers(d);
+
+  const overlay = document.getElementById('anlOverlay');
+  overlay.classList.add('is-open');
+  overlay.removeAttribute('aria-hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeAnalysis(){
+  const overlay = document.getElementById('anlOverlay');
+  overlay.classList.remove('is-open');
+  overlay.setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('anlClose').addEventListener('click', closeAnalysis);
+document.getElementById('anlOverlay').addEventListener('click', e=>{
+  if(e.target.id==='anlOverlay') closeAnalysis();
+});
+
+/* Tab switching */
+document.querySelectorAll('.anl-tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.anl-tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.anl-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ── SIMULATOR ── */
+function initSimulator(d){
+  /* reset simVals to actual */
+  MKEYS.forEach((k,i)=>{ simVals[k] = d[k]; });
+
+  const container = document.getElementById('simSliders');
+  container.innerHTML = MKEYS.map((k,i)=>{
+    const max = MMAXS[i];
+    const val = d[k];
+    const pct = (val/max*100).toFixed(0);
+    return `<div class="sim-slider-row">
+      <div class="sim-slider-head">
+        <span class="sim-slider-name">
+          <span class="sim-slider-code" style="background:${MCOLS_HEX[i]}">${k.toUpperCase()}</span>
+          ${MNAMES[i]}
+        </span>
+        <span class="sim-slider-vals">
+          <span class="sim-slider-cur" id="simVal-${k}">${val.toFixed(2)}</span>
+          <span>/ ${max}</span>
+          <span class="sim-slider-orig">(actual: ${val.toFixed(2)})</span>
+        </span>
+      </div>
+      <input type="range" class="sim-range" id="simSlider-${k}"
+        min="0" max="${max}" step="0.1" value="${val}"
+        style="accent-color:${MCOLS_HEX[i]}"
+        oninput="onSimChange('${k}', this.value, ${max})">
+    </div>`;
+  }).join('');
+
+  updateSimDisplay(d);
+
+  document.getElementById('simReset').onclick = ()=>{
+    MKEYS.forEach((k,i)=>{
+      simVals[k] = d[k];
+      document.getElementById('simSlider-'+k).value = d[k];
+      document.getElementById('simVal-'+k).textContent = d[k].toFixed(2);
+    });
+    updateSimDisplay(d);
+  };
+}
+
+function onSimChange(key, val, max){
+  simVals[key] = parseFloat(val);
+  document.getElementById('simVal-'+key).textContent = parseFloat(val).toFixed(2);
+  const d = DATA.find(x=>x.rank===anlRank);
+  updateSimDisplay(d);
+}
+
+function updateSimDisplay(d){
+  const simTotal = Object.keys(simVals).reduce((s,k)=>s+simVals[k],0);
+  const actual = d.total;
+  const delta = simTotal - actual;
+
+  /* Score */
+  const liveEl = document.getElementById('simLive');
+  liveEl.textContent = simTotal.toFixed(2);
+  const simRiskC = simTotal>80?'var(--red)':simTotal>60?'var(--orange)':simTotal>40?'var(--amber)':'var(--green)';
+  liveEl.style.color = simRiskC;
+
+  document.getElementById('simActual').textContent = actual.toFixed(2);
+
+  /* Delta */
+  const deltaEl = document.getElementById('simDeltaVal');
+  const sign = delta>=0?'+':'';
+  deltaEl.textContent = sign+delta.toFixed(2);
+  deltaEl.style.color = delta<=0?'var(--green)':delta>0?'var(--red)':'var(--text)';
+
+  /* Tier */
+  const tierVal = document.getElementById('simTierVal');
+  const tierDesc = document.getElementById('simTierDesc');
+  const simRisk = rl(simTotal);
+  tierVal.textContent = simRisk;
+  tierVal.style.color = simRiskC;
+  tierDesc.textContent = simTotal>80
+    ?'Critical concerns. Urgent corrective action required.'
+    :simTotal>60?'Significant patterns. Immediate policy intervention needed.'
+    :simTotal>40?'Elevated risk. Review integrity protocols.'
+    :'Low immediate concern. Continue monitoring.';
+
+  /* Highlight active target */
+  document.querySelectorAll('.sim-target').forEach(t=>{
+    t.classList.remove('active-tier');
+  });
+  const targets = document.querySelectorAll('.sim-target');
+  const tierIdx = simTotal>80?3:simTotal>60?2:simTotal>40?1:0;
+  if(targets[tierIdx]) targets[tierIdx].classList.add('active-tier');
+
+  /* What needs to happen */
+  const whatList = document.getElementById('simWhatList');
+  const items = [];
+  MKEYS.forEach((k,i)=>{
+    const diff = simVals[k] - d[k];
+    if(Math.abs(diff) > 0.05){
+      const dir = diff < 0 ? '↓ Reduce' : '↑ Increase';
+      const absD = Math.abs(diff).toFixed(2);
+      const symbol = diff < 0 ? '✓' : '↑';
+      items.push({
+        text:`${dir} ${MNAMES[i]} (${k.toUpperCase()}) by ${absD} pts`,
+        good: diff < 0
+      });
+    }
+  });
+  if(!items.length){
+    whatList.innerHTML = '<li class="achieved">No changes — showing actual scores</li>';
+  } else {
+    whatList.innerHTML = items.map(it=>
+      `<li class="${it.good?'achieved':''}">${it.text}</li>`
+    ).join('');
+  }
+}
+
+/* ── BENCHMARK ── */
+let benchSelected = [];
+
+function initBenchmark(d){
+  benchSelected = [];
+  document.getElementById('benchBaseName').textContent = d.name;
+  document.getElementById('benchSuggestions').classList.remove('show');
+  document.getElementById('benchSearch').value = '';
+  renderBenchSelectedPills(d);
+  renderBenchTable(d);
+
+  const inp = document.getElementById('benchSearch');
+  inp.oninput = function(){
+    const q = this.value.toLowerCase().trim();
+    if(!q){ document.getElementById('benchSuggestions').classList.remove('show'); return; }
+    const results = DATA.filter(x=>
+      x.rank!==d.rank &&
+      !benchSelected.find(s=>s.rank===x.rank) &&
+      x.name.toLowerCase().includes(q)
+    ).slice(0,6);
+    const sug = document.getElementById('benchSuggestions');
+    if(!results.length){ sug.classList.remove('show'); return; }
+    sug.innerHTML = results.map(x=>`
+      <div class="bench-sug-item" onclick="addToBench(${x.rank},${d.rank})">
+        <span>${x.name}</span>
+        <span style="display:flex;gap:8px;">
+          <span class="bench-sug-rank">#${x.rank}</span>
+          <span class="bench-sug-score">${x.total.toFixed(2)}</span>
+        </span>
+      </div>`).join('');
+    sug.classList.add('show');
+  };
+}
+
+function addToBench(rank, baseRank){
+  if(benchSelected.length>=3) return;
+  const d2 = DATA.find(x=>x.rank===rank);
+  if(!d2) return;
+  benchSelected.push(d2);
+  document.getElementById('benchSuggestions').classList.remove('show');
+  document.getElementById('benchSearch').value = '';
+  const base = DATA.find(x=>x.rank===baseRank);
+  renderBenchSelectedPills(base);
+  renderBenchTable(base);
+}
+
+function removeBench(rank, baseRank){
+  benchSelected = benchSelected.filter(x=>x.rank!==rank);
+  const base = DATA.find(x=>x.rank===baseRank);
+  renderBenchSelectedPills(base);
+  renderBenchTable(base);
+}
+
+function renderBenchSelectedPills(base){
+  const row = document.getElementById('benchSelectedRow');
+  if(!benchSelected.length){ row.innerHTML='<span style="font-size:12px;color:var(--text3);">Search and add institutions above to compare</span>'; return; }
+  row.innerHTML = benchSelected.map(x=>`
+    <div class="bench-sel-pill">
+      ${x.name.substring(0,30)}${x.name.length>30?'…':''}
+      <button onclick="removeBench(${x.rank},${base.rank})">
+        <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 2l8 8M10 2L2 10"/></svg>
+      </button>
+    </div>`).join('');
+}
+
+function renderBenchTable(base){
+  const wrap = document.getElementById('benchTableWrap');
+  const all = [base, ...benchSelected];
+  if(all.length<2){ wrap.innerHTML='<div style="padding:32px;text-align:center;color:var(--text3);font-size:13px;">Add at least one institution to start comparing</div>'; return; }
+
+  /* Find best/worst per metric */
+  const best={}, worst={};
+  MKEYS.forEach(k=>{
+    const vals = all.map(x=>x[k]);
+    best[k] = Math.max(...vals);
+    worst[k] = Math.min(...vals);
+  });
+
+  wrap.innerHTML = `<table class="bench-table">
+    <thead>
+      <tr>
+        <th>Metric</th>
+        ${all.map(x=>`<th>${x.name.substring(0,22)}${x.name.length>22?'…':''}<br><small style="font-weight:400;opacity:.7;">Rank #${x.rank}</small></th>`).join('')}
+      </tr>
+    </thead>
+    <tbody>
+      ${MKEYS.map((k,i)=>`
+        <tr>
+          <td>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <span style="background:${MCOLS_HEX[i]};color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;font-family:var(--mono)">${k.toUpperCase()}</span>
+              ${MNAMES[i]}
+            </span>
+          </td>
+          ${all.map(x=>{
+            const isB = x[k]===best[k] && all.length>1;
+            const isW = x[k]===worst[k] && all.length>1;
+            const pct = (x[k]/MMAXS[i]*100).toFixed(0);
+            return `<td>
+              <div class="bench-metric-bar-wrap">
+                <span class="bench-val">${x[k].toFixed(2)}<small style="color:var(--text3)"> /${MMAXS[i]}</small></span>
+                <div class="bench-bar-track"><div class="bench-bar-fill" style="width:${pct}%;background:${MCOLS_HEX[i]}"></div></div>
+                ${isB&&!isW?'<span class="bench-winner">▲ Highest</span>':isW&&!isB?'<span class="bench-worst">▼ Lowest</span>':''}
+              </div>
+            </td>`;
+          }).join('')}
+        </tr>`).join('')}
+      <tr style="background:var(--blue-xl);font-weight:700;">
+        <td><strong>TRUTH Score</strong></td>
+        ${all.map(x=>{
+          const r=rc(x.total);
+          return `<td>
+            <span class="bench-total c-${r}">${x.total.toFixed(2)}</span>
+            <span class="bench-badge b-${r}">${rl(x.total)}</span>
+          </td>`;
+        }).join('')}
+      </tr>
+    </tbody>
+  </table>`;
+}
+
+/* ── PEER GROUP ── */
+function initPeers(d){
+  document.getElementById('peerBaseName').textContent = d.name;
+
+  /* Find 5 closest by total score (excluding itself) */
+  const peers = DATA
+    .filter(x=>x.rank!==d.rank)
+    .map(x=>({...x, dist:Math.abs(x.total-d.total)}))
+    .sort((a,b)=>a.dist-b.dist)
+    .slice(0,5);
+
+  const all = [{...d, isBase:true}, ...peers];
+
+  const grid = document.getElementById('peersGrid');
+  grid.innerHTML = all.map(x=>{
+    const r=rc(x.total);
+    const isBase = x.isBase||false;
+    return `<div class="peer-card ${isBase?'is-base':''}" onclick="openScorecard(${x.rank})">
+      <div class="peer-card-head">
+        <div class="peer-card-rank">Rank #${x.rank} ${isBase?'· <strong style="color:var(--blue)">You</strong>':''}</div>
+        <div class="peer-card-name">${x.name}</div>
+      </div>
+      <div class="peer-card-body">
+        <div class="peer-score c-${r}">${x.total.toFixed(2)}</div>
+        <span class="peer-badge b-${r}">${rl(x.total)}</span>
+        ${!isBase?`<div class="peer-dist">Δ ${Math.abs(x.total-d.total).toFixed(2)} pts away</div>`:'<div class="peer-dist">Base institution</div>'}
+        <div class="peer-bars">
+          ${MKEYS.map((k,i)=>`
+            <div class="peer-bar-row">
+              <span class="peer-bar-lbl">${k.toUpperCase()}</span>
+              <div class="peer-bar-track"><div class="peer-bar-fill" style="width:${(x[k]/MMAXS[i]*100).toFixed(0)}%;background:${MCOLS_HEX[i]}"></div></div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  /* Insights */
+  const insights = [];
+  MKEYS.forEach((k,i)=>{
+    const peerVals = peers.map(p=>p[k]);
+    const peerAvg = peerVals.reduce((s,v)=>s+v,0)/peerVals.length;
+    const diff = d[k]-peerAvg;
+    if(diff>1.5) insights.push({text:`${MNAMES[i]} (${k.toUpperCase()}) is significantly higher than peer average (${peerAvg.toFixed(2)}) — a key driver of your elevated score.`,warn:true});
+    else if(diff<-1.5) insights.push({text:`${MNAMES[i]} (${k.toUpperCase()}) is lower than peer average — a relative strength vs your peer group.`,ok:true});
+  });
+  const rankAmongPeers = all.sort((a,b)=>b.total-a.total).findIndex(x=>x.rank===d.rank)+1;
+  insights.unshift({text:`Within this peer group, this institution ranks ${rankAmongPeers} of ${all.length} by total TRUTH score.`,neutral:true});
+
+  document.getElementById('peersInsight').innerHTML = `
+    <div class="peers-insight-title">Peer comparison insights</div>
+    <ul class="peers-insight-list">
+      ${insights.map(i=>`<li class="${i.warn?'warn':i.ok?'ok':''}">${i.text}</li>`).join('')}
+    </ul>`;
+}
+
+/* Wire openAnalysis from scorecard drawer */
+window.openAnalysis = openAnalysis;
+
+/* ═══════════════════════════════════════════
+   COHORT ANALYTICS & ANIMATED GRAPHS
+═══════════════════════════════════════════ */
+(function initTruthGraphs(){
+  const grid = document.getElementById('anGrid');
+  if(!grid) return;
+
+  const TIERS = [
+    {key:'extreme',   label:'Extremely High Risk', range:'> 80',   color:'var(--red)'},
+    {key:'very-high', label:'Very High Risk',      range:'60–80', color:'var(--orange)'},
+    {key:'high',      label:'High Risk',           range:'40–60', color:'var(--amber)'},
+    {key:'watchlist', label:'Watchlist',           range:'< 40',  color:'var(--green)'},
+  ];
+
+  /* 1. Donut Chart */
+  const totalInst = DATA.length;
+  const counts = TIERS.map(t=>({...t, count: DATA.filter(d=>rc(d.total)===t.key).length}));
+  const donutSvg = document.getElementById('anDonutSvg');
+  const donutLeg = document.getElementById('anDonutLeg');
+
+  let offset = 0;
+  const segData = counts.map(t=>{
+    const pct = (t.count / totalInst) * 100;
+    const item = {...t, pct, offset: -offset};
+    offset += pct;
+    return item;
+  });
+
+  if(donutSvg){
+    donutSvg.innerHTML = `<circle cx="18" cy="18" r="15.9155" fill="none" stroke="var(--border)" stroke-width="4.8"></circle>` +
+      segData.map(s=>`<circle class="an-seg" data-band="${s.key}" data-pct="${s.pct.toFixed(2)}" cx="18" cy="18" r="15.9155" stroke="${s.color}" stroke-dashoffset="${s.offset.toFixed(2)}" transform="rotate(-90 18 18)"><title>${s.label}: ${s.count} institutions (${Math.round(s.pct)}%)</title></circle>`).join('');
+    donutSvg.querySelectorAll('.an-seg').forEach(seg=>{
+      seg.addEventListener('click', ()=>{
+        const sel = document.getElementById('filterRisk');
+        if(sel){ sel.value = seg.dataset.band; render(); }
+        document.getElementById('rankings').scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+  }
+  if(donutLeg){
+    donutLeg.innerHTML = segData.map(s=>`
+      <button type="button" class="donut-leg-item" data-band="${s.key}">
+        <span class="donut-leg-left">
+          <span class="donut-dot" style="background:${s.color}"></span>
+          <span class="donut-lbl">${s.label}</span>
+          <span class="donut-rng">${s.range}</span>
+        </span>
+        <span class="donut-val">${s.count} (${Math.round(s.pct)}%)</span>
+      </button>`).join('');
+    donutLeg.querySelectorAll('.donut-leg-item').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const sel = document.getElementById('filterRisk');
+        if(sel){ sel.value = btn.dataset.band; render(); }
+        document.getElementById('rankings').scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+  }
+
+  /* 2. Histogram (10-20 through 80-90) */
+  const mean = DATA.reduce((s,d)=>s+d.total,0) / DATA.length;
+  const meanEl = document.getElementById('anMeanScore');
+  if(meanEl) meanEl.textContent = mean.toFixed(2);
+
+  const bins = [
+    {label:'10–20', min:10, max:20, band:'watchlist', color:'var(--green)'},
+    {label:'20–30', min:20, max:30, band:'watchlist', color:'var(--green)'},
+    {label:'30–40', min:30, max:40, band:'watchlist', color:'var(--green)'},
+    {label:'40–50', min:40, max:50, band:'high',      color:'var(--amber)'},
+    {label:'50–60', min:50, max:60, band:'high',      color:'var(--amber)'},
+    {label:'60–70', min:60, max:70, band:'very-high', color:'var(--orange)'},
+    {label:'70–80', min:70, max:80, band:'very-high', color:'var(--orange)'},
+    {label:'80–90', min:80, max:101,band:'extreme',   color:'var(--red)'},
+  ].map(b=>({...b, count: DATA.filter(d=>d.total>=b.min && d.total<b.max).length}));
+  const maxBin = Math.max(...bins.map(b=>b.count), 1);
+
+  const histCols = document.getElementById('anHistCols');
+  const histX = document.getElementById('anHistX');
+  if(histCols && histX){
+    histCols.innerHTML = bins.map((b, idx)=>{
+      const hPct = Math.max(8, Math.round((b.count / maxBin) * 100));
+      return `<div class="hist-col" data-band="${b.band}" title="${b.label} pts: ${b.count} institutions">
+        <span class="hist-count" style="transition-delay:${(idx*65+250)}ms">${b.count}</span>
+        <div class="hist-bar" style="height:${hPct}%;background:${b.color};transition-delay:${idx*65}ms"></div>
+      </div>`;
+    }).join('');
+    histX.innerHTML = bins.map(b=>`<span class="hist-xlbl">${b.label}</span>`).join('');
+    histCols.querySelectorAll('.hist-col').forEach(col=>{
+      col.addEventListener('click', ()=>{
+        const sel = document.getElementById('filterRisk');
+        if(sel){ sel.value = col.dataset.band; render(); }
+        document.getElementById('rankings').scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+  }
+
+  /* 3. Top 12 Stacked Horizontal Bars */
+  const METS = [
+    {key:'trs', code:'TRS', color:'#0078d4', max:20, name:'Total Retractions'},
+    {key:'rrs', code:'RRS', color:'#ca5010', max:10, name:'Retraction Rate'},
+    {key:'rss', code:'RSS', color:'#8764b8', max:15, name:'Retraction Severity'},
+    {key:'ris', code:'RIS', color:'#038387', max:15, name:'Retraction Impact'},
+    {key:'cps', code:'CPS', color:'#00b294', max:20, name:'Citations / Paper'},
+    {key:'crf', code:'CRF', color:'#498205', max:20, name:'Collaboration Risk'},
+  ];
+  const stkLeg = document.getElementById('anStkLeg');
+  const stkRows = document.getElementById('anStkRows');
+  if(stkLeg){
+    stkLeg.innerHTML = METS.map(m=>`<span class="stk-leg-item"><span class="stk-leg-swatch" style="background:${m.color}"></span>${m.code}</span>`).join('');
+  }
+  if(stkRows){
+    const top12 = DATA.slice(0, 12);
+    stkRows.innerHTML = top12.map((d, idx)=>{
+      const cls = rc(d.total);
+      const segs = METS.map(m=>{
+        const w = (d[m.key] / 100) * 100;
+        return `<span class="stk-seg" style="width:${w.toFixed(2)}%;background:${m.color}" title="${m.code}: ${d[m.key].toFixed(2)} / ${m.max}"></span>`;
+      }).join('');
+      return `<div class="stk-row" data-rank="${d.rank}" role="button" tabindex="0" aria-label="Rank ${d.rank} ${d.name}, score ${d.total.toFixed(2)}">
+        <span class="stk-rk">#${d.rank}</span>
+        <span class="stk-name" title="${d.name}">${d.name}</span>
+        <div class="stk-track" style="transition-delay:${idx*45}ms">${segs}</div>
+        <span class="stk-score c-${cls}">${d.total.toFixed(2)}</span>
+      </div>`;
+    }).join('');
+    stkRows.querySelectorAll('.stk-row').forEach(row=>{
+      const open = ()=>openScorecard(+row.dataset.rank);
+      row.addEventListener('click', open);
+      row.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); }});
+    });
+  }
+
+  /* 4. Six-Metric Profile by Risk Tier */
+  let activeTier = 'all';
+  const mprofRows = document.getElementById('anMprofRows');
+  function renderMetricProfile(animateBars){
+    if(!mprofRows) return;
+    const subset = activeTier==='all' ? DATA : DATA.filter(d=>rc(d.total)===activeTier);
+    const n = Math.max(subset.length, 1);
+    mprofRows.innerHTML = METS.map(m=>{
+      const avg = subset.reduce((s,d)=>s+d[m.key],0) / n;
+      const pct = (avg / m.max) * 100;
+      return `<div class="mprof-row">
+        <div class="mprof-head">
+          <span class="mprof-left"><span class="mprof-code" style="background:${m.color}">${m.code}</span>${m.name}</span>
+          <span class="mprof-val">${avg.toFixed(2)} / ${m.max} (${pct.toFixed(0)}%)</span>
+        </div>
+        <div class="mprof-track"><div class="mprof-fill" data-w="${pct.toFixed(1)}" style="background:${m.color};width:${animateBars ? pct.toFixed(1)+'%' : '0%'}"></div></div>
+      </div>`;
+    }).join('');
+  }
+  renderMetricProfile(false);
+
+  const pillsWrap = document.getElementById('anTierPills');
+  if(pillsWrap){
+    pillsWrap.querySelectorAll('.tier-pill').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        pillsWrap.querySelectorAll('.tier-pill').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTier = btn.dataset.tier;
+        renderMetricProfile(false);
+        requestAnimationFrame(()=>{
+          requestAnimationFrame(()=>{
+            mprofRows.querySelectorAll('.mprof-fill').forEach(el=>{ el.style.width = el.dataset.w + '%'; });
+          });
+        });
+      });
+    });
+  }
+
+  let hasPlayed = false;
+  function playAnalytics(force){
+    if(hasPlayed && !force) return;
+    hasPlayed = true;
+    grid.classList.remove('an-go');
+    if(donutSvg){
+      donutSvg.querySelectorAll('.an-seg').forEach(s=>{ s.style.strokeDasharray = '0 100'; });
+    }
+    if(mprofRows){
+      mprofRows.querySelectorAll('.mprof-fill').forEach(el=>{ el.style.width = '0%'; });
+    }
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        grid.classList.add('an-go');
+        if(donutSvg){
+          donutSvg.querySelectorAll('.an-seg').forEach(s=>{ s.style.strokeDasharray = `${s.dataset.pct} 100`; });
+        }
+        if(mprofRows){
+          mprofRows.querySelectorAll('.mprof-fill').forEach(el=>{ el.style.width = el.dataset.w + '%'; });
+        }
+      });
+    });
+  }
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced){
+    playAnalytics(true);
+  } else {
+    const checkRect = ()=>{
+      const r = grid.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      if(Math.min(r.bottom, vh) - Math.max(r.top, 0) >= 48){
+        playAnalytics(false);
+        window.removeEventListener('scroll', checkRect);
+      }
+    };
+    const io = new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)){
+        io.disconnect();
+        window.removeEventListener('scroll', checkRect);
+        playAnalytics(false);
+      }
+    }, {threshold:[0.05]});
+    io.observe(grid);
+    window.addEventListener('scroll', checkRect, {passive:true});
+    requestAnimationFrame(checkRect);
+  }
+
+  const replayBtn = document.getElementById('anReplay');
+  if(replayBtn){
+    replayBtn.addEventListener('click', ()=>playAnalytics(true));
+  }
+})();
+</script>
+</body>
+</html>

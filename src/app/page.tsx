@@ -94,15 +94,17 @@ async function HomeContent() {
 
         <h1 className="text-[clamp(34px,4.6vw,60px)] font-light tracking-[-0.04em] leading-[1.06] text-[var(--text)]">
           <span className="irei-ln">
-            <span style={{ "--l": 0 } as React.CSSProperties}>Evidence for</span>
-          </span>
-          <span className="irei-ln">
-            <span style={{ "--l": 1 } as React.CSSProperties}>
-              India&apos;s research
+            <span style={{ "--l": 0 } as React.CSSProperties}>
+              Tracking Research
             </span>
           </span>
           <span className="irei-ln">
-            <span style={{ "--l": 2 } as React.CSSProperties}>excellence.</span>
+            <span style={{ "--l": 1 } as React.CSSProperties}>to Uphold</span>
+          </span>
+          <span className="irei-ln">
+            <span style={{ "--l": 2 } as React.CSSProperties}>
+              Transparency &amp; Honesty
+            </span>
           </span>
         </h1>
 

@@ -5,13 +5,24 @@ import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
 
-const NAV_LINKS = [
+const NAV_LINKS: Array<{
+  href: string;
+  label: string;
+  plain?: boolean;
+  title?: string;
+}> = [
   { href: "/", label: "Home" },
   { href: "/directory", label: "Scientists" },
   { href: "/rankings", label: "Rankings" },
   { href: "/fields", label: "Research Fields" },
   { href: "/institutions", label: "Institutions" },
   { href: "/landscape", label: "India Landscape" },
+  {
+    href: "/truth.html",
+    label: "TRUTH",
+    plain: true,
+    title: "Tracking Research to Uphold Transparency & Honesty",
+  },
   { href: "/methodology", label: "Methodology" },
   { href: "/recognition", label: "Recognition" },
 ];
@@ -84,6 +95,22 @@ function SlidingNavTabs() {
         />
         {NAV_LINKS.map((item, idx) => {
           const isActive = idx === resolvedIdx;
+          if (item.plain) {
+            return (
+              <a
+                key={item.href}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                href={item.href}
+                title={item.title}
+                aria-label={item.title ? `${item.label} — ${item.title}` : item.label}
+                className={`irei-nav-tab text-center ${isActive ? "on" : ""}`}
+              >
+                {item.label}
+              </a>
+            );
+          }
           return (
             <Link
               key={item.href}
@@ -180,15 +207,25 @@ export function Navbar({
         fallback={
           <div className="mx-auto max-w-[1280px] px-4 sm:px-7 pb-5">
             <nav className="irei-nav-shell max-w-[1140px] mx-auto" aria-label="Primary sections">
-              {NAV_LINKS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="irei-nav-tab text-center"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {NAV_LINKS.map((item) =>
+                item.plain ? (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    className="irei-nav-tab text-center"
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="irei-nav-tab text-center"
+                  >
+                    {item.label}
+                  </Link>
+                )
+              )}
             </nav>
           </div>
         }

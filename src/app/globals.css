@@ -1584,7 +1584,20 @@ body {
 }
 
 .lmap-tilt-layer.lmap-tilted {
-  transform: rotateX(11deg);
+  transform: rotateX(10deg);
+}
+
+.lmap-forming .lmap-tilt-layer.lmap-tilted {
+  animation: lmap-tilt-settle 1.0s 3.0s ease-out both;
+}
+
+@keyframes lmap-tilt-settle {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(10deg);
+  }
 }
 
 .lmap-ground-shadow {
@@ -1594,7 +1607,7 @@ body {
     rgba(0, 58, 110, 0.05) 55%,
     transparent 76%
   );
-  transition: opacity 0.5s ease, transform 0.7s ease;
+  transition: opacity 0.6s ease, transform 0.7s ease;
 }
 
 .lmap-night .lmap-ground-shadow {
@@ -1606,6 +1619,23 @@ body {
   );
 }
 
+.lmap-idle .lmap-ground-shadow {
+  opacity: 0 !important;
+}
+
+.lmap-forming .lmap-ground-shadow {
+  animation: lmap-fade-soft 0.9s 3.0s ease-out both;
+}
+
+@keyframes lmap-fade-soft {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
 .lmap-viewport {
   transform-origin: 0 0;
   will-change: transform;
@@ -1615,11 +1645,91 @@ body {
   transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1);
 }
 
+.lmap-form-outline {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.lmap-forming .lmap-form-outline {
+  animation: lmap-outline-draw 1.0s 0s ease-out both;
+}
+
+.lmap-settled .lmap-form-outline {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+@keyframes lmap-outline-draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+.lmap-idle .lmap-form-underlayer {
+  opacity: 0;
+}
+
+.lmap-forming .lmap-form-underlayer {
+  animation: lmap-fade-1 0.8s 3.0s ease-out both;
+}
+
+.lmap-settled .lmap-form-underlayer {
+  opacity: 1;
+}
+
+@keyframes lmap-fade-1 {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .lmap-state-group {
   cursor: pointer;
   outline: none;
+  transform-box: fill-box;
+  transform-origin: center;
   transform: translateY(var(--state-elev, 0px));
   transition: opacity 0.42s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lmap-idle .lmap-state-group {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.lmap-forming .lmap-state-group {
+  pointer-events: none;
+  animation: lmap-state-form 0.7s var(--form-delay, 0.8s) ease-out both;
+}
+
+@keyframes lmap-state-form {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--form-tx, 0px), var(--form-ty, 0px), 0) scale(0.92);
+    filter: drop-shadow(0 0 0 rgba(0, 58, 110, 0));
+  }
+  75% {
+    opacity: 1;
+    filter: drop-shadow(0 5px 7px rgba(0, 58, 110, 0.16));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, var(--state-elev, 0px), 0) scale(1);
+    filter: drop-shadow(0 2px 4px rgba(0, 58, 110, 0.08));
+  }
 }
 
 .lmap-state-group:focus-visible .lmap-state-fill {
@@ -1634,6 +1744,24 @@ body {
     stroke 0.25s ease,
     stroke-width 0.25s ease,
     filter 0.25s ease;
+}
+
+.lmap-idle .lmap-state-fill {
+  stroke-opacity: 0;
+}
+
+.lmap-forming .lmap-state-fill {
+  pointer-events: none;
+  animation: lmap-borders-in 0.9s 3.05s ease-out both;
+}
+
+@keyframes lmap-borders-in {
+  from {
+    stroke-opacity: 0;
+  }
+  to {
+    stroke-opacity: 1;
+  }
 }
 
 .lmap-state-group.is-hovered {
@@ -1674,6 +1802,7 @@ body {
 }
 
 .lmap-cluster-group circle {
+  pointer-events: all;
   transition: transform 0.22s ease, fill 0.22s ease;
 }
 
@@ -1683,6 +1812,16 @@ body {
   transition: opacity 0.35s ease;
 }
 
+.lmap-idle .lmap-city-labels,
+.lmap-idle .lmap-state-label {
+  opacity: 0;
+}
+
+.lmap-forming .lmap-city-labels,
+.lmap-forming .lmap-state-label {
+  animation: lmap-fade-1 0.45s 4.0s ease-out both;
+}
+
 .lmap-city-group {
   cursor: pointer;
   outline: none;
@@ -1690,6 +1829,33 @@ body {
   transform-box: fill-box;
   transform-origin: center;
   transition: opacity 0.35s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lmap-idle .lmap-city-group,
+.lmap-idle .lmap-cluster-group {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.lmap-forming .lmap-city-group,
+.lmap-forming .lmap-cluster-group {
+  pointer-events: none;
+  animation: lmap-dot-drop 0.45s var(--dot-delay, 3.8s) cubic-bezier(0.22, 1.32, 0.36, 1) both;
+}
+
+@keyframes lmap-dot-drop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.5);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(0, 1.5px, 0) scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
 .lmap-city-group circle {
@@ -1705,25 +1871,6 @@ body {
 .lmap-city-group:hover .lmap-city-dot,
 .lmap-city-group.is-hovered .lmap-city-dot {
   transform: scale(1.36);
-}
-
-.lmap-city-pulse {
-  animation: lmap-node-pulse 0.95s 1.05s ease-out 1 both;
-}
-
-@keyframes lmap-node-pulse {
-  0% {
-    opacity: 0;
-    transform: scale(0.45);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(1.32);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 .lmap-city-open-in {
@@ -1798,14 +1945,17 @@ body {
   .lmap-city-group,
   .lmap-city-dot,
   .lmap-cluster-group,
-  .lmap-ground-shadow {
+  .lmap-ground-shadow,
+  .lmap-form-outline,
+  .lmap-form-underlayer,
+  .lmap-city-labels,
+  .lmap-state-label {
     transition: none !important;
     animation: none !important;
   }
   .lmap-tilt-layer.lmap-tilted {
     transform: none !important;
   }
-  .lmap-city-pulse,
   .lmap-city-open-in {
     animation: none !important;
     opacity: 1 !important;
